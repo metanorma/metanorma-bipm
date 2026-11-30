@@ -17,3 +17,7 @@ gemspec
 eval_gemfile("Gemfile.devel") rescue nil
 
 gem "relaton", "~> 3.1.8"
+
+# kaleidl loads the LADL label-style profile carried as data under lib/
+# (metanorma-document#215 item 5); dev-bundle test dependency only
+gem "kaleidl", "~> 0.1"
