@@ -908,8 +908,8 @@ RSpec.describe Metanorma::Bipm do
 
     html = File.read("test.html", encoding: "utf-8")
     expect(html).to match(%r[\bpre[^{]+\{[^}]+font-family: "Space Mono", monospace;]m)
-    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: Times New Roman;]m)
-    expect(html).to match(%r[h1, h2, h3, h4, h5, h6 \{[^}]+font-family: Times New Roman;]m)
+    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: "?Times New Roman"?;]m)
+    expect(html).to match(%r[h1, h2, h3, h4, h5, h6 \{[^}]+font-family: "?Times New Roman"?;]m)
   end
 
   it "uses specified fonts" do
@@ -928,9 +928,9 @@ RSpec.describe Metanorma::Bipm do
     Asciidoctor.convert(input, *OPTIONS)
 
     html = File.read("test.html", encoding: "utf-8")
-    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: Andale Mono;]m)
-    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: Zapf Chancery;]m)
-    expect(html).to match(%r[h1, h2, h3, h4, h5, h6 \{[^}]+font-family: Comic Sans;]m)
+    expect(html).to match(%r[\bpre[^{]+\{[^{]+font-family: "?Andale Mono"?;]m)
+    expect(html).to match(%r[ div[^{]+\{[^}]+font-family: "?Zapf Chancery"?;]m)
+    expect(html).to match(%r[h1, h2, h3, h4, h5, h6 \{[^}]+font-family: "?Comic Sans"?;]m)
   end
 
   it "has unnumbered clauses" do
