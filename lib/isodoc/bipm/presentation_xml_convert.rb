@@ -109,7 +109,10 @@ module IsoDoc
         super
       end
 
-      def twitter_cldr_localiser_symbols
+      # Fleet-neutral number-symbol override point (the isodoc/
+      # metanorma-iso wave name); the legacy hook name it replaces carried
+      # a heritage this stack no longer names.
+      def number_formatter_symbols
         { group: "&#xA0;", fraction_group: "&#xA0;",
           fraction_group_digits: 3 }
       end
@@ -125,17 +128,38 @@ module IsoDoc
         end
       end
 
+      # isodoc builds its Plurimath formatter from a localiser hook it
+      # still reads under the legacy name; feed this flavor's symbols in
+      # directly so the flavor defaults keep applying (metanorma/isodoc#949
+      # wave).
       def mathml1(node, locale)
+        @numfmt.localizer_symbols = number_formatter_symbols
         unless @cldr
-          r = @numfmt.twitter_cldr_reader(locale: locale)
-            .transform_values { |v| @c.decode(v) }
+          r = number_formatter_symbols
+            .transform_values { |v| v.is_a?(String) ? @c.decode(v) : v }
           @cldr = {
-            g: Regexp.quote(r[:group]),
-            f: Regexp.quote(r[:fraction_group]),
-            d: Regexp.quote(r[:decimal]),
+            g: Regexp.quote(r[:group].to_s),
+            f: Regexp.quote(r[:fraction_group].to_s),
+            d: Regexp.quote(number_formatter_decimal(locale)),
           }
         end
         super
+      end
+
+      # The locale decimal mark, taken from Plurimath's own locale data by
+      # rendering a probe number through the same formatter that renders
+      # the MathML numerals.
+      def number_formatter_decimal(locale)
+        @numfmt.localized_number("0.5", locale: locale)[1]
+      end
+
+      # isodoc merges the localiser hook into explicit number-format
+      # options; supply this flavor's symbols through the options hash
+      # until isodoc renames its read point.
+      def explicit_number_formatter_cfg(num, fmt)
+        super(num, number_formatter_symbols
+          .transform_values { |v| v.is_a?(String) ? HTMLEntities.new.decode(v) : v }
+          .merge(fmt))
       end
 
       def eref(docxml)
@@ -183,7 +207,10 @@ module IsoDoc
           words = index[k].keys.each_with_object({}) do |w, v|
             (v[sortable(w).downcase] ||= []) << w
           end
-          words.keys.localize(@lang.to_sym).sort.to_a.each do |w|
+          # NFD-normalized sort with raw tiebreak, per the collation
+          # retirement ordering decision (rhoella/rhoella#24 section 5,
+          # metanorma/isodoc#949); the collator monkey patch is gone.
+          index_sorted_keys(words.keys).each do |w|
             words[w].each do |w1|
               c.first.at(ns("./ul")).add_child(
                 index_entries(w1, index[k])
