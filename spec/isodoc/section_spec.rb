@@ -776,33 +776,60 @@ RSpec.describe IsoDoc::Bipm do
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to <<~OUTPUT
       <?xml version="1.0"?>
+
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm" type="presentation">
+
         <bibdata>
+
           <language current="true">en</language>
+
           <script current="true">Latn</script>
+
         </bibdata>
+
         <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+
        </preface><sections>
+
           <clause id="A" displayorder="2"><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <clause id="B"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref-label>
+
               <bookmark id="_"/>
+
               <bookmark id="_"/>
+
               <bookmark id="_"/>
+
               <bookmark id="_"/>
+
               
+
               
+
               
+
               
+
               
+
             </clause>
+
           </clause>
+
         </sections>
-      <indexsect id="_" displayorder="3"><fmt-title id="_">Index</fmt-title><clause id="_"><title id="_">D</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name><em>Dasein</em>, see <em>Eman</em>cipation, &#xEA;tre</li></ul></clause><clause id="_"><title id="_">E</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xE9;long&#xE9;,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name><em>Eman</em>cipation,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx>, <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans la France,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>&#xE0; Paris,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en Bretagne,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans les &#xC9;tats-Unis,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xEA;tre<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>Husserl, see zebra, see also <em>Eman</em>cipation, zebra<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en allemand,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li></ul></li></ul></clause><clause id="_"><title id="_">Z</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>zebra,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></clause></indexsect></bipm-standard>
+
+      <indexsect id="_" displayorder="3"><fmt-title id="_">Index</fmt-title><clause id="_"><title id="_">D</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name><em>Dasein</em>, see <em>Eman</em>cipation, &#xEA;tre</li></ul></clause><clause id="_"><title id="_">E</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name><em>Eman</em>cipation,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx>, <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans la France,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>&#xE0; Paris,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en Bretagne,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans les &#xC9;tats-Unis,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xE9;long&#xE9;,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xEA;tre<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>Husserl, see zebra, see also <em>Eman</em>cipation, zebra<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en allemand,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li></ul></li></ul></clause><clause id="_"><title id="_">Z</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>zebra,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></clause></indexsect></bipm-standard>
       OUTPUT
   end
 
@@ -847,38 +874,71 @@ RSpec.describe IsoDoc::Bipm do
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to <<~OUTPUT
       <?xml version="1.0"?>
+
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm" type="presentation">
+
         <bibdata>
+
           <language current="true">fr</language>
+
           <script current="true">Latn</script>
+
         </bibdata>
+
         <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Table des mati&#xE8;res</fmt-title></clause>
+
        </preface><sections>
+
           <clause id="A" displayorder="2"><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
+
             <xref target="I" id="_"/><semx element="xref" source="_"><fmt-xref target="I"><semx element="indexsect" source="I">Index</semx></fmt-xref></semx>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <bookmark id="_"/>
+
             <clause id="B"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref-label>
-              <bookmark id="_"/>
-              <bookmark id="_"/>
-              <bookmark id="_"/>
+
               <bookmark id="_"/>
 
+              <bookmark id="_"/>
 
+              <bookmark id="_"/>
 
+              <bookmark id="_"/>
 
+              
+
+              
+
+              
+
+              
+
+              
 
               <bookmark id="End"/>
+
             </clause>
+
           </clause>
+
         </sections>
+
         <indexsect id="I" displayorder="3">
+
           <title id="_">Index</title><fmt-title depth="1" id="_"><semx element="title" source="_">Index</semx></fmt-title>
+
           <p>Voici un index</p>
-        <clause id="_"><title id="_">D</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name><em>Dasein</em>, <em>voir</em> Emancipation, &#xEA;tre</li></ul></clause><clause id="_"><title id="_">E</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xE9;long&#xE9;,  <xref target="_" to="End" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" to="End" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>Emancipation,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx>, <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans la France,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>&#xE0; Paris,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en Bretagne,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans les &#xC9;tats-Unis,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xEA;tre<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>Husserl, <em>voir</em> zebra, <em>voir aussi</em> Emancipation, zebra<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en allemand,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li></ul></li></ul></clause><clause id="_"><title id="_">Z</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>zebra,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></clause></indexsect>
+
+        <clause id="_"><title id="_">D</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name><em>Dasein</em>, <em>voir</em> Emancipation, &#xEA;tre</li></ul></clause><clause id="_"><title id="_">E</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>Emancipation,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx>, <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans la France,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>&#xE0; Paris,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en Bretagne,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>dans les &#xC9;tats-Unis,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xE9;long&#xE9;,  <xref target="_" to="End" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" to="End" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>&#xEA;tre<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2212;</semx></fmt-name>Husserl, <em>voir</em> zebra, <em>voir aussi</em> Emancipation, zebra<ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">o</semx></fmt-name>en allemand,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">chapitre</span> <semx element="autonum" source="A">1</semx></fmt-xref></semx></li></ul></li></ul></li></ul></clause><clause id="_"><title id="_">Z</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>zebra,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref></semx></li></ul></clause></indexsect>
+
       </bipm-standard>
       OUTPUT
   end
