@@ -109,7 +109,7 @@ module IsoDoc
         super
       end
 
-      def twitter_cldr_localiser_symbols
+      def localiser_symbols
         { group: "&#xA0;", fraction_group: "&#xA0;",
           fraction_group_digits: 3 }
       end
@@ -127,7 +127,7 @@ module IsoDoc
 
       def mathml1(node, locale)
         unless @cldr
-          r = @numfmt.twitter_cldr_reader(locale: locale)
+          r = @numfmt.number_symbols_reader(locale: locale)
             .transform_values { |v| @c.decode(v) }
           @cldr = {
             g: Regexp.quote(r[:group]),
