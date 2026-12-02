@@ -647,6 +647,36 @@ RSpec.describe IsoDoc::Bipm do
       .to be_xml_equivalent_to output
   end
 
+  # mathml1 feeds the flavor's number symbols into isodoc's Plurimath
+  # formatter through the plurimath 0.12 symbols= writer; the legacy
+  # localizer_symbols= name raises NoMethodError on 0.12 (plurimath#640).
+  it "localises MathML numbers through the flavor number symbols" do
+    input = <<~INPUT
+      <iso-standard xmlns="http://riboseinc.com/isoxml">
+        <bibdata>
+          <title language="en">test</title>
+          <language>en</language>
+        </bibdata>
+        <preface>
+          <p>
+            <stem type="MathML">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <mn>3000000</mn>
+              </math>
+            </stem>
+          </p>
+        </preface>
+      </iso-standard>
+    INPUT
+
+    presxml = IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      .convert("test", input, true)
+    fmt_stems = Nokogiri::XML(presxml)
+      .xpath("//*[local-name() = 'fmt-stem']//*[local-name() = 'semx']")
+      .map { |semx| semx.text.strip }
+    expect(fmt_stems).to include("3\u00A0000\u00A0000")
+  end
+
   it "duplicates MathML with AsciiMath" do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml" xmlns:m='http://www.w3.org/1998/Math/MathML'>
