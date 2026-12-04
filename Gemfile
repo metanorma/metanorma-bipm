@@ -3,7 +3,7 @@ Encoding.default_internal = Encoding::UTF_8
 
 source "https://rubygems.org"
 gem "pubid", "~> 2.0" # relaton 3 pairs with pubid 2
-gem "metanorma-standoc", "~> 3.5.7" # Standoc::Document split + relaton 3 allowance
+gem "metanorma-standoc", "~> 3.5.42"
 gem "metanorma-utils", "~> 2.0" # Metanorma::Utils::GcBudget API
 gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", branch: "main" # LutamlDataPreprocessor, unreleased
 gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main" # CitationStyle port, unreleased
