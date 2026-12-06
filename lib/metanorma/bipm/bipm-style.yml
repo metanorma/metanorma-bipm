@@ -3,6 +3,8 @@
 # creator-date group, parenthesized production and series, and the
 # bold-volume numeration of the BIPM guide.
 name: "ISO 690 (metanorma-bipm flavour)"
+types:
+  standard: report
 scheme:
   system: name-date
   defaultKind: online
