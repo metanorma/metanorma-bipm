@@ -29,8 +29,6 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "metanorma-generic", "~> 3.5.1"
   spec.add_dependency "metanorma-iso", ">= 3.4.2"
-  # mathml1 writes the flavor number symbols through the Plurimath 0.12
-  # symbols= writer (localizer_symbols= is gone on 0.12)
   spec.add_dependency "plurimath", "~> 0.12"
 
   spec.add_development_dependency "canon", "~> 0.3"
