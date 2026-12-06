@@ -8,7 +8,7 @@ gem "metanorma-utils", "~> 2.0" # Metanorma::Utils::GcBudget API
 gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", branch: "main" # LutamlDataPreprocessor, unreleased
 gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main" # CitationStyle port, unreleased
 gem "metanorma-document", "~> 0.5.15"
-gem "isodoc", github: "metanorma/isodoc", branch: "main" # TEMPORARY: index bucket fold (metanorma/isodoc#1001), unreleased
+gem "isodoc", "~> 3.7.46" # index letter bucket fold (metanorma/isodoc#1001)
 gem "metanorma-core", github: "metanorma/metanorma-core", branch: "main" # TEMPORARY audit chain (flavor root naming)
 git_source(:github) { |repo| "https://github.com/#{repo}" }
 
