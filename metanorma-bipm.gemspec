@@ -36,7 +36,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "metanorma-iso", ">= 3.4.2"
   spec.add_dependency "metanorma-standoc", "~> 3.5.42"
   spec.add_dependency "plurimath", "~> 0.12"
-  spec.add_dependency "relaton", "~> 3.1.30"
+  spec.add_dependency "relaton", "~> 3.1.30", ">= 3.1.35"
 
   spec.add_development_dependency "canon", "~> 0.3"
   spec.add_development_dependency "debug"
