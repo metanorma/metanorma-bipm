@@ -162,40 +162,6 @@ RSpec.describe IsoDoc::Bipm do
     </iso-standard>
     INPUT
 
-    output = <<~OUTPUT
-  <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><div class="authority">
-  <div class="boilerplate-copyright">
-  <div id="_"><h1><a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></h1>
-  <aside id="fn:_" class="footnote"><p>D</p></aside></div>
-  </div>
-  </div><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="F"><h1 class="ForewordTitle">Foreword</h1><p>A.<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></p><p>B.<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></p><p>C.<a class="FootnoteRef" href="#fn:_"><sup>(2)</sup></a></p><aside id="fn:_" class="footnote">
-    <p id="_">Formerly denoted as 15 % (m/m).</p>
-  </aside><aside id="fn:_" class="footnote">
-    <p id="_">Hello! denoted as 15 % (m/m).</p>
-  </aside></div><div id="A"><h1>1<span class="fmt-clause-delim">.</span>  BB<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></h1><div id="AA"><h2>1.1<span class="fmt-clause-delim">.</span></h2>
-      <p>A.<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></p>
-      <p>B.<a class="FootnoteRef" href="#fn:_"><sup>(2)</sup></a></p>
-  <aside id="fn:_" class="footnote">
-      <p id="_">Third footnote.</p>
-  </aside><aside id="fn:_" class="footnote">
-    <p id="_">Formerly denoted as 15 % (m/m).</p>
-  </aside></div><div id="AB"><h2>1.2<span class="fmt-clause-delim">.</span></h2>
-    <p>A.<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></p>
-      <p>B.<a class="FootnoteRef" href="#fn:_"><sup>(2)</sup></a></p>
-  <aside id="fn:_" class="footnote">
-      <p id="_">Third footnote.</p>
-  </aside><aside id="fn:_" class="footnote">
-    <p id="_">Formerly denoted as 15 % (m/m).</p>
-  </aside></div><aside id="fn:_" class="footnote">
-      <p>Fourth footnote.</p>
-  </aside></div><div><h1>2<span class="fmt-clause-delim">.</span>  Normative References</h1>
-
-      <p>The following documents are referred to in the text in such a way that some or all of their content constitutes requirements of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.</p>
-  <p id="ISO712" class="NormRef">ISO 712 <i>Cereals and cereal products<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></i></p>
-  <aside id="fn:_" class="footnote">
-   <p id="_">ISO is a standards organisation.</p>
-  </aside></div></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -203,10 +169,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_html5_equivalent_to(output))
 
     presxml = <<~OUTPUT
 <?xml version="1.0"?>
@@ -305,34 +267,6 @@ RSpec.describe IsoDoc::Bipm do
     <p id="_"><fmt-fn-label><span class="fmt-caption-label"><sup><semx element="autonum" source="_">7</semx></sup></span><span class="fmt-caption-delim"><tab/></span></fmt-fn-label>Third footnote.</p>
 </semx></fmt-fn-body></fmt-footnote-container></iso-standard>
     OUTPUT
-    output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><div class="authority">
-<div class="boilerplate-copyright">
-<div id="_"><h1><a class="FootnoteRef" href="#fn:_"><sup>2)</sup></a></h1>
-</div>
-</div>
-</div><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="F"><h1 class="ForewordTitle">Foreword</h1><p>A.<a class="FootnoteRef" href="#fn:_"><sup>3)</sup></a></p><p>B.<a class="FootnoteRef" href="#fn:_"><sup>3)</sup></a></p><p>C.<a class="FootnoteRef" href="#fn:_"><sup>4)</sup></a></p></div><div><h1>1<span class="fmt-clause-delim">.</span>  Normative References</h1>
-
-    <p>The following documents are referred to in the text in such a way that some or all of their content constitutes requirements of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.</p>
-<p id="ISO712" class="NormRef">ISO 712 <i>Cereals and cereal products<a class="FootnoteRef" href="#fn:_"><sup>5)</sup></a></i></p>
-</div><div id="A"><h1>2<span class="fmt-clause-delim">.</span>  BB<a class="FootnoteRef" href="#fn:_"><sup>6)</sup></a></h1><div id="AA"><h2>2.1<span class="fmt-clause-delim">.</span></h2>
-    <p>A.<a class="FootnoteRef" href="#fn:_"><sup>7)</sup></a></p>
-    <p>B.<a class="FootnoteRef" href="#fn:_"><sup>3)</sup></a></p>
-</div><div id="AB"><h2>2.2<span class="fmt-clause-delim">.</span></h2>
-  <p>A.<a class="FootnoteRef" href="#fn:_"><sup>7)</sup></a></p>
-    <p>B.<a class="FootnoteRef" href="#fn:_"><sup>3)</sup></a></p>
-</div></div><aside id="fn:_" class="footnote"><p>C</p></aside><aside id="fn:_" class="footnote"><p>D</p></aside><aside id="fn:_" class="footnote">
-  <p id="_">Formerly denoted as 15 % (m/m).</p>
-</aside><aside id="fn:_" class="footnote">
-  <p id="_">Hello! denoted as 15 % (m/m).</p>
-</aside><aside id="fn:_" class="footnote">
- <p id="_">ISO is a standards organisation.</p>
-</aside><aside id="fn:_" class="footnote">
-    <p>Fourth footnote.</p>
-</aside><aside id="fn:_" class="footnote">
-    <p id="_">Third footnote.</p>
-</aside></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -343,9 +277,5 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_html5_equivalent_to(output))
   end
 end

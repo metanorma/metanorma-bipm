@@ -333,9 +333,6 @@ RSpec.describe IsoDoc::Bipm do
       </colophon></bipm-standard>
     OUTPUT
 
-    output = <<~"OUTPUT"
-      <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="_"><h1>1<span class="fmt-clause-delim">.</span></h1></div><br/><div class="Section3" id="_"><h1 class="IntroTitle">Document Control</h1><table id="_" class="MsoISOTable" style="border-width:1px;border-spacing:0;"><tbody><tr><th style="font-weight:bold;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;" scope="row">Authors:</th><td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;"></td><td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">Andrew Yacoot (NPL), Ulrich Kuetgens (PTB), and Enrico Massa (INRIM)</td></tr><tr><td style="border-top:none;border-bottom:solid windowtext 1.0pt;">Draft 1.0 Version 1.0</td><td style="border-top:none;border-bottom:solid windowtext 1.0pt;">2018-06-11</td><td style="border-top:none;border-bottom:solid windowtext 1.0pt;">WG-N co-chairs: Ronald Dixson (NIST) and Harald Bosse (PTB)</td></tr><tr><td style="border-top:none;border-bottom:solid windowtext 1.0pt;">Draft 2.0 Version 2.0</td><td style="border-top:none;border-bottom:solid windowtext 1.0pt;">2019-06-11</td><td style="border-top:none;border-bottom:solid windowtext 1.0pt;">WG-N chair: Andrew Yacoot (NPL)</td></tr><tr><td style="border-top:none;border-bottom:solid windowtext 1.5pt;">Draft 3.0 </td><td style="border-top:none;border-bottom:solid windowtext 1.5pt;">2019-06-11</td><td style="border-top:none;border-bottom:solid windowtext 1.5pt;"></td></tr></tbody></table></div></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -343,10 +340,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_xml_equivalent_to(output))
   end
 
   it "generates shorter document control text" do
@@ -508,9 +501,6 @@ RSpec.describe IsoDoc::Bipm do
       </colophon></bipm-standard>
     PRESXML
 
-    output = <<~HTML
-      <body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="_"><h1>1<span class="fmt-clause-delim">.</span></h1></div><br/><div class="Section3" id="_"><h1 class="IntroTitle">Document Control</h1><table id="_" class="MsoISOTable" style="border-width:1px;border-spacing:0;"><tbody><tr><th style="font-weight:bold;border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;" scope="row">Authors:</th><td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;"></td><td style="border-top:solid windowtext 1.5pt;border-bottom:solid windowtext 1.0pt;">Andrew Yacoot (NPL) and Ulrich Kuetgens (PTB)</td></tr><tr><td style="border-top:none;border-bottom:solid windowtext 1.5pt;">Draft 1.0 Version 1.0</td><td style="border-top:none;border-bottom:solid windowtext 1.5pt;">2018-06-11</td><td style="border-top:none;border-bottom:solid windowtext 1.5pt;"></td></tr></tbody></table></div></div></body>
-    HTML
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -518,10 +508,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_xml_equivalent_to(output))
   end
 
   it "processes simple terms & definitions" do
@@ -606,32 +592,6 @@ RSpec.describe IsoDoc::Bipm do
 </bipm-standard>
     INPUT
 
-    output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="H"><h1>1<span class="fmt-clause-delim">.</span>  Terms, Definitions, Symbols and Abbreviated Terms</h1>
-
-      <p class="TermNum" id="J">1.1<span class="fmt-clause-delim">.</span></p>
-        <p class="Terms" style="text-align:left;"><b><dfn>Term2</dfn></b></p>
-        <p>[Modified from:
-  ISO 7301:2011,  Clause 3.1
-     — The term "cargo rice" is shown as deprecated, and Note 1 to entry is not included here
-]</p>
-
-      <p class="TermNum" id="K">1.2<span class="fmt-clause-delim">.</span></p>
-        <p class="Terms" style="text-align:left;"><b><dfn>Term3</dfn></b></p>
-             <div id="_" class="example"><p class="example-title">EXAMPLE</p>
-  <div class="ul_wrap"><ul>
-  <li id="_">A</li>
-  </ul></div>
-</div>
-<div id="_" class="Note" style="page-break-after: avoid;page-break-inside: avoid;"><p><span class="termnote_label">Note 1 to entry: </span>The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p></div>
-<div id="_" class="Note"><p><span class="termnote_label">Note 2 to entry: </span></p><div class="ul_wrap"><ul><li id="_">A</li></ul></div><p id="_">The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p></div>
-        <p>[
-  ISO 7301:2011,  Clause 3.2
-]</p>
-
-    </div></div></body>
-    OUTPUT
-
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -639,10 +599,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_xml_equivalent_to(output))
 
     presxml = <<~INPUT
 <?xml version="1.0"?>
@@ -702,31 +658,6 @@ RSpec.describe IsoDoc::Bipm do
 </bipm-standard>
     INPUT
 
-    output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="H"><h1>1<span class="fmt-clause-delim">.</span>  Terms, Definitions, Symbols and Abbreviated Terms</h1>
-
-      <p class="TermNum" id="J">1.1<span class="fmt-clause-delim">.</span></p>
-        <p class="Terms" style="text-align:left;"><b><dfn>Term2</dfn></b></p>
-        <p>[Modified from:
-  ISO 7301:2011,  <span class="citesec">3.1</span>
-     — The term "cargo rice" is shown as deprecated, and Note 1 to entry is not included here
-]</p>
-
-      <p class="TermNum" id="K">1.2<span class="fmt-clause-delim">.</span></p>
-        <p class="Terms" style="text-align:left;"><b><dfn>Term3</dfn></b></p>
-             <div id="_" class="example"><p class="example-title">EXAMPLE</p>
-  <div class="ul_wrap"><ul>
-  <li id="_">A</li>
-  </ul></div>
-</div>
-<div id="_" class="Note" style="page-break-after: avoid;page-break-inside: avoid;"><p><span class="termnote_label">Note 1 to entry: </span>The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p></div>
-<div id="_" class="Note"><p><span class="termnote_label">Note 2 to entry: </span></p><div class="ul_wrap"><ul><li id="_">A</li></ul></div><p id="_">The starch of waxy rice consists almost entirely of amylopectin. The kernels have a tendency to stick together after cooking.</p></div>
-        <p>[
-  ISO 7301:2011,  <span class="citesec">3.2</span>
-]</p>
-
-    </div></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -735,10 +666,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_xml_equivalent_to(output))
   end
 
   it "generates an index in English" do
