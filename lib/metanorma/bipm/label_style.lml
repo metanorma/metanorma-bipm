@@ -184,6 +184,8 @@ instance AnnexClauseContext < LabelContext {
   definition "Context for clauses within annexes"
 }
 
+// BIPM numbers annexes 1, 2, ... and their contents A1.1, Table A1.2
+// (isodoc/bipm/xref.rb annex_anchor_names: Counter.new(0), prefix "A").
 instance AnnexLabelTemplate < LabelTemplate {
   pattern = "{annex} %n"
   definition "Template for local annex references"
@@ -196,7 +198,7 @@ instance AnnexGlobalLabelTemplate < LabelTemplate {
 
 instance AnnexLabeller < Labeller {
   id = "annex_labeller"
-  sequence = AlphaUpperNumericSequence
+  sequence = DecimalNumericSequence
   context = DocumentContext
   type = "annex"
   template = AnnexLabelTemplate
@@ -205,12 +207,12 @@ instance AnnexLabeller < Labeller {
 }
 
 instance AnnexClauseLabelTemplate < LabelTemplate {
-  pattern = "%pn.%n"
+  pattern = "A%pn.%n"
   definition "Template for local annex clause references"
 }
 
 instance AnnexClauseGlobalLabelTemplate < LabelTemplate {
-  pattern = "%pn.%n"
+  pattern = "A%pn.%n"
   definition "Template for global annex clause references"
 }
 
@@ -229,12 +231,12 @@ instance AnnexClauseLabeller < Labeller {
 // annexes hierarchically (A.1.1, A.1.1.1), per the current ISO engine
 // (isodoc annex_names recursion) and the ISO/IEC Directives Part 2.
 instance AnnexSubclauseLabelTemplate < LabelTemplate {
-  pattern = "%pn.%n"
+  pattern = "A%pn.%n"
   definition "Template for local annex subclause references"
 }
 
 instance AnnexSubclauseGlobalLabelTemplate < LabelTemplate {
-  pattern = "%pn.%n"
+  pattern = "A%pn.%n"
   definition "Template for global annex subclause references"
 }
 
@@ -294,12 +296,12 @@ instance FigureLabeller < Labeller {
 }
 
 instance AnnexFigureLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn.%n"
+  pattern = "{figure} A%pn.%n"
   definition "Template for local figure references in annexes"
 }
 
 instance AnnexFigureGlobalLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn.%n"
+  pattern = "{figure} A%pn.%n"
   definition "Template for global figure references in annexes"
 }
 
@@ -358,12 +360,12 @@ instance TableLabeller < Labeller {
 }
 
 instance AnnexTableLabelTemplate < LabelTemplate {
-  pattern = "{table} %pn.%n"
+  pattern = "{table} A%pn.%n"
   definition "Template for local table references in annexes"
 }
 
 instance AnnexTableGlobalLabelTemplate < LabelTemplate {
-  pattern = "{table} %pn.%n"
+  pattern = "{table} A%pn.%n"
   definition "Template for global table references in annexes"
 }
 
@@ -504,12 +506,12 @@ instance FormulaLabeller < Labeller {
 }
 
 instance AnnexFormulaLabelTemplate < LabelTemplate {
-  pattern = "(%pn.%n)"
+  pattern = "(A%pn.%n)"
   definition "Template for local formula references in annexes"
 }
 
 instance AnnexFormulaGlobalLabelTemplate < LabelTemplate {
-  pattern = "Formula (%pn.%n)"
+  pattern = "Formula (A%pn.%n)"
   definition "Template for global formula references in annexes"
 }
 
@@ -552,12 +554,12 @@ instance ListLabeller < Labeller {
 }
 
 instance AnnexListLabelTemplate < LabelTemplate {
-  pattern = "List %pn.%n"
+  pattern = "List A%pn.%n"
   definition "Template for local list references in annexes"
 }
 
 instance AnnexListGlobalLabelTemplate < LabelTemplate {
-  pattern = "List %pn.%n"
+  pattern = "List A%pn.%n"
   definition "Template for global list references in annexes"
 }
 
