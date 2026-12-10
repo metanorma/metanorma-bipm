@@ -7664,7 +7664,9 @@
 			</xsl:variable>
 
 			<xsl:variable name="title_start" select="ancestor::mn:table[1]/mn:fmt-name/node()[1][self::text()]"/>
-			<xsl:variable name="table_number" select="substring-before($title_start, '—')"/>
+			<xsl:variable name="table_number">
+					<xsl:value-of select="substring-before($title_start, '—')"/>
+			</xsl:variable>
 
 			<fo:table-row height="0" keep-with-next.within-page="always" role="SKIP">
 				<fo:table-cell role="SKIP">
