@@ -789,7 +789,7 @@ RSpec.describe IsoDoc::Bipm do
             <bookmark id="_"/>
             <bookmark id="_"/>
             <bookmark id="_"/>
-            <clause id="B"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref-label>
+            <clause id="B" inline-header="true"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref-label>
               <bookmark id="_"/>
               <bookmark id="_"/>
               <bookmark id="_"/>
@@ -861,7 +861,7 @@ RSpec.describe IsoDoc::Bipm do
             <bookmark id="_"/>
             <bookmark id="_"/>
             <bookmark id="_"/>
-            <clause id="B"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref-label>
+            <clause id="B" inline-header="true"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="B">1</semx></fmt-xref-label>
               <bookmark id="_"/>
               <bookmark id="_"/>
               <bookmark id="_"/>

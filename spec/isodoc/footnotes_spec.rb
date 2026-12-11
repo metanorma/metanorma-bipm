@@ -108,7 +108,7 @@ RSpec.describe IsoDoc::Bipm do
 <fmt-fn-label><span class="fmt-caption-label"><sup><span class="fmt-label-delim">(</span><semx element="autonum" source="_">1</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">BB<fn reference="1" id="_" original-reference="45" target="_">
     <p id="_">Fourth footnote.</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><span class="fmt-label-delim">(</span><semx element="autonum" source="_">1</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
-<clause id="AA"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx></fmt-xref-label>
+<clause id="AA" inline-header="true"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx></fmt-xref-label>
     <p>A.<fn reference="1" id="_" original-reference="42" target="_">
     <p original-id="_">Third footnote.</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><span class="fmt-label-delim">(</span><semx element="autonum" source="_">1</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></p>
@@ -120,7 +120,7 @@ RSpec.describe IsoDoc::Bipm do
 </semx></fmt-fn-body><fmt-fn-body id="_" target="_" reference="2"><semx element="fn" source="_">
   <p id="_"><fmt-fn-label><span class="fmt-caption-label"><sup><span class="fmt-label-delim">(</span><semx element="autonum" source="_">2</semx><span class="fmt-label-delim">)</span></sup></span><span class="fmt-caption-delim"><tab/></span></fmt-fn-label>Formerly denoted as 15 % (m/m).</p>
 </semx></fmt-fn-body></fmt-footnote-container></clause>
-<clause id="AB"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx></fmt-xref-label>
+<clause id="AB" inline-header="true"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="A">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx></fmt-xref-label>
   <p>A.<fn reference="1" id="_" original-reference="42" target="_">
     <p original-id="_">Third footnote.</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><span class="fmt-label-delim">(</span><semx element="autonum" source="_">1</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></p>
@@ -172,14 +172,14 @@ RSpec.describe IsoDoc::Bipm do
     <p id="_">Formerly denoted as 15 % (m/m).</p>
   </aside><aside id="fn:_" class="footnote">
     <p id="_">Hello! denoted as 15 % (m/m).</p>
-  </aside></div><div id="A"><h1>1<span class="fmt-clause-delim">.</span>  BB<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></h1><div id="AA"><h2>1.1<span class="fmt-clause-delim">.</span></h2>
+  </aside></div><div id="A"><h1>1<span class="fmt-clause-delim">.</span>  BB<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></h1><div id="AA"><span class="zzMoveToFollowing inline-header"><b>1.1<span class="fmt-clause-delim">.</span>  </b></span>
       <p>A.<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></p>
       <p>B.<a class="FootnoteRef" href="#fn:_"><sup>(2)</sup></a></p>
   <aside id="fn:_" class="footnote">
       <p id="_">Third footnote.</p>
   </aside><aside id="fn:_" class="footnote">
     <p id="_">Formerly denoted as 15 % (m/m).</p>
-  </aside></div><div id="AB"><h2>1.2<span class="fmt-clause-delim">.</span></h2>
+  </aside></div><div id="AB"><span class="zzMoveToFollowing inline-header"><b>1.2<span class="fmt-clause-delim">.</span>  </b></span>
     <p>A.<a class="FootnoteRef" href="#fn:_"><sup>(1)</sup></a></p>
       <p>B.<a class="FootnoteRef" href="#fn:_"><sup>(2)</sup></a></p>
   <aside id="fn:_" class="footnote">
@@ -254,7 +254,7 @@ RSpec.describe IsoDoc::Bipm do
 <fmt-fn-label><span class="fmt-caption-label"><sup><semx element="autonum" source="_">6</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">BB<fn reference="6" id="_" original-reference="45" target="_">
     <p id="_">Fourth footnote.</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><semx element="autonum" source="_">6</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Clause</span> <semx element="autonum" source="A">2</semx></fmt-xref-label>
-<clause id="AA"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx></fmt-xref-label>
+<clause id="AA" inline-header="true"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AA">1</semx></fmt-xref-label>
     <p>A.<fn reference="7" id="_" original-reference="42" target="_">
     <p original-id="_">Third footnote.</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><semx element="autonum" source="_">7</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></p>
@@ -262,7 +262,7 @@ RSpec.describe IsoDoc::Bipm do
   <p id="_">Formerly denoted as 15 % (m/m).</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><semx element="autonum" source="_">3</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></p>
 </clause>
-<clause id="AB"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx></fmt-xref-label>
+<clause id="AB" inline-header="true"><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx><span class="fmt-clause-delim">.</span></span></fmt-title><fmt-xref-label><semx element="autonum" source="A">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="AB">2</semx></fmt-xref-label>
   <p>A.<fn reference="7" id="_" original-reference="42" target="_">
     <p id="_">Third footnote.</p>
 <fmt-fn-label><span class="fmt-caption-label"><sup><semx element="autonum" source="_">7</semx><span class="fmt-label-delim">)</span></sup></span></fmt-fn-label></fn></p>
@@ -315,10 +315,10 @@ RSpec.describe IsoDoc::Bipm do
 
     <p>The following documents are referred to in the text in such a way that some or all of their content constitutes requirements of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.</p>
 <p id="ISO712" class="NormRef">ISO 712 <i>Cereals and cereal products<a class="FootnoteRef" href="#fn:_"><sup>5)</sup></a></i></p>
-</div><div id="A"><h1>2<span class="fmt-clause-delim">.</span>  BB<a class="FootnoteRef" href="#fn:_"><sup>6)</sup></a></h1><div id="AA"><h2>2.1<span class="fmt-clause-delim">.</span></h2>
+</div><div id="A"><h1>2<span class="fmt-clause-delim">.</span>  BB<a class="FootnoteRef" href="#fn:_"><sup>6)</sup></a></h1><div id="AA"><span class="zzMoveToFollowing inline-header"><b>2.1<span class="fmt-clause-delim">.</span>  </b></span>
     <p>A.<a class="FootnoteRef" href="#fn:_"><sup>7)</sup></a></p>
     <p>B.<a class="FootnoteRef" href="#fn:_"><sup>3)</sup></a></p>
-</div><div id="AB"><h2>2.2<span class="fmt-clause-delim">.</span></h2>
+</div><div id="AB"><span class="zzMoveToFollowing inline-header"><b>2.2<span class="fmt-clause-delim">.</span>  </b></span>
   <p>A.<a class="FootnoteRef" href="#fn:_"><sup>7)</sup></a></p>
     <p>B.<a class="FootnoteRef" href="#fn:_"><sup>3)</sup></a></p>
 </div></div><aside id="fn:_" class="footnote"><p>C</p></aside><aside id="fn:_" class="footnote"><p>D</p></aside><aside id="fn:_" class="footnote">

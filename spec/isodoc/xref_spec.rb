@@ -265,7 +265,7 @@ RSpec.describe IsoDoc::Bipm do
                     <span class="fmt-element-name">Chapter</span>
                     <semx element="autonum" source="widgets">3</semx>
                  </fmt-xref-label>
-                 <clause id="widgets1">
+                 <clause id="widgets1" inline-header="true">
                     <fmt-title id="_" depth="2">
                        <span class="fmt-caption-label">
                           <semx element="autonum" source="widgets">3</semx>
@@ -360,7 +360,7 @@ RSpec.describe IsoDoc::Bipm do
                  <span class="fmt-element-name">Annex</span>
                  <semx element="autonum" source="annex1">1</semx>
               </fmt-xref-label>
-              <clause id="annex1a">
+              <clause id="annex1a" inline-header="true">
                  <fmt-title id="_" depth="2">
                     <span class="fmt-caption-label">
                        <semx element="autonum" source="annex1">A1</semx>
@@ -399,7 +399,7 @@ RSpec.describe IsoDoc::Bipm do
                     </fmt-stem>
                  </formula>
               </clause>
-              <clause id="annex1b">
+              <clause id="annex1b" inline-header="true">
                  <fmt-title id="_" depth="2">
                     <span class="fmt-caption-label">
                        <semx element="autonum" source="annex1">A1</semx>
@@ -1228,7 +1228,7 @@ RSpec.describe IsoDoc::Bipm do
                     <span class="fmt-element-name">Chapter</span>
                     <semx element="autonum" source="widgets">3</semx>
                  </fmt-xref-label>
-                 <clause id="widgets1">
+                 <clause id="widgets1" inline-header="true">
                     <fmt-title id="_" depth="2">
                        <span class="fmt-caption-label">
                           <semx element="autonum" source="widgets">3</semx>
@@ -1327,7 +1327,7 @@ RSpec.describe IsoDoc::Bipm do
                  <span class="fmt-element-name">Annex</span>
                  <semx element="autonum" source="annex1">1</semx>
               </fmt-xref-label>
-              <clause id="annex1a">
+              <clause id="annex1a" inline-header="true">
                  <fmt-title id="_" depth="2">
                     <span class="fmt-caption-label">
                        <semx element="autonum" source="annex1">A1</semx>
@@ -1343,7 +1343,7 @@ RSpec.describe IsoDoc::Bipm do
                     <semx element="autonum" source="annex1a">1</semx>
                  </fmt-xref-label>
               </clause>
-              <clause id="annex1b">
+              <clause id="annex1b" inline-header="true">
                  <fmt-title id="_" depth="2">
                     <span class="fmt-caption-label">
                        <semx element="autonum" source="annex1">A1</semx>
@@ -1538,7 +1538,7 @@ RSpec.describe IsoDoc::Bipm do
                     <span class="fmt-element-name">Clause</span>
                     <semx element="autonum" source="widgets">3</semx>
                  </fmt-xref-label>
-                 <clause id="widgets1">
+                 <clause id="widgets1" inline-header="true">
                     <fmt-title id="_" depth="2">
                        <span class="fmt-caption-label">
                           <semx element="autonum" source="widgets">3</semx>
@@ -1642,7 +1642,7 @@ RSpec.describe IsoDoc::Bipm do
                  <span class="fmt-element-name">Annex</span>
                  <semx element="autonum" source="annex1">A</semx>
               </fmt-xref-label>
-              <clause id="annex1a">
+              <clause id="annex1a" inline-header="true">
                  <fmt-title id="_" depth="2">
                     <span class="fmt-caption-label">
                        <semx element="autonum" source="annex1">A</semx>
@@ -1657,7 +1657,7 @@ RSpec.describe IsoDoc::Bipm do
                     <semx element="autonum" source="annex1a">1</semx>
                  </fmt-xref-label>
               </clause>
-              <clause id="annex1b">
+              <clause id="annex1b" inline-header="true">
                  <fmt-title id="_" depth="2">
                     <span class="fmt-caption-label">
                        <semx element="autonum" source="annex1">A</semx>
