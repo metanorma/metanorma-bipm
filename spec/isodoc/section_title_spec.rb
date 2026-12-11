@@ -832,7 +832,7 @@ RSpec.describe IsoDoc::Bipm do
  </preface><sections>
 <clause id="A" obligation="normative" displayorder="2">
   <title id="_">Clause</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
-  <clause id="B" obligation="normative">
+  <clause id="B" obligation="normative" inline-header="true">
     <title type="quoted" id="_">
       <strong>Definition of the metre</strong>
        (CR, 85)
@@ -846,11 +846,10 @@ RSpec.describe IsoDoc::Bipm do
 </iso-standard>
     OUTPUT
     output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="A"><h1>1<span class="fmt-clause-delim">.</span>  Clause</h1><div id="B"><h2><span style="font-size:130%">■</span>  
+<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="A"><h1>1<span class="fmt-clause-delim">.</span>  Clause</h1><div id="B"><span class="zzMoveToFollowing inline-header"><b><span style="font-size:130%">■</span>  
       <b>Definition of the metre</b>
        (CR, 85)
-    </h2>
-
+    </b></span>
   </div></div></div></body>
     OUTPUT
     pres_output =
