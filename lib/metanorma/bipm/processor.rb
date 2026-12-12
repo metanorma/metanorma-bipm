@@ -22,8 +22,11 @@ module Metanorma
         options_preprocess(options)
         case format
         when :html
-          IsoDoc::Bipm::HtmlConvert.new(options)
-            .convert(inname, isodoc_node, nil, outname)
+          Metanorma::Core::Isodoc.create(
+            :bipm, presxml: false, html_engine: :document,
+                  lang: options[:language] || "en",
+                  script: options[:script] || "Latn"
+          ).convert(inname, isodoc_node, nil, outname)
         when :presentation
           IsoDoc::Bipm::PresentationXMLConvert.new(options)
             .convert(inname, isodoc_node, nil, outname)

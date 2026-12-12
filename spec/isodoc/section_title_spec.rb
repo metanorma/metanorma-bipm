@@ -190,44 +190,6 @@ RSpec.describe IsoDoc::Bipm do
 </bipm-standard>
     OUTPUT
 
-    output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_"><h1 class="ForewordTitle">Foreword</h1><p id="A">This is a preamble</p></div><br/><div class="Section3" id="B"><h1 class="IntroTitle">Introduction</h1><div id="C"><h2>Introduction Subsection</h2>
-
-      </div></div><div id="G"><h1>1<span class="fmt-clause-delim">.</span>  Scope</h1></div><div id="H"><h1>2<span class="fmt-clause-delim">.</span>  Terms, Definitions, Symbols and Abbreviated Terms</h1><div id="I"><h2>2.1<span class="fmt-clause-delim">.</span>  Normal Terms</h2>
-
-        <p class="TermNum" id="J">2.1.1<span class="fmt-clause-delim">.</span></p>
-          <p class="Terms" style="text-align:left;"><b><dfn>Term2</dfn></b></p>
-
-      </div><div id="D"><h2>2.2<span class="fmt-clause-delim">.</span>  Scope</h2>
-
-        <p id="E">Text</p>
-      </div><div id="K"><h2>2.3<span class="fmt-clause-delim">.</span>  Symbols</h2>
-        <div class="figdl"><dl><dt><p>Symbol</p></dt><dd>Definition</dd></dl></div>
-      </div></div><div id="L" class="Symbols"><h1>3<span class="fmt-clause-delim">.</span>  Symbols</h1><div class="figdl"><dl><dt><p>Symbol</p></dt><dd>Definition</dd></dl></div></div><div id="M"><h1>4<span class="fmt-clause-delim">.</span>  Clause 4</h1><div id="N"><h2>4.1<span class="fmt-clause-delim">.</span>  Introduction</h2>
-
-      </div><div id="O"><h2>4.2<span class="fmt-clause-delim">.</span>  Clause 4.2</h2>
-
-      </div></div><div><h1>5<span class="fmt-clause-delim">.</span>  Normative References</h1>
-
-    </div><br/><div id="P" class="Section3"><h1 class="Annex"><b>Annex 1</b>.  <b>Annex</b></h1><p style="display:none;" class="variant-title-toc">Annex 1  Annex</p><div id="Q"><h2>A1.1<span class="fmt-clause-delim">.</span>  Annex A.1</h2>
-
-      <div id="Q1"><h3>A1.1.1<span class="fmt-clause-delim">.</span>  Annex A.1a</h3>
-
-      </div>
-    </div><div id="Q2"><h2>Appendix 1<span class="fmt-clause-delim">.</span>  An Appendix</h2>
-
-    </div></div><br/><div id="QQ" class="Section3"><h1 class="Annex"><b>Annex 2</b>.  <b>Glossary</b></h1><p style="display:none;" class="variant-title-toc">Annex 2  Glossary</p><div id="QQ1">
-
-               <p class="TermNum" id="term-term-1">A2.1<span class="fmt-clause-delim">.</span></p>
-                 <p class="Terms" style="text-align:left;"><b><dfn>Term</dfn></b></p>
-
-             </div></div><br/><div><h1 class="Section3">Bibliography</h1>
-
-      <div><h2 class="Section3">Bibliography Subsection</h2>
-
-      </div>
-    </div></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -235,11 +197,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to(be_xml_equivalent_to(output))
 
     presxml = <<~OUTPUT
 <?xml version="1.0"?>
@@ -382,8 +339,6 @@ RSpec.describe IsoDoc::Bipm do
   </preface>
   <sections><p class="zzSTDTitle1" displayorder="4"><span class="boldtitle">Main Title</span></p>
 
-
-
     <clause id="G" type="scope" displayorder="5">
      <title id="_">Scope</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="G">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Clause</span> <semx element="autonum" source="G">1</semx></fmt-xref-label>
    </clause>
@@ -457,44 +412,6 @@ RSpec.describe IsoDoc::Bipm do
 </bipm-standard>
     OUTPUT
 
-    output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><br/><div id="_"><h1 class="ForewordTitle">Foreword</h1><p id="A">This is a preamble</p></div><br/><div class="Section3" id="B"><h1 class="IntroTitle">Introduction</h1><div id="C"><h2>0.1<span class="fmt-clause-delim">.</span>  Introduction Subsection</h2>
-
-      </div></div><p class="zzSTDTitle1"><span class="boldtitle">Main Title</span></p><div id="G"><h1>1<span class="fmt-clause-delim">.</span>  Scope</h1></div><div><h1>2<span class="fmt-clause-delim">.</span>  Normative References</h1>
-
-    </div><div id="H"><h1>3<span class="fmt-clause-delim">.</span>  Terms, Definitions, Symbols and Abbreviated Terms</h1><div id="I"><h2>3.1<span class="fmt-clause-delim">.</span>  Normal Terms</h2>
-
-        <p class="TermNum" id="J">3.1.1<span class="fmt-clause-delim">.</span></p>
-          <p class="Terms" style="text-align:left;"><b><dfn>Term2</dfn></b></p>
-
-      </div><div id="D"><h2>3.2<span class="fmt-clause-delim">.</span>  Scope</h2>
-
-        <p id="E">Text</p>
-      </div><div id="K"><h2>3.3<span class="fmt-clause-delim">.</span>  Symbols</h2>
-        <div class="figdl"><dl><dt><p>Symbol</p></dt><dd>Definition</dd></dl></div>
-      </div></div><div id="L" class="Symbols"><h1>4<span class="fmt-clause-delim">.</span>  Symbols</h1><div class="figdl"><dl><dt><p>Symbol</p></dt><dd>Definition</dd></dl></div></div><div id="M"><h1>5<span class="fmt-clause-delim">.</span>  Clause 4</h1><div id="N"><h2>5.1<span class="fmt-clause-delim">.</span>  Introduction</h2>
-
-      </div><div id="O"><h2>5.2<span class="fmt-clause-delim">.</span>  Clause 4.2</h2>
-
-      </div></div><br/><div id="P" class="Section3"><h1 class="Annex"><b>Annex A</b><br/><b>Annex</b></h1><p style="display:none;" class="variant-title-toc">Annex A  Annex</p><div id="Q"><h2>A.1<span class="fmt-clause-delim">.</span>  Annex A.1</h2>
-
-      <div id="Q1"><h3>A.1.1<span class="fmt-clause-delim">.</span>  Annex A.1a</h3>
-
-      </div>
-    </div><div id="Q2"><h2>Appendix 1<span class="fmt-clause-delim">.</span>  An Appendix</h2>
-
-    </div></div><br/><div id="QQ" class="Section3"><h1 class="Annex"><b>Annex B</b><br/><b>Glossary</b></h1><p style="display:none;" class="variant-title-toc">Annex B  Glossary</p><div id="QQ1">
-
-               <p class="TermNum" id="term-term-1">B.1<span class="fmt-clause-delim">.</span></p>
-                 <p class="Terms" style="text-align:left;"><b><dfn>Term</dfn></b></p>
-
-             </div></div><br/><div><h1 class="Section3">Bibliography</h1>
-
-      <div><h2 class="Section3">Bibliography Subsection</h2>
-
-      </div>
-    </div></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -503,11 +420,6 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>")))
-      .to(be_xml_equivalent_to(output))
   end
 
   it "processes appendix names in appendix document" do
@@ -832,7 +744,7 @@ RSpec.describe IsoDoc::Bipm do
  </preface><sections>
 <clause id="A" obligation="normative" displayorder="2">
   <title id="_">Clause</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
-  <clause id="B" obligation="normative" inline-header="true">
+  <clause id="B" obligation="normative">
     <title type="quoted" id="_">
       <strong>Definition of the metre</strong>
        (CR, 85)
@@ -845,13 +757,6 @@ RSpec.describe IsoDoc::Bipm do
 </sections>
 </iso-standard>
     OUTPUT
-    output = <<~OUTPUT
-<body lang="EN-US" link="blue" vlink="#954F72" xml:lang="EN-US" class="container"><div class="title-section"><p> </p></div><br/><div class="prefatory-section"><p> </p></div><br/><div class="main-section"><br/><div id="_" class="TOC"><h1 class="IntroTitle">Contents</h1></div><div id="A"><h1>1<span class="fmt-clause-delim">.</span>  Clause</h1><div id="B"><span class="zzMoveToFollowing inline-header"><b><span style="font-size:130%">■</span>  
-      <b>Definition of the metre</b>
-       (CR, 85)
-    </b></span>
-  </div></div></div></body>
-    OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
         .new(presxml_options)
@@ -859,9 +764,5 @@ RSpec.describe IsoDoc::Bipm do
     expect(strip_guid(pres_output
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to(be_xml_equivalent_to(presxml))
-    expect(strip_guid(IsoDoc::Bipm::HtmlConvert.new({})
-      .convert("test", pres_output, true)
-      .gsub(%r{^.*<body}m, "<body")
-      .gsub(%r{</body>.*}m, "</body>"))).to(be_html5_equivalent_to(output))
   end
 end

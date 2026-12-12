@@ -1,5 +1,5 @@
 require "isodoc/bipm/metadata"
-require "isodoc/bipm/html_convert"
+require "isodoc/bipm/xref_host"
 require "isodoc/bipm/pdf_convert"
 require "isodoc/bipm/presentation_xml_convert"
 
