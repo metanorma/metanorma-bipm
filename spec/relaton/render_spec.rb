@@ -246,7 +246,7 @@ RSpec.describe Metanorma::Bipm::CitationStyle do
       </bibitem>
     INPUT
     output = <<~OUTPUT
-      <formattedref>Ribose Inc. (2019) <em>metanorma-standoc</em>. Version 1.3.1. 2019. <fmt-link target='https://github.com/metanorma/metanorma-standoc'>https://github.com/metanorma/metanorma-standoc</fmt-link>.</formattedref>
+      <formattedref>Ribose Inc. (2019) <em>metanorma-standoc</em>. Version 1.3.1. <fmt-link target='https://github.com/metanorma/metanorma-standoc'>https://github.com/metanorma/metanorma-standoc</fmt-link>.</formattedref>
     OUTPUT
     expect(renderer.render(input))
       .to be_xml_equivalent_to output
@@ -320,7 +320,7 @@ RSpec.describe Metanorma::Bipm::CitationStyle do
       </bibitem>
     INPUT
     output = <<~OUTPUT
-      <formattedref>Portes A and Rumbaut R G (2012) <em>Children of Immigrants. Longitudinal Sudy (CILS) 1991–2006 ICPSR20520</em>. [dataset]. Version 2. 2012. 501 GB. <fmt-link target='https://doi.org/10.3886/ICPSR20520.v2'>https://doi.org/10.3886/ICPSR20520.v2</fmt-link>.</formattedref>
+      <formattedref>Portes A and Rumbaut R G (2012) <em>Children of Immigrants. Longitudinal Sudy (CILS) 1991–2006 ICPSR20520</em>. Version 2. [dataset]. <fmt-link target='https://doi.org/10.3886/ICPSR20520.v2'>https://doi.org/10.3886/ICPSR20520.v2</fmt-link>. 501 GB.</formattedref>
     OUTPUT
     expect(renderer.render(input))
       .to be_xml_equivalent_to output
@@ -385,7 +385,7 @@ RSpec.describe Metanorma::Bipm::CitationStyle do
       </bibitem>
     INPUT
     output = <<~OUTPUT
-      <formattedref>Jenkins S and Ruostekoski J (2012) <em>Controlled manipulation of light by cooperativeresponse of atoms in an optical lattice</em>. [preprint]. 2012. <fmt-link target='https://eprints.soton.ac.uk/338797/'>https://eprints.soton.ac.uk/338797/</fmt-link>.</formattedref>
+      <formattedref>Jenkins S and Ruostekoski J (2012) <em>Controlled manipulation of light by cooperativeresponse of atoms in an optical lattice</em> [preprint]. <fmt-link target='https://eprints.soton.ac.uk/338797/'>https://eprints.soton.ac.uk/338797/</fmt-link>. [viewed: June 24, 2020].</formattedref>
     OUTPUT
     expect(renderer.render(input))
       .to be_xml_equivalent_to output

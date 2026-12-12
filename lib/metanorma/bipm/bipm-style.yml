@@ -54,16 +54,10 @@ templates:
   series: "({{series_title}} {{series_number}})"
   uri: "<fmt-link target='{{uri}}'>{{uri}}</fmt-link>"
 perType:
-  # The base author-date pack marks its nine resource kinds as every
-  # pack's; BIPM's house composition (the creator-date group) stands
-  # only when the pack declares the kind itself, so the kinds BIPM
-  # cites carry the reference template verbatim.
-  - type: program
-    template: "{{creator}} {{dategroup}} {{title}}. {{medium}}. {{edition}}. {{series}}. ({{production}}) {{date}}. {{size}}. {{identifier}}. {{location}}."
-  - type: dataset
-    template: "{{creator}} {{dategroup}} {{title}}. {{medium}}. {{edition}}. {{series}}. ({{production}}) {{date}}. {{size}}. {{identifier}}. {{location}}."
-  - type: unpublished
-    template: "{{creator}} {{dategroup}} {{title}}. {{medium}}. {{edition}}. {{series}}. ({{production}}) {{date}}. {{size}}. {{identifier}}. {{location}}."
+  # The three resource kinds (program, dataset, unpublished) that re
+  # declared this reference verbatim for relaton < 3.1.50 are lifted:
+  # relaton#742 composes undeclared kinds from this pack's own
+  # reference, so the house composition stands without them.
   - type: monograph
     template: "{{creator}} {{dategroup}} {{title}}{{edition}}. ({{production}}) {{series}} {{size}}."
     noPlace: true
