@@ -744,7 +744,7 @@ RSpec.describe IsoDoc::Bipm do
  </preface><sections>
 <clause id="A" obligation="normative" displayorder="2">
   <title id="_">Clause</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
-  <clause id="B" obligation="normative">
+  <clause id="B" inline-header="true" obligation="normative">
     <title type="quoted" id="_">
       <strong>Definition of the metre</strong>
        (CR, 85)
