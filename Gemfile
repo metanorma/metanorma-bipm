@@ -10,4 +10,8 @@ gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
 gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", branch: "main"
 gem "kaleidl", "~> 0.1"
 
+group :development, :test do
+  gem "sassc-embedded", "~> 1"
+end
+
 eval_gemfile("Gemfile.devel") rescue nil
