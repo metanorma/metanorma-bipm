@@ -6,7 +6,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
 
-gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
+gem "metanorma-jcgm", github: "metanorma/metanorma-jcgm", branch: "main"
 gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", branch: "main"
 gem "kaleidl", "~> 0.1"
 

@@ -7,7 +7,7 @@ module IsoDoc
       attr_accessor :jcgm
 
       def initialize(lang, script, klass, i18n, options = {})
-        @iso = IsoDoc::Iso::Xref.new(lang, script, klass, i18n, options)
+        @jcgm_xref = IsoDoc::Jcgm::Xref.new(lang, script, klass, i18n, options)
         super
       end
 
@@ -27,7 +27,7 @@ module IsoDoc
       UNNUM = "@unnumbered = 'true'".freeze
 
       def clause_order_main(docxml)
-        @jcgm and return @iso.clause_order_main(docxml)
+        @jcgm and return @jcgm_xref.clause_order_main(docxml)
         [{ path: "//sections/clause[not(#{UNNUM})] | " \
                  "//sections/terms[not(#{UNNUM})] | " \
                  "//sections/definitions[not(#{UNNUM})] | " \
@@ -232,21 +232,21 @@ module IsoDoc
       def initial_anchor_names(doc)
         super
         if (@parse_settings.empty? || @parse_settings[:clauses]) && @jcgm
-          @iso.introduction_names(doc.at(ns("//introduction")))
-          @anchors.merge!(@iso.get)
+          @jcgm_xref.introduction_names(doc.at(ns("//introduction")))
+          @anchors.merge!(@jcgm_xref.get)
         end
       end
 
       def sequential_figure_names(clause, container: false)
         @jcgm or return super
-        @iso.sequential_figure_names(clause, container: container)
-        @anchors.merge!(@iso.get)
+        @jcgm_xref.sequential_figure_names(clause, container: container)
+        @anchors.merge!(@jcgm_xref.get)
       end
 
       def hierarchical_figure_names(clause, num)
         @jcgm or return super
-        @iso.hierarchical_figure_names(clause, num)
-        @anchors.merge!(@iso.get)
+        @jcgm_xref.hierarchical_figure_names(clause, num)
+        @anchors.merge!(@jcgm_xref.get)
       end
     end
   end

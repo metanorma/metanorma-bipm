@@ -13,12 +13,17 @@ module IsoDoc
       def pdf_stylesheet(docxml)
         docxml&.at(ns("//bibdata/ext/editorialgroup/committee/@acronym"))
           &.value == "JCGM" and
-          return "jcgm.standard.xsl"
+          return jcgm_stylesheet
 
         doctype = @doctype
         doctype = "brochure" unless %w(guide mise-en-pratique rapport)
           .include? doctype
         "bipm.#{doctype}.xsl"
+      end
+
+      def jcgm_stylesheet
+        require "isodoc/jcgm/pdf_convert"
+        IsoDoc::Jcgm::PdfConvert::STYLESHEET
       end
 
       def pdf_options(docxml, filename)
