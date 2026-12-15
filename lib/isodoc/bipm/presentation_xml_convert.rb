@@ -1,6 +1,6 @@
 require "isodoc"
 require "metanorma-generic"
-require "metanorma-iso"
+require "metanorma-jcgm"
 require_relative "init"
 require_relative "presentation_doccontrol"
 require_relative "presentation_blocks"
@@ -20,7 +20,7 @@ module IsoDoc
           //bibdata/contributor[role/description = 'committee']/organization/subdivision[@type = 'Committee']/identifier[not(@type = 'full')]
         XPATH
         @xrefs.klass.jcgm = @jcgm
-        @jcgm and @iso = iso_processor(docxml)
+        @jcgm and @jcgm_conv = jcgm_processor(docxml)
         super
       end
 
@@ -46,17 +46,17 @@ module IsoDoc
         i18n.set(old, i18n.get[new])
       end
 
-      def iso_processor(docxml)
-        iso = IsoDoc::Iso::PresentationXMLConvert
+      def jcgm_processor(docxml)
+        jcgm = IsoDoc::Jcgm::PresentationXMLConvert
           .new({ language: @lang, script: @script })
-        i18n = iso.i18n_init(@lang, @script, @locale, nil)
-        iso.metadata_init(@lang, @script, @locale, i18n)
-        iso.info(docxml, nil)
-        iso
+        i18n = jcgm.i18n_init(@lang, @script, @locale, nil)
+        jcgm.metadata_init(@lang, @script, @locale, i18n)
+        jcgm.info(docxml, nil)
+        jcgm
       end
 
       def eref_localities1(opt)
-        @jcgm and return @iso.eref_localities1(opt)
+        @jcgm and return @jcgm_conv.eref_localities1(opt)
         super
       end
 

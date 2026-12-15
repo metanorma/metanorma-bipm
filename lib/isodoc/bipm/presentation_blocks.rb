@@ -3,7 +3,7 @@ module IsoDoc
     class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
       def middle_title(docxml)
         @jcgm or return nil
-        @iso.middle_title(docxml)
+        @jcgm_conv.middle_title(docxml)
       end
 
       def table_delim
@@ -12,8 +12,8 @@ module IsoDoc
 
       def figure1(elem)
         if @jcgm
-          @iso.xrefs = @xrefs
-          @iso.figure1(elem)
+          @jcgm_conv.xrefs = @xrefs
+          @jcgm_conv.figure1(elem)
         else super
         end
       end
