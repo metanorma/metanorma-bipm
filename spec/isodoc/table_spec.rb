@@ -229,7 +229,7 @@ RSpec.describe IsoDoc::Bipm do
         <note><fmt-name id="_"><span class="fmt-caption-label">Note</span><span class="fmt-label-delim">:<tab/></span></fmt-name><p>This is a table about rice</p></note>
         <fmt-footnote-container><fmt-fn-body id="_" target="" reference="1"><semx element="fn" source="_"><p><fmt-fn-label><span class="fmt-caption-label"><sup><span class="fmt-label-delim">(</span><semx element="autonum" source="_">1</semx><span class="fmt-label-delim">)</span></sup></span><span class="fmt-caption-delim"><tab/></span></fmt-fn-label>X</p></semx></fmt-fn-body></fmt-footnote-container></clause>
             <table id="C" unnumbered="true">
-              <name id="_">Second Table</name><fmt-name id="_"><span class="fmt-caption-label"><span class="fmt-element-name">Table</span></span><span class="fmt-caption-delim">.<tab/></span><semx element="name" source="_">Second Table</semx></fmt-name>
+              <name id="_">Second Table</name><fmt-name id="_"><semx element="name" source="_">Second Table</semx></fmt-name>
             </table>
             <quote>
             <table id="D">
