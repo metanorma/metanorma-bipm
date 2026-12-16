@@ -1,6 +1,5 @@
 require "isodoc"
 require "metanorma-generic"
-require "metanorma-jcgm"
 require_relative "init"
 require_relative "presentation_doccontrol"
 require_relative "presentation_blocks"
@@ -13,15 +12,6 @@ module IsoDoc
       def initialize(options)
         super
         @libdir = File.dirname(__FILE__)
-      end
-
-      def convert1(docxml, filename, dir)
-        @jcgm = docxml.at(ns(<<~XPATH))&.text == "JCGM"
-          //bibdata/contributor[role/description = 'committee']/organization/subdivision[@type = 'Committee']/identifier[not(@type = 'full')]
-        XPATH
-        @xrefs.klass.jcgm = @jcgm
-        @jcgm and @jcgm_conv = jcgm_processor(docxml)
-        super
       end
 
       def update_i18n(i18n)
@@ -46,32 +36,8 @@ module IsoDoc
         i18n.set(old, i18n.get[new])
       end
 
-      def jcgm_processor(docxml)
-        jcgm = IsoDoc::Jcgm::PresentationXMLConvert
-          .new({ language: @lang, script: @script })
-        i18n = jcgm.i18n_init(@lang, @script, @locale, nil)
-        jcgm.metadata_init(@lang, @script, @locale, i18n)
-        jcgm.info(docxml, nil)
-        jcgm
-      end
-
-      def eref_localities1(opt)
-        @jcgm and return @jcgm_conv.eref_localities1(opt)
-        super
-      end
-
       def annex_delim(elem)
-        @jcgm and return super
         ".<tab/>"
-      end
-
-      def clause(docxml)
-        # quotedtitles(docxml)
-        super
-        @jcgm and
-          docxml.xpath(ns("//preface/introduction[clause]")).each do |f|
-            clause1(f)
-          end
       end
 
       def clause1(elem)
@@ -162,41 +128,6 @@ module IsoDoc
         super(num, number_formatter_symbols
           .transform_values { |v| v.is_a?(String) ? HTMLEntities.new.decode(v) : v }
           .merge(fmt))
-      end
-
-      def eref(docxml)
-        super
-        jcgm_eref(docxml, "//fmt-eref")
-      end
-
-      def origin(docxml)
-        super
-        jcgm_eref(docxml, "//fmt-origin[not(.//termref)]")
-      end
-
-      def jcgm_eref(docxml, xpath)
-        @jcgm or return
-        docxml.xpath(ns(xpath)).each { |x| extract_brackets(x) }
-        # merge adjacent text nodes
-        docxml.root.replace(Nokogiri::XML(docxml.root.to_xml).root)
-        docxml.xpath(ns(xpath)).each do |x| # rubocop: disable Style/CombinableLoops
-          if x.parent.next&.text? && /^\],\s+\[$/.match?(x.parent.next.text) &&
-              %w(eref origin fmt-eref
-                 fmt-origin).include?(x.parent.next.next&.name)
-            x.parent.next.replace(", ")
-          end
-        end
-      end
-
-      def extract_brackets(node)
-        start = node.at("./text()[1]")
-        finish = node.at("./text()[last()]")
-        (/^\[/.match?(start&.text) && /\]$/.match?(finish&.text)) or return
-        start.replace(start.text[1..-1])
-        node.previous = "["
-        finish = node.at("./text()[last()]")
-        finish.replace(finish.text[0..-2])
-        node.next = "]"
       end
 
       def index1(docxml, indexsect, index)

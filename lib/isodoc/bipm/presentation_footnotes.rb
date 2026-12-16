@@ -8,26 +8,11 @@ module IsoDoc
       end
 
       def fn_ref_label(fnote)
-        if @jcgm then iso_fn_ref_label(fnote)
-        else fn_label_brackets(fnote)
-        end
-      end
-
-      # copied from ISO
-      def iso_fn_ref_label(fnote)
-        if fnote.ancestors("table, figure").empty? ||
-            !fnote.ancestors("name, fmt-name").empty?
-          "<sup>#{fn_label(fnote)}" \
-            "<span class='fmt-label-delim'>)</span></sup>"
-        else
-          "<sup>#{fn_label(fnote)}</sup>"
-        end
+        fn_label_brackets(fnote)
       end
 
       def fn_body_label(fnote)
-        if @jcgm then super
-        else fn_label_brackets(fnote)
-        end
+        fn_label_brackets(fnote)
       end
 
       # explode out all the subclauses into separate entries
@@ -50,7 +35,7 @@ module IsoDoc
       # if there are multiple tables
       def renumber_document_footnote_key(fnote)
         key = fnote["reference"]
-        !@jcgm && (t = fnote.at("./ancestor::xmlns:table")) and
+        (t = fnote.at("./ancestor::xmlns:table")) and
           key = "#{t['id']} #{key}"
         key
       end
@@ -69,7 +54,6 @@ module IsoDoc
       end
 
       def document_footnotes(docxml)
-        @jcgm and return super
         sects = sort_footnote_sections(docxml)
         excl = non_document_footnotes(docxml)
         fns = filter_document_footnotes(sects, excl)
@@ -87,7 +71,6 @@ module IsoDoc
       end
 
       def renumber_document_footnotes(fns, idx)
-        @jcgm and return super
         fns.each_with_object({}) do |f, seen|
           idx = renumber_document_footnote(f, idx, seen)
         end
@@ -95,7 +78,7 @@ module IsoDoc
       end
 
       def table_fn(elem)
-        !@jcgm && !elem.ancestors("quote").empty? and return
+        !elem.ancestors("quote").empty? and return
         super
       end
 
@@ -103,7 +86,7 @@ module IsoDoc
         table_fns = docxml.xpath(ns("//table//fn")) -
           docxml.xpath(ns("//table/name//fn")) -
           docxml.xpath(ns("//table/fmt-name//fn"))
-        @jcgm or table_fns -= docxml.xpath(ns("//quote//table//fn"))
+        table_fns -= docxml.xpath(ns("//quote//table//fn"))
         table_fns
       end
     end

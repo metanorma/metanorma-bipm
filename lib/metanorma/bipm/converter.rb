@@ -25,7 +25,7 @@ module Metanorma
 
       def sectiontype_streamline(ret)
         case ret
-        when "introduction" then @jcgm ? "introduction" : "clause"
+        when "introduction" then "clause"
         else
           super
         end
@@ -73,11 +73,6 @@ module Metanorma
 
       def annex_attrs_preprocess(attrs, node)
         node.option?("unnumbered") and attrs[:unnumbered] = true
-        super
-      end
-
-      def document(node)
-        @jcgm = node.attr("committee-acronym") == "JCGM"
         super
       end
 

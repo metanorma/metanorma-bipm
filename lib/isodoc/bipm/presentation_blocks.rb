@@ -1,21 +1,12 @@
 module IsoDoc
   module Bipm
     class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
-      def middle_title(docxml)
-        @jcgm or return nil
-        @jcgm_conv.middle_title(docxml)
+      def middle_title(_docxml)
+        nil
       end
 
       def table_delim
         l10n("x.<tab/>").sub("x", "") # force French " .</tab>"
-      end
-
-      def figure1(elem)
-        if @jcgm
-          @jcgm_conv.xrefs = @xrefs
-          @jcgm_conv.figure1(elem)
-        else super
-        end
       end
 
       def note_delim(_elem)

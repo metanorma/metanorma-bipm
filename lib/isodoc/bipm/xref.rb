@@ -4,22 +4,12 @@ module IsoDoc
     end
 
     class Xref < IsoDoc::Xref
-      attr_accessor :jcgm
-
-      def initialize(lang, script, klass, i18n, options = {})
-        @jcgm_xref = IsoDoc::Jcgm::Xref.new(lang, script, klass, i18n, options)
-        super
-      end
-
       def parse(docxml)
-        @jcgm = docxml.at(ns(<<~XPATH))&.text == "JCGM"
-          //bibdata/contributor[role/description = 'committee']/organization/subdivision[@type = 'Committee']/identifier[not(@type = 'full')]
-        XPATH
         @annexlbl =
-          if @jcgm then @labels["iso_annex"]
-          elsif docxml.at(ns("//bibdata/ext/structuredidentifier/appendix"))
+          if docxml.at(ns("//bibdata/ext/structuredidentifier/appendix"))
             @labels["appendix"]
-          else @labels["annex"]
+          else
+            @labels["annex"]
           end
         super
       end
@@ -27,7 +17,6 @@ module IsoDoc
       UNNUM = "@unnumbered = 'true'".freeze
 
       def clause_order_main(docxml)
-        @jcgm and return @jcgm_xref.clause_order_main(docxml)
         [{ path: "//sections/clause[not(#{UNNUM})] | " \
                  "//sections/terms[not(#{UNNUM})] | " \
                  "//sections/definitions[not(#{UNNUM})] | " \
@@ -39,7 +28,6 @@ module IsoDoc
       end
 
       def main_anchor_names(xml)
-        @jcgm and return super
         t = clause_order_main(xml)
         n = Counter.new
         t.each_with_index do |a, i|
@@ -59,13 +47,12 @@ module IsoDoc
       XPATH
 
       def section_name_anchors(clause, num, level)
-        lbl = @jcgm ? "clause_jcgm" : "clause"
-        xref = labelled_autonum(@labels[lbl], num)
+        xref = labelled_autonum(@labels["clause"], num)
         label = num
         c = clause_title(clause) and title = semx(clause, c, "title")
         @anchors[clause["id"]] =
           { label:, xref:, title:, level:, type: "clause",
-            elem: @labels[lbl] }
+            elem: @labels["clause"] }
       end
 
       def section_names(clause, num, lvl)
@@ -95,7 +82,7 @@ module IsoDoc
       end
 
       def section_name1_anchors(clause, num, level)
-        lbl = @jcgm ? "" : @labels['subclause']
+        lbl = @labels['subclause']
         xref = labelled_autonum(@labels[lbl], num)
         label = num
         @anchors[clause["id"]] =
@@ -131,7 +118,7 @@ module IsoDoc
       end
 
       def annex_anchor_names(docxml)
-        n = @jcgm ? Counter.new("@", skip_i: true) : Counter.new(0)
+        n = Counter.new(0)
         clause_order_annex(docxml).each_with_index do |a, i|
           docxml.xpath(ns(a[:path])).each do |c|
             if i.zero?
@@ -151,7 +138,7 @@ module IsoDoc
       def annex_names(clause, num)
         appendix_names(clause, num)
         lbl = semx(clause, num)
-        prefix = @jcgm ? "" : "A"
+        prefix = "A"
         lbl1 = semx(clause, "#{prefix}#{num}")
         @anchors[clause["id"]] = annex_name_anchors(clause, lbl)
         if @klass.single_term_clause?(clause)
@@ -188,7 +175,7 @@ module IsoDoc
       end
 
       def annex_name_anchors1(clause, num, level)
-        lbl = @jcgm ? "" : @annexlbl
+        lbl = @annexlbl
         @anchors[clause["id"]] = 
           { label: num, xref: labelled_autonum(lbl, num), #l10n("#{lbl}#{num}"),
             level: level, type: "clause", elem: lbl }
@@ -227,26 +214,6 @@ module IsoDoc
             "formula", { unnumb: t["unnumbered"], container: }
           )
         end
-      end
-
-      def initial_anchor_names(doc)
-        super
-        if (@parse_settings.empty? || @parse_settings[:clauses]) && @jcgm
-          @jcgm_xref.introduction_names(doc.at(ns("//introduction")))
-          @anchors.merge!(@jcgm_xref.get)
-        end
-      end
-
-      def sequential_figure_names(clause, container: false)
-        @jcgm or return super
-        @jcgm_xref.sequential_figure_names(clause, container: container)
-        @anchors.merge!(@jcgm_xref.get)
-      end
-
-      def hierarchical_figure_names(clause, num)
-        @jcgm or return super
-        @jcgm_xref.hierarchical_figure_names(clause, num)
-        @anchors.merge!(@jcgm_xref.get)
       end
     end
   end

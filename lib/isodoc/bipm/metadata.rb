@@ -49,8 +49,7 @@ module IsoDoc
                            @i18n.get["#{m[:label]}_ancillary_alt"]], m[:elem],
                      m[:key])
         end
-        c = xml.at(ns("#{COMMITEE_XPATH}/identifier[not(@type = 'full')][text() = 'JCGM']"))
-        set(:org_abbrev, c ? "JCGM" : "BIPM")
+        set(:org_abbrev, "BIPM")
       end
 
       def docid_part(isoxml, labels, elem, key)

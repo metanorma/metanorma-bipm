@@ -133,8 +133,6 @@ end
 
 def boilerplate_filepath(lang)
   file = case lang
-         when "jcgm"
-           "boilerplate-jcgm-en.adoc"
          when "en", "fr"
            "boilerplate-#{lang}.adoc"
          end
@@ -157,44 +155,6 @@ BIPM_LOGO = <<~XML.freeze
      ).sub('<svg ', '<svg preserveaspectratio="xMidYMin slice" ')}
      </image>
   </logo>
-XML
-
-JCGM_LOGO = <<~XML.freeze
-     <logo>
-  <image src="" mimetype="image/svg+xml">
-  #{File.read('./lib/isodoc/bipm/html/logo/bipm-logo_jcgm.svg').sub(
-    '<?xml version="1.0" encoding="UTF-8"?>', ''
-  ).sub('<svg ', '<svg preserveaspectratio="xMidYMin slice" ')}
-  </image>
-  </logo>
-
-XML
-
-JCGM_XML = <<~XML.freeze
-  <contributor>
-    <role type='author'>
-      <description>committee</description>
-    </role>
-    <organization>
-       <name>Bureau International des Poids et Mesures</name>
-       <subdivision type='Committee'>
-          <name language='en'>Joint Committee for Guides in Metrology</name>
-         <identifier id="_">JCGM</identifier>
-         <fmt-identifier>
-            <tt>
-               <semx element="identifier" source="_">JCGM</semx>
-            </tt>
-         </fmt-identifier>
-         <identifier type="full" id="_">JCGM</identifier>
-         <fmt-identifier>
-            <tt>
-               <semx element="identifier" source="_">JCGM</semx>
-            </tt>
-         </fmt-identifier>
-         #{JCGM_LOGO}
-       </subdivision>
-    </organization>
-  </contributor>
 XML
 
 BLANK_HDR = <<~"HDR".freeze
@@ -260,24 +220,6 @@ HTML_HDR = <<~HDR.freeze
     <br/>
     <div class="main-section">
 HDR
-
-def jcgm_ext
-  <<~JCGM
-        <contributor>
-        <role type='author'>
-           <description>committee</description>
-        </role>
-        <organization>
-           <name>Bureau International des Poids et Mesures</name>
-           <subdivision type='Committee'>
-              <name language='en'>Joint Committee for Guides in Metrology</name>
-              <identifier>JCGM</identifier>
-              <identifier type='full'>JCGM</identifier>
-           </subdivision>
-        </organization>
-    </contributor>
-  JCGM
-end
 
 def mock_pdf
   allow(Mn2pdf).to receive(:convert) do |url, output,|
