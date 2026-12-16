@@ -1,29 +1,8 @@
 module Metanorma
   module Bipm
     class Cleanup < Metanorma::Generic::Cleanup
-      def copied_instance_variables
-        super + %i[jcgm]
-      end
-
       def boilerplate_file(_xmldoc)
-        if @jcgm
-          File.join(File.dirname(__FILE__), "boilerplate-jcgm-en.adoc")
-        else
-          File.join(File.dirname(__FILE__), "boilerplate-#{@lang}.adoc")
-        end
-      end
-
-      def sections_cleanup(xml)
-        super
-        jcgm_untitled_sections_cleanup(xml) if @jcgm
-      end
-
-      def jcgm_untitled_sections_cleanup(xml)
-        xml.xpath("//clause//clause | //annex//clause | //introduction/clause")
-          .each do |c|
-          !c&.at("./title")&.text&.empty? and next
-          c["inline-header"] = true
-        end
+        File.join(File.dirname(__FILE__), "boilerplate-#{@lang}.adoc")
       end
 
       def section_names_terms_cleanup(xml); end

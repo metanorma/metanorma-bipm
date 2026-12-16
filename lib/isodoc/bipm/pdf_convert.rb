@@ -10,20 +10,11 @@ module IsoDoc
         @libdir = File.dirname(__FILE__)
       end
 
-      def pdf_stylesheet(docxml)
-        docxml&.at(ns("//bibdata/ext/editorialgroup/committee/@acronym"))
-          &.value == "JCGM" and
-          return jcgm_stylesheet
-
+      def pdf_stylesheet(_docxml)
         doctype = @doctype
         doctype = "brochure" unless %w(guide mise-en-pratique rapport)
           .include? doctype
         "bipm.#{doctype}.xsl"
-      end
-
-      def jcgm_stylesheet
-        require "isodoc/jcgm/pdf_convert"
-        IsoDoc::Jcgm::PdfConvert::STYLESHEET
       end
 
       def pdf_options(docxml, filename)
