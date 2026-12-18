@@ -133,9 +133,34 @@ module IsoDoc
       end
 
       def index1(docxml, indexsect, index)
+        dedup_index_xrefs(index, index_bookmark_sections(docxml))
         index.keys.sort.each { |k| index_letter_clause(indexsect, k, index[k]) }
         docxml.xpath(ns("//indexsect//xref")).each { |x| x.children.remove }
         @xrefs.bookmark_anchor_names(docxml)
+      end
+
+      # Index locators point at bookmarks; bookmarks within the same
+      # section render the same section label, so keep one locator per
+      # section for each term.
+      def index_bookmark_sections(docxml)
+        docxml.xpath(ns("//bookmark[@id]")).each_with_object({}) do |b, m|
+          id = @xrefs.section_ancestor_id(b)
+          id and m[b["id"]] = id
+        end
+      end
+
+      def dedup_index_xrefs(node, sections)
+        return unless node.is_a?(Hash)
+
+        if node[:xref].is_a?(Array)
+          seen = {}
+          node[:xref] = node[:xref].select do |xref|
+            target = xref[/target=['"]([^'"]+)['"]/, 1]
+            key = sections[target] || target || xref
+            seen[key] ? false : (seen[key] = true)
+          end
+        end
+        node.each_value { |v| dedup_index_xrefs(v, sections) }
       end
 
       def index_letter_clause(indexsect, key, entries)

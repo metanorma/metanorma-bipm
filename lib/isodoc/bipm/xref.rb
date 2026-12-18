@@ -16,6 +16,54 @@ module IsoDoc
 
       UNNUM = "@unnumbered = 'true'".freeze
 
+      SECTION_ANCESTOR_NAMES = %w[clause annex appendix references terms
+                                  definitions foreword introduction
+                                  executivesummary acknowledgements].freeze
+
+      # BIPM clauses may carry their name in a quoted variant-title
+      # (type="quoted") rather than a title element. Both name the
+      # clause for labels and cross-references. Index markers embedded
+      # in the title are not part of its text.
+      def clause_title(clause, use_elem_name: false)
+        t = clause&.at(ns("./title")) ||
+          clause&.at(ns("./variant-title[@type = 'quoted']"))
+        return super unless t
+
+        c = t.dup
+        c.xpath(ns(".//index | .//index-xref")).remove
+        c.xpath(ns(".//eref")).each do |e|
+          next unless e.text.strip.empty?
+
+          citeas = e["citeas"]
+          citeas and e.replace(citeas)
+        end
+        c.text.gsub(/\s+/, " ").strip
+      end
+
+      # Index markers become bookmarks; label them with the enclosing
+      # section rather than the local paragraph/list/table, so an index
+      # entry reads "Section 2.3.4" instead of
+      # "Section 2.3.4, Paragraph 4" or "Recommendation 1, List 1 2)".
+      def bookmark_anchor_names(xml)
+        xml.xpath(ns(".//bookmark")).noblank.each do |n|
+          id = section_ancestor_id(n)
+          if id.nil?
+            _parent, id = id_ancestor(n)
+          end
+          @anchors[n["id"]] = { type: "bookmark", label: nil, value: nil,
+                                xref: @anchors.dig(id, :xref) || "???",
+                                container: nil }
+        end
+      end
+
+      def section_ancestor_id(node)
+        a = node.ancestors.find do |ancestor|
+          SECTION_ANCESTOR_NAMES.include?(ancestor.name) &&
+            ancestor["id"] && @anchors.dig(ancestor["id"], :xref)
+        end
+        a&.[]("id")
+      end
+
       def clause_order_main(_docxml)
         [{ path: "//sections/clause[not(#{UNNUM})] | " \
                  "//sections/terms[not(#{UNNUM})] | " \
@@ -74,7 +122,7 @@ module IsoDoc
       end
 
       def unnumbered_section_names(clause, lvl)
-        lbl = clause.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = { label: lbl, xref: l10n(%{"#{lbl}"}),
                                    level: lvl, type: "clause" }
@@ -109,7 +157,7 @@ module IsoDoc
       end
 
       def unnumbered_section_names1(clause, level)
-        lbl = clause.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] =
           { label: lbl, xref: %{"#{lbl}"}, level: level, type: "clause" }
@@ -176,7 +224,7 @@ module IsoDoc
       end
 
       def unnumbered_annex_names(clause)
-        lbl = clause.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = unnumbered_annex_anchors(lbl)
         unnumbered_annex_subclause_names(clause)
@@ -216,7 +264,7 @@ module IsoDoc
       end
 
       def unnumbered_annex_names1(clause, level)
-        lbl = clause&.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = { label: lbl, xref: l10n(%{"#{lbl}"}),
                                    level: level, type: "clause" }

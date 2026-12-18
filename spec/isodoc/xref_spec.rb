@@ -1253,4 +1253,59 @@ RSpec.describe IsoDoc::Bipm do
       .sub(%r{<localized-strings>.*</localized-strings>}m, "")))
       .to be_xml_equivalent_to output
   end
+
+  it "labels an unnumbered clause from its quoted variant-title" do
+    input = <<~INPUT
+      <iso-standard xmlns="http://riboseinc.com/isoxml">
+        <bibdata>
+          <language>en</language>
+          <script>Latn</script>
+        </bibdata>
+        <sections>
+          <clause id="A">
+            <title>Clause A</title>
+            <clause id="B" unnumbered="true">
+              <variant-title type="quoted"><strong>Quoted title</strong> (<eref type="inline" bibitemid="CR1954-4" citeas="CGPM Resolution 4 (1954)"/>)<index><primary>INDEXNOISE</primary></index></variant-title>
+              <p>Text.</p>
+            </clause>
+            <p><xref target="B"/></p>
+          </clause>
+        </sections>
+      </iso-standard>
+    INPUT
+    out = IsoDoc::Bipm::PresentationXMLConvert
+      .new(presxml_options)
+      .convert("test", input, true)
+    xref = Nokogiri::XML(out).at("//*[local-name() = 'fmt-xref'][@target = 'B']")
+    expect(xref).not_to be_nil
+    expect(xref.text).to include("Quoted title (CGPM Resolution 4 (1954))")
+    expect(xref.text).not_to include("[B]")
+    expect(xref.text).not_to include("INDEXNOISE")
+  end
+
+  it "uses the enclosing section for index locators without repeats" do
+    input = <<~INPUT
+      <iso-standard xmlns="http://riboseinc.com/isoxml">
+        <bibdata>
+          <language>en</language>
+          <script>Latn</script>
+        </bibdata>
+        <sections>
+          <clause id="A">
+            <title>Widgets</title>
+            <p>Text <index><primary>Widgets</primary></index>.</p>
+            <ul><li><p>Item <index><primary>Widgets</primary></index>.</p></li></ul>
+          </clause>
+        </sections>
+      </iso-standard>
+    INPUT
+    out = IsoDoc::Bipm::PresentationXMLConvert
+      .new(presxml_options)
+      .convert("test", input, true)
+    xrefs = Nokogiri::XML(out)
+      .xpath("//*[local-name() = 'indexsect']//*[local-name() = 'fmt-xref']")
+    expect(xrefs.size).to eq(1)
+    expect(xrefs.first.text).to include("Chapter 1")
+    expect(xrefs.first.text).not_to include("Paragraph")
+  end
 end
