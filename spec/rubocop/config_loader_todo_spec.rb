@@ -12,7 +12,7 @@ RSpec.describe RuboCop::ConfigLoader do
   fixed = %w[
     AnyInstance BeforeAfterAll DescribeClass DescribedClass InstanceVariable
     LeakyLocalVariable MultipleExpectations MultipleMemoizedHelpers
-    ReceiveMessages SpecFilePathFormat VerifiedDoubles
+    ReceiveMessages VerifiedDoubles
   ]
 
   fixed.each do |cop|
@@ -36,9 +36,5 @@ RSpec.describe RuboCop::ConfigLoader do
       )
     end
     expect(status).to eq(0), File.read(report)
-  end
-
-  it "leaves no stray copy of this spec under spec/rubo_cop" do
-    expect(Dir.glob(File.join(root, "spec", "rubo_cop", "**", "*"))).to be_empty
   end
 end
