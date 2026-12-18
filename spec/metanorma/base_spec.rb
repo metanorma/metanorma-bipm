@@ -81,7 +81,7 @@ RSpec.describe Metanorma::Bipm do
       :supersedes-draft_3: 3.0
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
         <metanorma type="semantic" version="#{Metanorma::Bipm::VERSION}" xmlns="https://www.metanorma.org/ns/standoc" flavor="bipm">
           <bibdata type="standard">
             <title language="en" type="title-main">Main Title</title>
@@ -360,7 +360,7 @@ RSpec.describe Metanorma::Bipm do
       :implemented-date: D
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       <metanorma xmlns="https://www.metanorma.org/ns/standoc"  version="#{Metanorma::Bipm::VERSION}" type="semantic" flavor="bipm">
       <bibdata type="standard">
         <title language='en' type='title-main'>Main Title</title>
@@ -512,7 +512,7 @@ RSpec.describe Metanorma::Bipm do
       :obsoleted-date: C
       :implemented-date: D
     INPUT
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       <metanorma xmlns="https://www.metanorma.org/ns/standoc"  version="#{Metanorma::Bipm::VERSION}" type="semantic" flavor="bipm">
          <bibdata type="standard">
            <title language="en" type="title-main">Main Title</title>
@@ -647,7 +647,7 @@ RSpec.describe Metanorma::Bipm do
   end
 
   it "processes figures" do
-    input = <<~"INPUT"
+    input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
 
       [[id]]
@@ -659,7 +659,7 @@ RSpec.describe Metanorma::Bipm do
       ....
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       #{BLANK_HDR}
         <sections>
           <figure id="_" anchor="id">
@@ -677,14 +677,14 @@ RSpec.describe Metanorma::Bipm do
   end
 
   it "strips inline header" do
-    input = <<~"INPUT"
+    input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
       This is a preamble
 
       == Section 1
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       #{BLANK_HDR}
         <preface>
           <foreword id="_" obligation="informative">
@@ -705,7 +705,7 @@ RSpec.describe Metanorma::Bipm do
   end
 
   it "uses xref flags" do
-    input = <<~"INPUT"
+    input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
 
       [[a]]
@@ -716,7 +716,7 @@ RSpec.describe Metanorma::Bipm do
       <<a,nopage%>>
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       #{BLANK_HDR}
         <sections>
           <clause id="_" anchor="a" obligation='normative'>

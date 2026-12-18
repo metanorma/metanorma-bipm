@@ -36,7 +36,7 @@ module IsoDoc
         i18n.set(old, i18n.get[new])
       end
 
-      def annex_delim(elem)
+      def annex_delim(_elem)
         ".<tab/>"
       end
 
@@ -146,7 +146,7 @@ module IsoDoc
           index_sorted_keys(words.keys).each do |w|
             words[w].each do |w1|
               c.first.at(ns("./ul")).add_child(
-                index_entries(w1, index[k])
+                index_entries(w1, index[k]),
               )
             end
           end

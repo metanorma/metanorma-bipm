@@ -5,7 +5,7 @@ RSpec.describe IsoDoc::Bipm do
     FileUtils.rm_rf("test.pdf")
     FileUtils.rm_rf("test_en.pdf")
     FileUtils.rm_rf("test_fr.pdf")
-    IsoDoc::Bipm::PdfConvert.new({}).convert("test", <<~"INPUT", false)
+    IsoDoc::Bipm::PdfConvert.new({}).convert("test", <<~INPUT, false)
       <metanorma-collection xmlns="http://metanorma.org">
         <bibdata type="collection">
           <title format="text/plain" language="en">The International Temperature Scale of 1990 (ITS-90)</title>
@@ -69,7 +69,7 @@ RSpec.describe IsoDoc::Bipm do
     FileUtils.rm_rf("test.pdf")
     FileUtils.rm_rf("test_en.pdf")
     FileUtils.rm_rf("test_fr.pdf")
-    IsoDoc::Bipm::PdfConvert.new({}).convert("test", <<~"INPUT", false)
+    IsoDoc::Bipm::PdfConvert.new({}).convert("test", <<~INPUT, false)
       <metanorma-collection xmlns="http://metanorma.org">
         <bibdata type="collection">
           <title format="text/plain" language="en">The International Temperature Scale of 1990 (ITS-90)</title>

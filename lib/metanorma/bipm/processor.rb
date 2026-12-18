@@ -26,9 +26,9 @@ module Metanorma
                     monospace: options[:monospacefont] }.compact
           Metanorma::Core::Isodoc.create(
             :bipm, presxml: false, html_engine: :document,
-                  lang: options[:language] || "en",
-                  script: options[:script] || "Latn",
-                  fonts: fonts.empty? ? nil : fonts
+                   lang: options[:language] || "en",
+                   script: options[:script] || "Latn",
+                   fonts: fonts.empty? ? nil : fonts
           ).convert(inname, isodoc_node, nil, outname)
         when :presentation
           IsoDoc::Bipm::PresentationXMLConvert.new(options)

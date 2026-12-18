@@ -2,11 +2,11 @@ require "spec_helper"
 
 RSpec.describe Metanorma::Bipm do
   it "processes a blank document" do
-    input = <<~"INPUT"
+    input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       #{BLANK_HDR}
         <sections/>
       </metanorma>
@@ -26,7 +26,7 @@ RSpec.describe Metanorma::Bipm do
       :novalid:
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       #{BLANK_HDR}
         <sections/>
       </metanorma>

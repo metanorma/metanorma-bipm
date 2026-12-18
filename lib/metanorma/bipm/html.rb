@@ -9,7 +9,8 @@ module Metanorma
     # document root to the standard document rendering.
     module Html
       class Renderer < Metanorma::Html::StandardRenderer
-        register_render "Metanorma::Bipm::Document::Root", :render_standard_document
+        register_render "Metanorma::Bipm::Document::Root",
+                        :render_standard_document
 
         I18N_DIR = File.expand_path("../../isodoc/bipm", __dir__)
 
@@ -33,16 +34,17 @@ module Metanorma
                           "extra_attrs" => %( class="title-section"),
                           "content" => bipm_cover_furniture(bibdata),
                         }) + render_liquid("_element.html.liquid", {
-                          "tag" => "hr",
-                          "extra_attrs" => %( class="cover-separator"),
-                          "content" => "",
-                        })
+                                             "tag" => "hr",
+                                             "extra_attrs" => %( class="cover-separator"),
+                                             "content" => "",
+                                           })
         end
 
         # The BIPM bibdata carries its titles in the ISO TitleCollection
         # vocabulary; the base extraction only reads a bare +title+.
         def extract_display_title(bibdata)
-          title = bipm_cover_title_items(bibdata, bipm_primary_lang(bibdata)).first
+          title = bipm_cover_title_items(bibdata,
+                                         bipm_primary_lang(bibdata)).first
           return title if title && !title.empty?
 
           super
@@ -62,17 +64,21 @@ module Metanorma
           parts = []
           parts << bipm_cover_title_html(title_runs, "cover-title")
           parts << bipm_ancillary_title_stack(bibdata)
-          parts << bipm_band_html("document-stage-band", "document-stage", stage)
-          parts << bipm_band_html("document-type-band", "document-type", type_line)
+          parts << bipm_band_html("document-stage-band", "document-stage",
+                                  stage)
+          parts << bipm_band_html("document-type-band", "document-type",
+                                  type_line)
           parts << bipm_doc_number_html(bibdata, year)
-          parts << bipm_cover_title_html(title_runs, "cover-title cover-title-sub")
+          parts << bipm_cover_title_html(title_runs,
+                                         "cover-title cover-title-sub")
           parts << bipm_text_html("coverpage-logo",
                                   "Bureau International de Poids et Mesures #{year}".strip)
           committee = bipm_committee_line(bibdata, lang)
           parts << bipm_text_html("coverpage-tc-name", committee) if committee
           authors = bipm_cover_authors(bibdata)
           unless authors.empty?
-            parts << bipm_text_html("coverpage-tc-name", "#{authors.join(', ')}.")
+            parts << bipm_text_html("coverpage-tc-name",
+                                    "#{authors.join(', ')}.")
           end
           parts << bipm_text_html("coverpage-stage", type_line)
           parts << bipm_text_html("coverpage-maturity", stage) if stage
@@ -151,7 +157,8 @@ module Metanorma
           runs = []
           { part: ["level4_ancillary", "part"],
             appendix: ["level2_ancillary", "appendix"],
-            annexid: ["level3_ancillary", "annex"] }.each do |id_key, (label_key, type_suffix)|
+            annexid: ["level3_ancillary",
+                      "annex"] }.each do |id_key, (label_key, type_suffix)|
             number = safe_attr(sid, id_key).to_s.strip
             next if number.empty?
 
@@ -247,7 +254,9 @@ module Metanorma
           provenance = items.find do |t|
             t.language == lang && t._type.to_s == "title-provenance"
           end
-          runs = [main.call(lang), main.call(other)].reject { |run| run.nil? || run.empty? }
+          runs = [main.call(lang), main.call(other)].reject do |run|
+            run.nil? || run.empty?
+          end
           prov = provenance && extract_text_value(provenance.value).to_s.strip
           runs << prov if prov && !prov.empty?
           runs
@@ -256,7 +265,7 @@ module Metanorma
         def bipm_primary_docnumber(bibdata)
           ids = Array(safe_attr(bibdata, :doc_identifier))
           primary = ids.find { |di| safe_attr(di, :primary).to_s == "true" } ||
-                    ids.first
+            ids.first
           Array(safe_attr(primary, :value)).join.strip
         end
 
@@ -309,7 +318,9 @@ module Metanorma
         def bipm_cover_authors(bibdata)
           Array(safe_attr(bibdata, :contributor)).filter_map do |contributor|
             roles = Array(safe_attr(contributor, :role))
-            next unless roles.any? { |role| %w(author editor).include?(safe_attr(role, :type).to_s) }
+            next unless roles.any? do |role|
+              %w(author editor).include?(safe_attr(role, :type).to_s)
+            end
 
             person = safe_attr(contributor, :person)
             next unless person
@@ -330,13 +341,21 @@ module Metanorma
           Array(safe_attr(person, :affiliation)).filter_map do |aff|
             org = safe_attr(aff, :organization)
             parts = []
-            name = org ? extract_text_value(safe_attr(org, :name)).to_s.strip : ""
+            name = if org
+                     extract_text_value(safe_attr(org,
+                                                  :name)).to_s.strip
+                   else
+                     ""
+                   end
             parts << name unless name.empty?
             address = Array(safe_attr(org, :address)).first
             location = extract_text_value(
               safe_attr(address, :formatted_address),
             ).to_s.strip
-            location = safe_attr(address, :formatted_address_attr).to_s.strip if location.empty?
+            if location.empty?
+              location = safe_attr(address,
+                                   :formatted_address_attr).to_s.strip
+            end
             parts << location unless location.empty?
             parts.empty? ? nil : parts.join(", ")
           end.first.to_s
@@ -379,7 +398,7 @@ module Metanorma
           end.join(" ")
         end
 
-        def bipm_primary_lang(bibdata)
+        def bipm_primary_lang(_bibdata)
           %w[en fr].include?(language) ? language : "en"
         end
 
@@ -393,7 +412,7 @@ module Metanorma
           @bipm_gem_labels ||= begin
             path = File.join(I18N_DIR, "i18n-#{language}.yaml")
             path = File.join(I18N_DIR, "i18n-en.yaml") unless File.exist?(path)
-            YAML.safe_load(File.read(path)) || {}
+            YAML.safe_load_file(path) || {}
           rescue StandardError
             {}
           end
