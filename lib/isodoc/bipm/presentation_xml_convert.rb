@@ -126,7 +126,9 @@ module IsoDoc
       # until isodoc renames its read point.
       def explicit_number_formatter_cfg(num, fmt)
         super(num, number_formatter_symbols
-          .transform_values { |v| v.is_a?(String) ? HTMLEntities.new.decode(v) : v }
+          .transform_values do |v|
+            v.is_a?(String) ? HTMLEntities.new.decode(v) : v
+          end
           .merge(fmt))
       end
 
@@ -137,9 +139,9 @@ module IsoDoc
       end
 
       def index_letter_clause(indexsect, key, entries)
-        ul = indexsect
-          .add_child("<clause #{add_id_text}><title #{add_id_text}>#{key}</title><ul></ul></clause>")
-          .first.at(ns("./ul"))
+        title = "<title #{add_id_text}>#{key}</title>"
+        ul = indexsect.add_child("<clause #{add_id_text}>#{title}<ul></ul>" \
+                                 "</clause>").first.at(ns("./ul"))
         words = index_word_buckets(entries)
         # NFD-normalized sort with raw tiebreak, per the collation
         # retirement ordering decision (rhoella/rhoella#24 section 5,

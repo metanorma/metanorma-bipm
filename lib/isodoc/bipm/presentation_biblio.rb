@@ -52,7 +52,8 @@ module IsoDoc
       end
 
       def bibdata_id(bibdata)
-        id = bibdata.at(ns("./docidentifier[@type = 'BIPM-parent-document']")) or
+        id = bibdata
+          .at(ns("./docidentifier[@type = 'BIPM-parent-document']")) or
           return
         parts = bibdata_id_parts(bibdata)
         id.next = bibdata_id1(@lang, id.dup, parts, false)
@@ -119,13 +120,16 @@ module IsoDoc
 
       def norm_ref_entry_code(_ordinal, identifiers, _standard, datefn, _bib)
         ret = unbracket1(identifiers[:metanorma]) || identifiers[:sdo]
-        ret += " #{identifiers[:sdo]}" if identifiers[:metanorma] && identifiers[:sdo]
+        if identifiers[:metanorma] && identifiers[:sdo]
+          ret += " #{identifiers[:sdo]}"
+        end
         "#{ret}#{datefn} "
       end
 
       def biblio_ref_entry_code(ordinal, ids, _standard, datefn, _bib)
         # standard and id = nil
-        ret = ids[:ordinal] || ids[:content] || ids[:metanorma] || "[#{ordinal}]"
+        ret = ids[:ordinal] || ids[:content] || ids[:metanorma] ||
+          "[#{ordinal}]"
         if ids[:sdo]
           ret = prefix_bracketed_ref(ret)
           ret += "#{ids[:sdo]}#{datefn} "
@@ -138,7 +142,8 @@ module IsoDoc
       def implicit_reference(bib)
         b = bib.at(ns("./docidentifier[@primary = 'true'][@type = 'BIPM']"))
         return true if @doctype == "brochure" && /^(CGPM|CIPM|CCDS|CCTF)[  ]
-        (Resolution|Recommendation|Declaration|Decision|Recommendation|Meeting)/x
+        (Resolution|Recommendation|Declaration|Decision|Recommendation|
+        Meeting)/x
           .match?(b&.text)
 
         super

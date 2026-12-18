@@ -195,7 +195,8 @@ module IsoDoc
       def annex_name_anchors1(clause, num, level)
         lbl = @annexlbl
         @anchors[clause["id"]] =
-          { label: num, xref: labelled_autonum(lbl, num), # l10n("#{lbl}#{num}"),
+          { label: num, xref: labelled_autonum(lbl, num),
+            # l10n("#{lbl}#{num}"),
             level: level, type: "clause", elem: lbl }
       end
 

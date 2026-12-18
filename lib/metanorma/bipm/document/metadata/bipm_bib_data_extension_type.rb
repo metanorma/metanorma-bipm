@@ -6,7 +6,8 @@ module Metanorma
   module Bipm::Document
     module Metadata
       # Extension point for bibliographical definitions of BIPM documents.
-      # Inherits all ISO extension fields; overrides structuredidentifier for BIPM format.
+      # Inherits all ISO extension fields; overrides structuredidentifier
+      # for BIPM format.
       class BipmBibDataExtensionType < Metanorma::Jcgm::Document::Metadata::IsoBibDataExtensionType
         attribute :structuredidentifier, BipmStructuredIdentifier
         attribute :si_aspect, :string

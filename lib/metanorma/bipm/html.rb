@@ -81,12 +81,13 @@ module Metanorma
 
         def bipm_cover_bottom(bibdata, lang, basics)
           committee = bipm_committee_line(bibdata, lang)
-          [bipm_text_html("coverpage-logo",
-                          "Bureau International de Poids et Mesures #{basics[:year]}".strip),
+          stage = basics[:stage]
+          logo = "Bureau International de Poids et Mesures #{basics[:year]}"
+          [bipm_text_html("coverpage-logo", logo.strip),
            (bipm_text_html("coverpage-tc-name", committee) if committee),
            bipm_cover_authors_html(bibdata),
            bipm_text_html("coverpage-stage", basics[:type_line]),
-           (bipm_text_html("coverpage-maturity", basics[:stage]) if basics[:stage])]
+           (bipm_text_html("coverpage-maturity", stage) if stage)]
             .compact.join
         end
 
@@ -115,7 +116,8 @@ module Metanorma
         def bipm_band_html(css_class, text_class, text)
           return "" unless text
 
-          inner = bipm_element("p", %( class="#{text_class}"), escape_html(text))
+          inner = bipm_element("p", %( class="#{text_class}"),
+                               escape_html(text))
           bipm_element("div", %( class="#{css_class}"), inner)
         end
 
@@ -127,14 +129,12 @@ module Metanorma
         def bipm_doc_number_html(bibdata, year)
           docnumber = bipm_primary_docnumber(bibdata)
           revdate = bipm_revdate(bibdata)
-          draftinfo = revdate ? " (#{bipm_label('draft_label')} #{revdate})" : ""
+          draft_label = bipm_label("draft_label")
+          draftinfo = revdate ? " (#{draft_label} #{revdate})" : ""
           line = "#{docnumber} : #{year}#{draftinfo}".strip
-          parts = [bipm_text_html("doc-number", line)]
-          if revdate
-            parts << bipm_text_html("doc-revdate",
-                                    "#{bipm_label('date')}: #{revdate}")
-          end
-          parts.join
+          date_line = "#{bipm_label('date')}: #{revdate}" if revdate
+          bipm_text_html("doc-number", line) +
+            (date_line ? bipm_text_html("doc-revdate", date_line) : "")
         end
 
         # Cover title runs in native order: main title in the document
@@ -172,8 +172,9 @@ module Metanorma
         def bipm_ancillary_lines(bibdata, lang, label_spec, number)
           label_key, type_suffix = label_spec
           other = lang == "fr" ? "en" : "fr"
-          [[lang, label_key, "title-first"],
-           [other, "#{label_key}_alt", "title-second"]].filter_map do |l, key, css|
+          specs = [[lang, label_key, "title-first"],
+                   [other, "#{label_key}_alt", "title-second"]]
+          specs.filter_map do |l, key, css|
             label = bipm_gem_labels[key] or next
             content = bipm_typed_title_html(bibdata, l, type_suffix)
             prefix = "#{escape_html(label)} #{escape_html(number)}:"

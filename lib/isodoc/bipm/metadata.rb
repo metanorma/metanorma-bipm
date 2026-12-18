@@ -81,14 +81,21 @@ module IsoDoc
         n and set(:tc, n.text)
       end
 
+      IMAGE_PATHS = {
+        si_aspect: "//bibdata/depiction[@type = 'si-aspect']",
+        logo: "//bibdata/contributor[role/@type = 'publisher']" \
+              "/organization/logo[@type = 'full']",
+        logo_committee: "//bibdata/contributor" \
+                        "[role/description = 'committee']" \
+                        "/organization/subdivision/logo",
+      }.freeze
+
       def images(xml, out)
         super
-        { si_aspect: "//bibdata/depiction[@type = 'si-aspect']",
-          logo: "//bibdata/contributor[role/@type = 'publisher']/organization/logo[@type = 'full']",
-          logo_committee: "//bibdata/contributor[role/description = 'committee']/organization/subdivision/logo" }.each do |k, v|
-            i = xml.at(ns(v))
-            set(k, i ? to_xml(i.children).strip : nil)
-          end
+        IMAGE_PATHS.each do |k, v|
+          i = xml.at(ns(v))
+          set(k, i ? to_xml(i.children).strip : nil)
+        end
       end
     end
   end
