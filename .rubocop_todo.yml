@@ -67,81 +67,19 @@ Performance/CollectionLiteralInLoop:
     - 'lib/metanorma/bipm/front.rb'
     - 'lib/metanorma/bipm/html.rb'
 
-# Offense count: 1
-RSpec/AnyInstance:
-  Exclude:
-    - 'spec/support/uuid_mock.rb'
-
-# Offense count: 2
-RSpec/BeforeAfterAll:
-  Exclude:
-    - '**/spec/spec_helper.rb'
-    - '**/spec/rails_helper.rb'
-    - '**/spec/support/**/*.rb'
-    - 'spec/metanorma/collection_spec.rb'
-
-# Offense count: 4
-# Configuration parameters: IgnoredMetadata.
-RSpec/DescribeClass:
-  Exclude:
-    - '**/spec/features/**/*'
-    - '**/spec/requests/**/*'
-    - '**/spec/routing/**/*'
-    - '**/spec/system/**/*'
-    - '**/spec/views/**/*'
-    - 'spec/bipm_document_namespace_spec.rb'
-    - 'spec/bipm_roundtrip_spec.rb'
-    - 'spec/metanorma/gemspec_spec.rb'
-    - 'spec/metanorma/label_style_spec.rb'
-
-# Offense count: 14
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: SkipBlocks, EnforcedStyle, OnlyStaticConstants.
-# SupportedStyles: described_class, explicit
-RSpec/DescribedClass:
-  Exclude:
-    - 'spec/metanorma/base_spec.rb'
-    - 'spec/metanorma/collection_spec.rb'
-    - 'spec/metanorma/processor_spec.rb'
-
 # Offense count: 68
 # Configuration parameters: CountAsOne.
 RSpec/ExampleLength:
   Max: 690
 
-# Offense count: 11
-# Configuration parameters: AssignmentOnly.
-RSpec/InstanceVariable:
-  Exclude:
-    - 'spec/metanorma/collection_spec.rb'
-
-# Offense count: 2
-RSpec/LeakyLocalVariable:
-  Exclude:
-    - 'spec/metanorma/collection_spec.rb'
-    - 'spec/metanorma/processor_spec.rb'
-
-# Offense count: 21
-RSpec/MultipleExpectations:
-  Max: 7
-
-# Offense count: 2
-# Configuration parameters: AllowSubject.
-RSpec/MultipleMemoizedHelpers:
-  Max: 6
-
-# Offense count: 2
-# This cop supports unsafe autocorrection (--autocorrect-all).
-RSpec/ReceiveMessages:
-  Exclude:
-    - 'spec/isodoc/pdf_convert_spec.rb'
-
-# Offense count: 15
+# Offense count: 19
 # Configuration parameters: CustomTransform, IgnoreMethods, IgnoreMetadata, InflectorPath, EnforcedInflector.
 # SupportedInflectors: default, active_support
 RSpec/SpecFilePathFormat:
   Exclude:
     - '**/spec/routing/**/*'
+    - 'spec/bipm_document_namespace_spec.rb'
+    - 'spec/bipm_roundtrip_spec.rb'
     - 'spec/isodoc/footnotes_spec.rb'
     - 'spec/isodoc/html_convert_spec.rb'
     - 'spec/isodoc/math_spec.rb'
@@ -154,15 +92,11 @@ RSpec/SpecFilePathFormat:
     - 'spec/isodoc/xref_spec.rb'
     - 'spec/metanorma/base_spec.rb'
     - 'spec/metanorma/blank_spec.rb'
+    - 'spec/metanorma/gemspec_spec.rb'
+    - 'spec/metanorma/label_style_spec.rb'
     - 'spec/metanorma/processor_spec.rb'
     - 'spec/metanorma/validate_spec.rb'
     - 'spec/relaton/render_spec.rb'
-
-# Offense count: 1
-# Configuration parameters: IgnoreNameless, IgnoreSymbolicNames.
-RSpec/VerifiedDoubles:
-  Exclude:
-    - 'spec/support/uuid_mock.rb'
 
 # Offense count: 3
 # Configuration parameters: AllowedClasses.

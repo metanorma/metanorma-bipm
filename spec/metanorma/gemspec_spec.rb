@@ -1,6 +1,8 @@
 require "rubygems"
+require "metanorma/bipm/version"
 
-RSpec.describe "metanorma-bipm.gemspec" do
+# Checks metanorma-bipm.gemspec.
+RSpec.describe Metanorma::Bipm do
   let(:root) { File.expand_path("../..", __dir__) }
   let(:gemspec) do
     Dir.chdir(root) do

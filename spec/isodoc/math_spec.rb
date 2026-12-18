@@ -1,7 +1,7 @@
 require "spec_helper"
 
 RSpec.describe IsoDoc::Bipm do
-  it "localises numbers in MathML" do
+  it "localises numbers in MathML", :aggregate_failures do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
         <bibdata>

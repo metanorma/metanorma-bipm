@@ -5,10 +5,10 @@
 require "bundler/setup"
 require "metanorma/bipm/document"
 
-RSpec.describe "Metanorma::Bipm::Document namespace" do
+RSpec.describe Metanorma::Bipm::Document do
   describe "canonical namespace" do
     it "exposes Metanorma::Bipm::Document as a Module" do
-      expect(Metanorma::Bipm::Document).to be_a(Module)
+      expect(described_class).to be_a(Module)
     end
 
     it "exposes Root with the canonical name" do
@@ -24,7 +24,7 @@ RSpec.describe "Metanorma::Bipm::Document namespace" do
 
   describe "backwards-compat alias" do
     it "Metanorma::BipmDocument aliases to the new namespace" do
-      expect(Metanorma::BipmDocument).to eq(Metanorma::Bipm::Document)
+      expect(Metanorma::BipmDocument).to eq(described_class)
     end
 
     it "the alias preserves class identity" do

@@ -12,7 +12,6 @@ RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil,
   fixtures.each do |fixture|
     describe fixture[:name] do
       let(:data) { RoundtripHelper.fixture_data(fixture[:path], doc_class) }
-      let(:xml) { data[:xml] }
       let(:doc) { data[:doc] }
       let(:output_xml) { data[:output_xml] }
       let(:original_noko) { data[:original_noko] }
@@ -26,7 +25,7 @@ RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil,
         expect(RoundtripHelper).not_to be_xml_has_errors(output_xml)
       end
 
-      it "round-trips root element and attributes" do
+      it "round-trips root element and attributes", :aggregate_failures do
         expect(roundtrip_noko.root.name).to eq("metanorma")
         expect(roundtrip_noko.root["type"]).to eq(original_noko.root["type"])
         expect(roundtrip_noko.root["flavor"])
@@ -129,7 +128,6 @@ RSpec.shared_examples "collection round-trip" do |flavor_dir:|
         RoundtripHelper.fixture_data(fixture[:path],
                                      Metanorma::Collection::Root)
       end
-      let(:xml) { data[:xml] }
       let(:doc) { data[:doc] }
       let(:output_xml) { data[:output_xml] }
       let(:original_noko) { data[:original_noko] }

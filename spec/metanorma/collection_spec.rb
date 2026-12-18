@@ -3,44 +3,62 @@ require "metanorma"
 require "zlib"
 require "nokogiri"
 
-# Regression guard for the bilingual BIPM SI Brochure collection
-# (documents-inline, coverpage, en + fr members) on the default document
-# HTML engine; modelled on bipm-si-brochure sources/si-brochure/3.01.
-RSpec.describe Metanorma::Collection do
-  fixtures = File.expand_path("../fixtures/collection", __dir__)
+# Renders the fixture collection once per run, from a temporary copy of the
+# sources. The top-level `coverpage:` key of collection.yml is read by
+# metanorma-cli and handed to #render, so it is passed the same way here.
+module BipmCollectionRender
+  FIXTURES = File.expand_path("../fixtures/collection", __dir__)
 
-  def png_chunk(type, data)
+  def self.png_chunk(type, data)
     [data.size].pack("N") + type + data + [Zlib.crc32(type + data)].pack("N")
   end
 
-  def tiny_png
+  def self.tiny_png
     ihdr = png_chunk("IHDR", [1, 1, 8, 2, 0, 0, 0].pack("NNC5"))
     idat = png_chunk("IDAT", Zlib::Deflate.deflate("\x00\xff\x00\x00".b))
     "\x89PNG\r\n\x1a\n".b + ihdr + idat + png_chunk("IEND", "".b)
   end
 
-  # Renders the fixture collection once, from a temporary copy of the sources.
-  # The top-level `coverpage:` key of collection.yml is read by metanorma-cli
-  # and handed to #render, so it is passed the same way here.
-  before(:all) do
-    @root = Dir.mktmpdir("bipm-collection-")
-    @src = File.join(@root, "src")
-    @out = File.join(@root, "out")
-    FileUtils.cp_r(fixtures, @src)
-    FileUtils.mkdir_p(File.join(@src, "images"))
-    File.binwrite(File.join(@src, "images", "dot.png"), tiny_png)
-    Dir.chdir(@src) do
-      Metanorma::Collection.parse(File.join(@src, "collection.yml"))
-        .render(format: %i[xml presentation html], output_folder: @out,
+  # @return [String] the temporary root holding src/ and out/
+  def self.root
+    @root ||= render
+  end
+
+  def self.render
+    root = Dir.mktmpdir("bipm-collection-")
+    at_exit { FileUtils.rm_rf(root) }
+    src = copy_sources(root)
+    Dir.chdir(src) do
+      Metanorma::Collection.parse(File.join(src, "collection.yml"))
+        .render(format: %i[xml presentation html],
+                output_folder: File.join(root, "out"),
                 coverpage: "collection_cover.html",
                 compile: { install_fonts: false })
     end
+    root
   end
 
-  after(:all) { FileUtils.rm_rf(@root) }
+  def self.copy_sources(root)
+    src = File.join(root, "src")
+    FileUtils.cp_r(FIXTURES, src)
+    FileUtils.mkdir_p(File.join(src, "images"))
+    File.binwrite(File.join(src, "images", "dot.png"), tiny_png)
+    src
+  end
+end
+
+# Regression guard for the bilingual BIPM SI Brochure collection
+# (documents-inline, coverpage, en + fr members) on the default document
+# HTML engine; modelled on bipm-si-brochure sources/si-brochure/3.01.
+RSpec.describe Metanorma::Collection do
+  let(:root) { BipmCollectionRender.root }
+
+  def tiny_png
+    BipmCollectionRender.tiny_png
+  end
 
   def out(*path)
-    File.join(@out, *path)
+    File.join(root, "out", *path)
   end
 
   def html_files
@@ -68,7 +86,8 @@ RSpec.describe Metanorma::Collection do
     para.css("a[href]").map { |a| File.basename(a["href"].sub(/#.*/, "")) }
   end
 
-  it "renders the cover page with the collection title and docid" do
+  it "renders the cover page with the collection title and docid",
+     :aggregate_failures do
     expect(File.exist?(out("index.html"))).to be true
     index = File.read(out("index.html"))
     expect(index).to include("Mini SI Brochure Collection")
@@ -76,7 +95,8 @@ RSpec.describe Metanorma::Collection do
     expect(index).not_to include("{{")
   end
 
-  it "renders one HTML file per member with the member's language" do
+  it "renders one HTML file per member with the member's language",
+     :aggregate_failures do
     expect(html_files.size).to eq 2
     en = member_html("en")
     fr = member_html("fr")
@@ -88,7 +108,8 @@ RSpec.describe Metanorma::Collection do
     expect(File.read(fr)).to include("<h1>Table des matières</h1>")
   end
 
-  it "points the in-text cross-document xref at the sibling member's HTML" do
+  it "points the in-text cross-document xref at the sibling member's HTML",
+     :aggregate_failures do
     en = member_html("en")
     fr = member_html("fr")
     expect(xref_targets(en, "sec-en")).to include(File.basename(fr))
@@ -107,17 +128,18 @@ RSpec.describe Metanorma::Collection do
     end
   end
 
-  it "resolves the member image without an absolute path" do
+  it "resolves the member image without an absolute path",
+     :aggregate_failures do
     [member_html("en"), member_html("fr")].each do |html|
       srcs = File.read(html).scan(/<img[^>]* src="([^"]+)"/).flatten
       expect(srcs).not_to be_empty
       expect(srcs.map { |s| image_bytes(s, html) }).to include(tiny_png)
-      expect(srcs).not_to include(a_string_including(@root))
+      expect(srcs).not_to include(a_string_including(root))
     end
   end
 
   it "writes collection.xml and collection.presentation.xml " \
-     "with both members" do
+     "with both members", :aggregate_failures do
     %w[collection.xml collection.presentation.xml].each do |name|
       expect(File.exist?(out(name))).to be true
       xml = File.read(out(name))
