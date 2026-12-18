@@ -7,9 +7,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 gemspec
 
 gem "kaleidl", "~> 0.1"
-gem "metanorma-plugin-lutaml",
-    github: "metanorma/metanorma-plugin-lutaml",
-    branch: "main"
+gem "metanorma-plugin-lutaml", "~> 0.7.116"
 
 group :development, :test do
   gem "rubocop-rake"
