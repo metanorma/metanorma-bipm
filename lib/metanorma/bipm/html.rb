@@ -76,6 +76,7 @@ module Metanorma
            bipm_band_html("document-type-band", "document-type",
                           basics[:type_line]),
            bipm_doc_number_html(bibdata, basics[:year]),
+           bipm_cover_logos_html,
            bipm_cover_title_html(runs, "cover-title cover-title-sub")].join
         end
 
@@ -103,6 +104,20 @@ module Metanorma
                           "tag" => tag,
                           "extra_attrs" => extra_attrs,
                           "content" => content,
+                        })
+        end
+
+        # The theme's cover slot renders the publisher mark(s). No mark
+        # declared (or no usable publisher logo) yields no wrapper.
+        def bipm_cover_logos_html
+          logos = publisher_logo_spans(slot: "cover", height: 48,
+                                       span_class: "cover-logo")
+          return "" if logos.empty?
+
+          render_liquid("_element.html.liquid", {
+                          "tag" => "div",
+                          "extra_attrs" => %( class="cover-publishers"),
+                          "content" => logos.join("\n"),
                         })
         end
 
