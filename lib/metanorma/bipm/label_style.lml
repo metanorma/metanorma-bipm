@@ -30,6 +30,7 @@ instance BipmLabelStyle < LabelStyle {
     "id:figure_labeller",
     "id:annex_figure_labeller",
     "id:subfigure_labeller",
+    "id:annex_subfigure_labeller",
     "id:table_labeller",
     "id:annex_table_labeller",
     "id:note_labeller",
@@ -336,6 +337,27 @@ instance SubfigureLabeller < Labeller {
   template = SubfigureLabelTemplate
   global_template = SubfigureGlobalLabelTemplate
   definition "Labeller for subfigures in the document"
+}
+
+instance AnnexSubfigureLabelTemplate < LabelTemplate {
+  pattern = "{figure} A%pn-%n"
+  definition "Template for local subfigure references in annexes"
+}
+
+instance AnnexSubfigureGlobalLabelTemplate < LabelTemplate {
+  pattern = "{figure} A%pn-%n"
+  definition "Template for global subfigure references in annexes"
+}
+
+instance AnnexSubfigureLabeller < Labeller {
+  id = "annex_subfigure_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexContext
+  parent = AnnexFigureLabeller
+  type = "subfigure"
+  template = AnnexSubfigureLabelTemplate
+  global_template = AnnexSubfigureGlobalLabelTemplate
+  definition "Labeller for subfigures in annexes"
 }
 
 // Table labeling
