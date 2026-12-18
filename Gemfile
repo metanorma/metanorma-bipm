@@ -10,6 +10,8 @@ gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", bran
 gem "kaleidl", "~> 0.1"
 
 group :development, :test do
+  gem "rubocop-rake"
+  gem "rubocop-rspec"
   gem "sassc-embedded", "~> 1"
 end
 
