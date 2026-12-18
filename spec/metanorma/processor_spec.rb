@@ -12,7 +12,8 @@ RSpec.describe Metanorma::Bipm::Processor do
 
   it "registers output formats against metanorma" do
     expected = "[[:html, \"html\"], [:pdf, \"pdf\"], " \
-               "[:presentation, \"presentation.xml\"], [:rxl, \"rxl\"], [:xml, \"xml\"]]"
+               "[:presentation, \"presentation.xml\"], [:rxl, \"rxl\"], " \
+               "[:xml, \"xml\"]]"
     expect(processor.output_formats.sort.to_s).to eq(expected)
   end
 

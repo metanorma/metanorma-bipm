@@ -55,18 +55,25 @@ def metadata(hash)
   end
 end
 
+GUID_PATTERN = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-" \
+               "[0-9a-f]{4}-[0-9a-f]{12}".freeze
+GUID_ID_RE = %r{ id="_#{GUID_PATTERN}+"}
+GUID_FN_ID_RE = %r{ id="fn:_#{GUID_PATTERN}+"}
+GUID_FN_HREF_RE = %r{ href="#fn:_#{GUID_PATTERN}+"}
+GUID_BIBITEMID_RE = %r( bibitemid="_#{GUID_PATTERN}")
+
 def strip_guid(html)
   html
-    .gsub(%r{ id="_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}+"}, ' id="_"')
-    .gsub(%r{ id="fn:_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}+"}, ' id="fn:_"')
-    .gsub(%r{ href="#fn:_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}+"}, ' href="#fn:_"')
+    .gsub(GUID_ID_RE, ' id="_"')
+    .gsub(GUID_FN_ID_RE, ' id="fn:_"')
+    .gsub(GUID_FN_HREF_RE, ' href="#fn:_"')
     .gsub(%r{ semx-id="[^"]*"}, "")
     .gsub(%r{ original-id="_[^"]+"}, ' original-id="_"')
     .gsub(%r{ target="_[^"]+"}, ' target="_"')
     .gsub(%r{ source="_[^"]+"}, ' source="_"')
     .gsub(%r{<fetched>[^<]+</fetched>}, "<fetched/>")
     .gsub(%r{ schema-version="[^"]+"}, "")
-    .gsub(%r( bibitemid="_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), ' bibitemid="_"')
+    .gsub(GUID_BIBITEMID_RE, ' bibitemid="_"')
 end
 
 def htmlencode(html)

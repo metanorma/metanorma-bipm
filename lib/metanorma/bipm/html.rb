@@ -29,15 +29,15 @@ module Metanorma
           bibdata = doc.bibdata
           return super unless bibdata
 
-          render_liquid("_element.html.liquid", {
-                          "tag" => "div",
-                          "extra_attrs" => %( class="title-section"),
-                          "content" => bipm_cover_furniture(bibdata),
-                        }) + render_liquid("_element.html.liquid", {
-                                             "tag" => "hr",
-                                             "extra_attrs" => %( class="cover-separator"),
-                                             "content" => "",
-                                           })
+          template = "_element.html.liquid"
+          title_section = { "tag" => "div",
+                            "extra_attrs" => %( class="title-section"),
+                            "content" => bipm_cover_furniture(bibdata) }
+          separator = { "tag" => "hr",
+                        "extra_attrs" => %( class="cover-separator"),
+                        "content" => "" }
+          render_liquid(template, title_section) +
+            render_liquid(template, separator)
         end
 
         # The BIPM bibdata carries its titles in the ISO TitleCollection
@@ -71,8 +71,8 @@ module Metanorma
           parts << bipm_doc_number_html(bibdata, year)
           parts << bipm_cover_title_html(title_runs,
                                          "cover-title cover-title-sub")
-          parts << bipm_text_html("coverpage-logo",
-                                  "Bureau International de Poids et Mesures #{year}".strip)
+          logo = "Bureau International de Poids et Mesures #{year}".strip
+          parts << bipm_text_html("coverpage-logo", logo)
           committee = bipm_committee_line(bibdata, lang)
           parts << bipm_text_html("coverpage-tc-name", committee) if committee
           authors = bipm_cover_authors(bibdata)
@@ -129,7 +129,8 @@ module Metanorma
         def bipm_doc_number_html(bibdata, year)
           docnumber = bipm_primary_docnumber(bibdata)
           revdate = bipm_revdate(bibdata)
-          draftinfo = revdate ? " (#{bipm_label('draft_label')} #{revdate})" : ""
+          draft_label = bipm_label("draft_label")
+          draftinfo = revdate ? " (#{draft_label} #{revdate})" : ""
           line = "#{docnumber} : #{year}#{draftinfo}".strip
           parts = [bipm_text_html("doc-number", line)]
           if revdate
@@ -210,7 +211,9 @@ module Metanorma
         # its surrounding text runs.
         def bipm_title_content_html(item)
           order = item.element_order if item.respond_to?(:element_order)
-          return escape_html(extract_text_value(item.value).to_s.strip) unless order.is_a?(Array)
+          unless order.is_a?(Array)
+            return escape_html(extract_text_value(item.value).to_s.strip)
+          end
 
           stems = Array(item.stem)
           idx = 0

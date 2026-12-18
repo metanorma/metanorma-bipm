@@ -1,9 +1,11 @@
 # This file contains a helper method to mock UUIDTools::UUID.random_create
-# to return an incrementing number (1, 2, 3, 4, etc.) each time it's called within a test.
+# to return an incrementing number (1, 2, 3, 4, etc.) each time it's called
+# within a test.
 
 module UuidMock
   # Mock UUIDTools::UUID.random_create to return an incrementing counter
-  # @return [Object] A mock UUID object with a to_s method that returns the counter value
+  # @return [Object] A mock UUID object with a to_s method that returns the
+  #   counter value
   def mock_uuid_increment
     counter = 0
 
@@ -18,7 +20,8 @@ module UuidMock
       counter.to_s
     end
 
-    # Mock the random_create method to increment counter and return the mock UUID
+    # Mock the random_create method to increment counter and return the mock
+    # UUID
     allow(UUIDTools::UUID).to receive(:random_create) do
       counter += 1
       uuid_double
