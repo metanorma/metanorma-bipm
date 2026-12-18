@@ -1,7 +1,7 @@
 require "spec_helper"
 
 RSpec.describe Metanorma::Bipm do
-  it "processes default metadata" do
+  it "processes default metadata", :aggregate_failures do
     input = <<~INPUT
       = Document title
       Author

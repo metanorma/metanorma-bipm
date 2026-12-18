@@ -452,7 +452,7 @@ RSpec.describe IsoDoc::Bipm do
       .to be_xml_equivalent_to output
   end
 
-  it "cross-references sections" do
+  it "cross-references sections", :aggregate_failures do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
         <preface>

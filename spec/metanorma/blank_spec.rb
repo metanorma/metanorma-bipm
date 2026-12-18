@@ -16,7 +16,7 @@ RSpec.describe Metanorma::Bipm do
       .to be_xml_equivalent_to output
   end
 
-  it "converts a blank document" do
+  it "converts a blank document", :aggregate_failures do
     FileUtils.rm_rf("test.html")
     FileUtils.rm_rf("test.pdf")
     input = <<~INPUT

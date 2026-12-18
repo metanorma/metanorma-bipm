@@ -24,7 +24,7 @@ RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil, full: tr
         expect(RoundtripHelper).not_to be_xml_has_errors(output_xml)
       end
 
-      it "round-trips root element and attributes" do
+      it "round-trips root element and attributes", :aggregate_failures do
         expect(roundtrip_noko.root.name).to eq("metanorma")
         expect(roundtrip_noko.root["type"]).to eq(original_noko.root["type"])
         expect(roundtrip_noko.root["flavor"]).to eq(original_noko.root["flavor"])

@@ -129,10 +129,6 @@ Performance/CollectionLiteralInLoop:
 RSpec/ExampleLength:
   Max: 690
 
-# Offense count: 21
-RSpec/MultipleExpectations:
-  Max: 7
-
 # Offense count: 15
 # Configuration parameters: CustomTransform, IgnoreMethods, IgnoreMetadata, InflectorPath, EnforcedInflector.
 # SupportedInflectors: default, active_support

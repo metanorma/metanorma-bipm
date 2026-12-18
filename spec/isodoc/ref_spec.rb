@@ -696,7 +696,7 @@ RSpec.describe IsoDoc do
       .to(be_xml_equivalent_to(presxml))
   end
 
-  it "processes BIPM references" do
+  it "processes BIPM references", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="http://riboseinc.com/isoxml">
         <bibdata type="standard"><language>en</language><script>Latn</script></bibdata>

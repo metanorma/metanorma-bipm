@@ -1,7 +1,7 @@
 require "spec_helper"
 
 RSpec.describe IsoDoc::Bipm do
-  it "processes section names" do
+  it "processes section names", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="http://riboseinc.com/isoxml">
       <bibdata type="standard">
@@ -303,7 +303,7 @@ RSpec.describe IsoDoc::Bipm do
       .to(be_xml_equivalent_to(presxml))
   end
 
-  it "processes appendix names in appendix document" do
+  it "processes appendix names in appendix document", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="http://riboseinc.com/isoxml">
         <bibdata>

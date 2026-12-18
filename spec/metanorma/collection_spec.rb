@@ -86,7 +86,8 @@ RSpec.describe Metanorma::Collection do
     para.css("a[href]").map { |a| File.basename(a["href"].sub(/#.*/, "")) }
   end
 
-  it "renders the cover page with the collection title and docid" do
+  it "renders the cover page with the collection title and docid",
+     :aggregate_failures do
     expect(File.exist?(out("index.html"))).to be true
     index = File.read(out("index.html"))
     expect(index).to include("Mini SI Brochure Collection")
@@ -94,7 +95,8 @@ RSpec.describe Metanorma::Collection do
     expect(index).not_to include("{{")
   end
 
-  it "renders one HTML file per member with the member's language" do
+  it "renders one HTML file per member with the member's language",
+     :aggregate_failures do
     expect(html_files.size).to eq 2
     en = member_html("en")
     fr = member_html("fr")
@@ -106,7 +108,8 @@ RSpec.describe Metanorma::Collection do
     expect(File.read(fr)).to include("<h1>Table des matières</h1>")
   end
 
-  it "points the in-text cross-document xref at the sibling member's HTML" do
+  it "points the in-text cross-document xref at the sibling member's HTML",
+     :aggregate_failures do
     en = member_html("en")
     fr = member_html("fr")
     expect(xref_targets(en, "sec-en")).to include(File.basename(fr))
@@ -125,7 +128,8 @@ RSpec.describe Metanorma::Collection do
     end
   end
 
-  it "resolves the member image without an absolute path" do
+  it "resolves the member image without an absolute path",
+     :aggregate_failures do
     [member_html("en"), member_html("fr")].each do |html|
       srcs = File.read(html).scan(/<img[^>]* src="([^"]+)"/).flatten
       expect(srcs).not_to be_empty
@@ -134,7 +138,8 @@ RSpec.describe Metanorma::Collection do
     end
   end
 
-  it "writes collection.xml and collection.presentation.xml with both members" do
+  it "writes collection.xml and collection.presentation.xml with both members",
+     :aggregate_failures do
     %w[collection.xml collection.presentation.xml].each do |name|
       expect(File.exist?(out(name))).to be true
       xml = File.read(out(name))

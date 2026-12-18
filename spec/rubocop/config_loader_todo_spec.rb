@@ -11,7 +11,8 @@ RSpec.describe RuboCop::ConfigLoader do
 
   fixed = %w[
     AnyInstance BeforeAfterAll DescribeClass DescribedClass InstanceVariable
-    LeakyLocalVariable MultipleMemoizedHelpers ReceiveMessages VerifiedDoubles
+    LeakyLocalVariable MultipleExpectations MultipleMemoizedHelpers
+    ReceiveMessages VerifiedDoubles
   ]
 
   fixed.each do |cop|

@@ -1,7 +1,7 @@
 require "spec_helper"
 
 RSpec.describe Metanorma::Bipm do
-  it "validates committees" do
+  it "validates committees", :aggregate_failures do
     mock_pdf
     Asciidoctor.convert(<<~INPUT, backend: :bipm, header_footer: true)
       = A
@@ -30,7 +30,7 @@ RSpec.describe Metanorma::Bipm do
       .not_to include("Comité consultatif des unités is not a recognised committee")
   end
 
-  it "validates si-aspec" do
+  it "validates si-aspec", :aggregate_failures do
     mock_pdf
     input = <<~INPUT
       = A
