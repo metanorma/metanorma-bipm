@@ -151,16 +151,6 @@ RSpec/DescribeClass:
     - 'spec/metanorma/gemspec_spec.rb'
     - 'spec/metanorma/label_style_spec.rb'
 
-# Offense count: 14
-# This cop supports unsafe autocorrection (--autocorrect-all).
-# Configuration parameters: SkipBlocks, EnforcedStyle, OnlyStaticConstants.
-# SupportedStyles: described_class, explicit
-RSpec/DescribedClass:
-  Exclude:
-    - 'spec/metanorma/base_spec.rb'
-    - 'spec/metanorma/collection_spec.rb'
-    - 'spec/metanorma/processor_spec.rb'
-
 # Offense count: 68
 # Configuration parameters: CountAsOne.
 RSpec/ExampleLength:
@@ -186,12 +176,6 @@ RSpec/MultipleExpectations:
 # Configuration parameters: AllowSubject.
 RSpec/MultipleMemoizedHelpers:
   Max: 6
-
-# Offense count: 2
-# This cop supports unsafe autocorrection (--autocorrect-all).
-RSpec/ReceiveMessages:
-  Exclude:
-    - 'spec/isodoc/pdf_convert_spec.rb'
 
 # Offense count: 15
 # Configuration parameters: CustomTransform, IgnoreMethods, IgnoreMetadata, InflectorPath, EnforcedInflector.

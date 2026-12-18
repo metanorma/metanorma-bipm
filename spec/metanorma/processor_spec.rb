@@ -2,7 +2,7 @@ require "spec_helper"
 
 RSpec.describe Metanorma::Bipm::Processor do
   registry = Metanorma::Registry.instance
-  registry.register(Metanorma::Bipm::Processor)
+  registry.register(described_class)
 
   let(:processor) { registry.find_processor(:bipm) }
 

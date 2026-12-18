@@ -117,8 +117,8 @@ RSpec.describe Metanorma::Bipm do
             <contributor>
               <role type="author"/>
               <organization>
-                <name>#{Metanorma::Bipm.configuration.organization_name_long['en']}</name>
-                <abbreviation>#{Metanorma::Bipm.configuration.organization_name_short}</abbreviation>
+                <name>#{described_class.configuration.organization_name_long['en']}</name>
+                <abbreviation>#{described_class.configuration.organization_name_short}</abbreviation>
               </organization>
             </contributor>
             <contributor>
@@ -220,8 +220,8 @@ RSpec.describe Metanorma::Bipm do
             <contributor>
               <role type="publisher"/>
               <organization>
-                <name>#{Metanorma::Bipm.configuration.organization_name_long['en']}</name>
-                <abbreviation>#{Metanorma::Bipm.configuration.organization_name_short}</abbreviation>
+                <name>#{described_class.configuration.organization_name_long['en']}</name>
+                <abbreviation>#{described_class.configuration.organization_name_short}</abbreviation>
               </organization>
             </contributor>
             <edition>2</edition>
@@ -236,8 +236,8 @@ RSpec.describe Metanorma::Bipm do
               <from>2001</from>
               <owner>
                 <organization>
-                  <name>#{Metanorma::Bipm.configuration.organization_name_long['en']}</name>
-                  <abbreviation>#{Metanorma::Bipm.configuration.organization_name_short}</abbreviation>
+                  <name>#{described_class.configuration.organization_name_long['en']}</name>
+                  <abbreviation>#{described_class.configuration.organization_name_short}</abbreviation>
                 </organization>
               </owner>
             </copyright>
@@ -379,8 +379,8 @@ RSpec.describe Metanorma::Bipm do
           <contributor>
             <role type="author"/>
             <organization>
-              <name>#{Metanorma::Bipm.configuration.organization_name_long['fr']}</name>
-              <abbreviation>#{Metanorma::Bipm.configuration.organization_name_short}</abbreviation>
+              <name>#{described_class.configuration.organization_name_long['fr']}</name>
+              <abbreviation>#{described_class.configuration.organization_name_short}</abbreviation>
             </organization>
           </contributor>
       <contributor>
@@ -404,8 +404,8 @@ RSpec.describe Metanorma::Bipm do
           <contributor>
             <role type="publisher"/>
             <organization>
-              <name>#{Metanorma::Bipm.configuration.organization_name_long['fr']}</name>
-              <abbreviation>#{Metanorma::Bipm.configuration.organization_name_short}</abbreviation>
+              <name>#{described_class.configuration.organization_name_long['fr']}</name>
+              <abbreviation>#{described_class.configuration.organization_name_short}</abbreviation>
             </organization>
           </contributor>
           <edition>2</edition>
@@ -420,8 +420,8 @@ RSpec.describe Metanorma::Bipm do
             <from>2001</from>
             <owner>
               <organization>
-                <name>#{Metanorma::Bipm.configuration.organization_name_long['fr']}</name>
-                <abbreviation>#{Metanorma::Bipm.configuration.organization_name_short}</abbreviation>
+                <name>#{described_class.configuration.organization_name_long['fr']}</name>
+                <abbreviation>#{described_class.configuration.organization_name_short}</abbreviation>
               </organization>
             </owner>
           </copyright>

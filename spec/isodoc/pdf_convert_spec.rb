@@ -132,8 +132,7 @@ RSpec.describe IsoDoc::Bipm do
   it "pdf_options returns Hash" do
     docxml = double
     root = double
-    allow(docxml).to receive(:root).and_return(root)
-    allow(docxml).to receive(:at).and_return(true)
+    allow(docxml).to receive_messages(root: root, at: true)
     allow(root).to receive(:name).and_return("metanorma-collection")
 
     opts = IsoDoc::Bipm::PdfConvert.new({}).pdf_options(docxml, nil)

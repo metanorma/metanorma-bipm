@@ -30,7 +30,7 @@ RSpec.describe Metanorma::Collection do
     FileUtils.mkdir_p(File.join(@src, "images"))
     File.binwrite(File.join(@src, "images", "dot.png"), tiny_png)
     Dir.chdir(@src) do
-      Metanorma::Collection.parse(File.join(@src, "collection.yml"))
+      described_class.parse(File.join(@src, "collection.yml"))
         .render(format: %i[xml presentation html], output_folder: @out,
                 coverpage: "collection_cover.html",
                 compile: { install_fonts: false })
