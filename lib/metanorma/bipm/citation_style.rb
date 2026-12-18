@@ -24,13 +24,19 @@ module Metanorma
       # abbreviation-only publisher is not home)
       def self.home_publisher?(model)
         Array(model.contributor).any? do |c|
-          next false unless Array(c.role).any? do |r|
-            r.is_a?(String) ? r == "publisher" : r.type == "publisher"
-          end
-
-          Array(c.organization&.name)
-            .any? { |n| HOME_PUBLISHERS.include?(n.content) }
+          publisher?(c) && home_organization?(c)
         end
+      end
+
+      def self.publisher?(contributor)
+        Array(contributor.role).any? do |r|
+          (r.is_a?(String) ? r : r.type) == "publisher"
+        end
+      end
+
+      def self.home_organization?(contributor)
+        Array(contributor.organization&.name)
+          .any? { |n| HOME_PUBLISHERS.include?(n.content) }
       end
 
       # The BIPM renderer: the engine's with the home-docid test by

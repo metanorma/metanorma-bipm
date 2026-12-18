@@ -54,12 +54,15 @@ module IsoDoc
       def bibdata_id(bibdata)
         id = bibdata.at(ns("./docidentifier[@type = 'BIPM-parent-document']")) or
           return
-        parts = %w(appendix annexid part subpart).each_with_object([]) do |w, m|
-          dn = bibdata.at(ns("./ext/structuredidentifier/#{w}"))
-          m << dn&.text
-        end
+        parts = bibdata_id_parts(bibdata)
         id.next = bibdata_id1(@lang, id.dup, parts, false)
         id.next = bibdata_id1(@lang == "en" ? "fr" : "en", id.dup, parts, true)
+      end
+
+      def bibdata_id_parts(bibdata)
+        %w(appendix annexid part subpart).map do |w|
+          bibdata.at(ns("./ext/structuredidentifier/#{w}"))&.text
+        end
       end
 
       def bibdata_id1(lang, id, parts, alt)
@@ -92,23 +95,26 @@ module IsoDoc
       end
 
       def bibdata_part_titles(bibdata, num)
-        bibdata.xpath(ns("//bibdata/title[@type = 'title-part']")).each do |t|
+        bibdata_numbered_titles(bibdata, num, "title-part", 4)
+      end
+
+      def bibdata_subpart_titles(bibdata, num)
+        bibdata_numbered_titles(bibdata, num, "title-subpart", 5)
+      end
+
+      def bibdata_numbered_titles(bibdata, num, type, level)
+        bibdata.xpath(ns("//bibdata/title[@type = '#{type}']")).each do |t|
           t.previous = t.dup
-          t["type"] = "title-part-with-numbering"
-          alt = t["language"] == @lang ? "" : "_alt"
-          t.children = l10n("#{@i18n.get["level4_ancillary#{alt}"]} #{num}: #{to_xml(t.children)}",
+          t["type"] = "#{type}-with-numbering"
+          lbl = ancillary_label(level, t["language"])
+          t.children = l10n("#{lbl} #{num}: #{to_xml(t.children)}",
                             t["language"])
         end
       end
 
-      def bibdata_subpart_titles(bibdata, num)
-        bibdata.xpath(ns("//bibdata/title[@type = 'title-subpart']")).each do |t|
-          t.previous = t.dup
-          t["type"] = "title-subpart-with-numbering"
-          alt = t["language"] == @lang ? "" : "_alt"
-          t.children = l10n("#{@i18n.get["level5_ancillary#{alt}"]} #{num}: #{to_xml(t.children)}",
-                            t["language"])
-        end
+      def ancillary_label(level, lang)
+        alt = lang == @lang ? "" : "_alt"
+        @i18n.get["level#{level}_ancillary#{alt}"]
       end
 
       def norm_ref_entry_code(_ordinal, identifiers, _standard, datefn, _bib)
