@@ -25,9 +25,11 @@ RSpec.describe Metanorma::Bipm do
     expect(File.read("test.err.html"))
       .not_to include("CCU is not a recognised committee")
     expect(File.read("test.err.html"))
-      .not_to include("Consultative Committee for Units is not a recognised committee")
+      .not_to include("Consultative Committee for Units " \
+                      "is not a recognised committee")
     expect(File.read("test.err.html"))
-      .not_to include("Comité consultatif des unités is not a recognised committee")
+      .not_to include("Comité consultatif des unités " \
+                      "is not a recognised committee")
   end
 
   it "validates si-aspec", :aggregate_failures do

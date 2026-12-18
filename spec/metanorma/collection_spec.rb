@@ -138,8 +138,8 @@ RSpec.describe Metanorma::Collection do
     end
   end
 
-  it "writes collection.xml and collection.presentation.xml with both members",
-     :aggregate_failures do
+  it "writes collection.xml and collection.presentation.xml " \
+     "with both members", :aggregate_failures do
     %w[collection.xml collection.presentation.xml].each do |name|
       expect(File.exist?(out(name))).to be true
       xml = File.read(out(name))

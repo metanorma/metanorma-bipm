@@ -19,7 +19,8 @@ RSpec.describe Metanorma::Bipm do
       "id" => "doc", "type" => "document", "context" => "DocumentContext",
       "children" => [
         { "id" => "a1", "type" => "annex", "context" => "AnnexContext",
-          "children" => [{ "id" => "a1c1", "type" => "clause", "children" => [] },
+          "children" => [{ "id" => "a1c1", "type" => "clause",
+                           "children" => [] },
                          { "id" => "a1t1", "type" => "table",
                            "children" => [] }] },
         { "id" => "a2", "type" => "annex", "children" => [] },

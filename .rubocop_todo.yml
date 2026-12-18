@@ -26,31 +26,6 @@ Gemspec/RequireMFA:
   Exclude:
     - 'metanorma-bipm.gemspec'
 
-# Offense count: 56
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: Max, AllowHeredoc, AllowURI, AllowQualifiedName, URISchemes, AllowRBSInlineAnnotation, AllowCopDirectives, AllowedPatterns, SplitStrings.
-# URISchemes: http, https
-Layout/LineLength:
-  Exclude:
-    - 'lib/isodoc/bipm/metadata.rb'
-    - 'lib/isodoc/bipm/presentation_biblio.rb'
-    - 'lib/isodoc/bipm/presentation_xml_convert.rb'
-    - 'lib/isodoc/bipm/xref.rb'
-    - 'lib/metanorma/bipm/document.rb'
-    - 'lib/metanorma/bipm/document/metadata/bipm_bib_data_extension_type.rb'
-    - 'lib/metanorma/bipm/html.rb'
-    - 'metanorma-bipm.gemspec'
-    - 'spec/bipm_document_namespace_spec.rb'
-    - 'spec/isodoc/ref_spec.rb'
-    - 'spec/metanorma/collection_spec.rb'
-    - 'spec/metanorma/label_style_spec.rb'
-    - 'spec/metanorma/processor_spec.rb'
-    - 'spec/metanorma/validate_spec.rb'
-    - 'spec/spec_helper.rb'
-    - 'spec/support/roundtrip_helper.rb'
-    - 'spec/support/shared_roundtrip_examples.rb'
-    - 'spec/support/uuid_mock.rb'
-
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle.

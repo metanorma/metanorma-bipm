@@ -17,7 +17,8 @@ RSpec.describe Metanorma::Bipm::Document do
     end
 
     it "Root is a lutaml Serializable" do
-      expect(Metanorma::Bipm::Document::Root < Lutaml::Model::Serializable).to be(true)
+      expect(Metanorma::Bipm::Document::Root < Lutaml::Model::Serializable)
+        .to be(true)
     end
   end
 
