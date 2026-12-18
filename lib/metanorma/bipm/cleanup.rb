@@ -61,12 +61,15 @@ module Metanorma
         xml.xpath("//p[@variant_title]").each do |p|
           p.name = "variant-title"
           p.delete("variant_title")
-          p.xpath("(#{path})[last()]").each do |sect|
-            p.remove
-            (ins = sect.at("./title") and ins.next = p) or
-              sect.add_first_child(p)
-          end
+          p.xpath("(#{path})[last()]")
+            .each { |sect| variant_title_move(p, sect) }
         end
+      end
+
+      def variant_title_move(para, sect)
+        para.remove
+        (ins = sect.at("./title") and ins.next = para) or
+          sect.add_first_child(para)
       end
     end
   end

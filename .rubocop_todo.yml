@@ -53,44 +53,12 @@ Lint/UselessAssignment:
   Exclude:
     - 'lib/metanorma/bipm.rb'
 
-# Offense count: 27
+# Offense count: 2
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
 Metrics/AbcSize:
   Exclude:
-    - 'lib/isodoc/bipm/presentation_biblio.rb'
-    - 'lib/isodoc/bipm/presentation_doccontrol.rb'
-    - 'lib/isodoc/bipm/presentation_xml_convert.rb'
-    - 'lib/isodoc/bipm/xref.rb'
-    - 'lib/metanorma/bipm/citation_style.rb'
-    - 'lib/metanorma/bipm/cleanup.rb'
-    - 'lib/metanorma/bipm/front.rb'
-    - 'lib/metanorma/bipm/html.rb'
-    - 'lib/metanorma/bipm/processor.rb'
     - 'spec/spec_helper.rb'
     - 'spec/support/uuid_mock.rb'
-
-# Offense count: 11
-# Configuration parameters: AllowedMethods, AllowedPatterns, Max.
-Metrics/CyclomaticComplexity:
-  Exclude:
-    - 'lib/isodoc/bipm/presentation_doccontrol.rb'
-    - 'lib/isodoc/bipm/presentation_xml_convert.rb'
-    - 'lib/metanorma/bipm/citation_style.rb'
-    - 'lib/metanorma/bipm/front.rb'
-    - 'lib/metanorma/bipm/html.rb'
-    - 'lib/metanorma/bipm/processor.rb'
-
-# Offense count: 17
-# Configuration parameters: CountComments, CountAsOne, AllowedMethods, AllowedPatterns.
-Metrics/MethodLength:
-  Max: 34
-
-# Offense count: 5
-# Configuration parameters: AllowedMethods, AllowedPatterns, Max.
-Metrics/PerceivedComplexity:
-  Exclude:
-    - 'lib/isodoc/bipm/presentation_doccontrol.rb'
-    - 'lib/metanorma/bipm/html.rb'
 
 # Offense count: 3
 # Configuration parameters: MinSize.
