@@ -21,6 +21,23 @@ RSpec.describe RuboCop::ConfigLoader do
     end
   end
 
+  it "names only files that exist in .rubocop_todo.yml" do
+    paths = todo.values.flat_map { |cfg| Array(cfg["Exclude"]) }
+    missing = paths.grep_v(/\*/).reject { |p| File.exist?(File.join(root, p)) }
+    expect(missing).to be_empty
+  end
+
+  it "keeps spec/ free of SpecFilePathFormat and LineLength offenses" do
+    report = File.expand_path("rubocop.txt")
+    status = Dir.chdir(root) do
+      RuboCop::CLI.new.run(
+        ["--cache", "false", "--format", "emacs", "--out", report,
+         "--only", "RSpec/SpecFilePathFormat,Layout/LineLength", "spec"],
+      )
+    end
+    expect(status).to eq(0), File.read(report)
+  end
+
   it "leaves no stray copy of this spec under spec/rubo_cop" do
     expect(Dir.glob(File.join(root, "spec", "rubo_cop", "**", "*"))).to be_empty
   end
