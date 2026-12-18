@@ -6,8 +6,10 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
 
-gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", branch: "main"
 gem "kaleidl", "~> 0.1"
+gem "metanorma-plugin-lutaml",
+    github: "metanorma/metanorma-plugin-lutaml",
+    branch: "main"
 
 group :development, :test do
   gem "rubocop-rake"
@@ -15,4 +17,8 @@ group :development, :test do
   gem "sassc-embedded", "~> 1"
 end
 
-eval_gemfile("Gemfile.devel") rescue nil
+begin
+  eval_gemfile("Gemfile.devel")
+rescue StandardError
+  nil
+end
