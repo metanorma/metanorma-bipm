@@ -1,10 +1,11 @@
 require "spec_helper"
 
 RSpec.describe Metanorma::Bipm::Processor do
-  registry = Metanorma::Registry.instance
-  registry.register(described_class)
-
-  let(:processor) { registry.find_processor(:bipm) }
+  let(:registry) { Metanorma::Registry.instance }
+  let(:processor) do
+    registry.register(described_class)
+    registry.find_processor(:bipm)
+  end
 
   it "registers against metanorma" do
     expect(processor).not_to be_nil

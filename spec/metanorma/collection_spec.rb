@@ -3,44 +3,62 @@ require "metanorma"
 require "zlib"
 require "nokogiri"
 
-# Regression guard for the bilingual BIPM SI Brochure collection
-# (documents-inline, coverpage, en + fr members) on the default document
-# HTML engine; modelled on bipm-si-brochure sources/si-brochure/3.01.
-RSpec.describe Metanorma::Collection do
-  fixtures = File.expand_path("../fixtures/collection", __dir__)
+# Renders the fixture collection once per run, from a temporary copy of the
+# sources. The top-level `coverpage:` key of collection.yml is read by
+# metanorma-cli and handed to #render, so it is passed the same way here.
+module BipmCollectionRender
+  FIXTURES = File.expand_path("../fixtures/collection", __dir__)
 
-  def png_chunk(type, data)
+  def self.png_chunk(type, data)
     [data.size].pack("N") + type + data + [Zlib.crc32(type + data)].pack("N")
   end
 
-  def tiny_png
+  def self.tiny_png
     ihdr = png_chunk("IHDR", [1, 1, 8, 2, 0, 0, 0].pack("NNC5"))
     idat = png_chunk("IDAT", Zlib::Deflate.deflate("\x00\xff\x00\x00".b))
     "\x89PNG\r\n\x1a\n".b + ihdr + idat + png_chunk("IEND", "".b)
   end
 
-  # Renders the fixture collection once, from a temporary copy of the sources.
-  # The top-level `coverpage:` key of collection.yml is read by metanorma-cli
-  # and handed to #render, so it is passed the same way here.
-  before(:all) do
-    @root = Dir.mktmpdir("bipm-collection-")
-    @src = File.join(@root, "src")
-    @out = File.join(@root, "out")
-    FileUtils.cp_r(fixtures, @src)
-    FileUtils.mkdir_p(File.join(@src, "images"))
-    File.binwrite(File.join(@src, "images", "dot.png"), tiny_png)
-    Dir.chdir(@src) do
-      described_class.parse(File.join(@src, "collection.yml"))
-        .render(format: %i[xml presentation html], output_folder: @out,
+  # @return [String] the temporary root holding src/ and out/
+  def self.root
+    @root ||= render
+  end
+
+  def self.render
+    root = Dir.mktmpdir("bipm-collection-")
+    at_exit { FileUtils.rm_rf(root) }
+    src = copy_sources(root)
+    Dir.chdir(src) do
+      Metanorma::Collection.parse(File.join(src, "collection.yml"))
+        .render(format: %i[xml presentation html],
+                output_folder: File.join(root, "out"),
                 coverpage: "collection_cover.html",
                 compile: { install_fonts: false })
     end
+    root
   end
 
-  after(:all) { FileUtils.rm_rf(@root) }
+  def self.copy_sources(root)
+    src = File.join(root, "src")
+    FileUtils.cp_r(FIXTURES, src)
+    FileUtils.mkdir_p(File.join(src, "images"))
+    File.binwrite(File.join(src, "images", "dot.png"), tiny_png)
+    src
+  end
+end
+
+# Regression guard for the bilingual BIPM SI Brochure collection
+# (documents-inline, coverpage, en + fr members) on the default document
+# HTML engine; modelled on bipm-si-brochure sources/si-brochure/3.01.
+RSpec.describe Metanorma::Collection do
+  let(:root) { BipmCollectionRender.root }
+
+  def tiny_png
+    BipmCollectionRender.tiny_png
+  end
 
   def out(*path)
-    File.join(@out, *path)
+    File.join(root, "out", *path)
   end
 
   def html_files
@@ -112,7 +130,7 @@ RSpec.describe Metanorma::Collection do
       srcs = File.read(html).scan(/<img[^>]* src="([^"]+)"/).flatten
       expect(srcs).not_to be_empty
       expect(srcs.map { |s| image_bytes(s, html) }).to include(tiny_png)
-      expect(srcs).not_to include(a_string_including(@root))
+      expect(srcs).not_to include(a_string_including(root))
     end
   end
 

@@ -1,10 +1,11 @@
 require "rubygems"
 
-RSpec.describe "metanorma-bipm.gemspec" do
+# metanorma-bipm.gemspec
+RSpec.describe Gem::Specification do
   let(:root) { File.expand_path("../..", __dir__) }
   let(:gemspec) do
     Dir.chdir(root) do
-      Gem::Specification.load(File.join(root, "metanorma-bipm.gemspec"))
+      described_class.load(File.join(root, "metanorma-bipm.gemspec"))
     end
   end
 
