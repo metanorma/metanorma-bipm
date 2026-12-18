@@ -15,6 +15,11 @@ RSpec.describe RuboCop::ConfigLoader do
     ReceiveMessages VerifiedDoubles
   ]
 
+  it "leaves no placeholder spec under spec/rubo_cop" do
+    root = File.expand_path("../..", __dir__)
+    expect(Dir.glob(File.join(root, "spec", "rubo_cop", "**", "*"))).to be_empty
+  end
+
   fixed.each do |cop|
     it "does not grandfather RSpec/#{cop} in .rubocop_todo.yml" do
       expect(todo).not_to have_key("RSpec/#{cop}")
