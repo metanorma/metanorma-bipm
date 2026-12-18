@@ -116,7 +116,8 @@ RSpec.describe Metanorma::Collection do
     end
   end
 
-  it "writes collection.xml and collection.presentation.xml with both members" do
+  it "writes collection.xml and collection.presentation.xml " \
+     "with both members" do
     %w[collection.xml collection.presentation.xml].each do |name|
       expect(File.exist?(out(name))).to be true
       xml = File.read(out(name))

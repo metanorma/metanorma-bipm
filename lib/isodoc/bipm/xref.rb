@@ -166,8 +166,9 @@ module IsoDoc
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = unnumbered_annex_anchors(lbl)
         if @klass.single_term_clause?(clause)
-          unnumbered_annex_names1(clause.at(ns("./references | ./terms | ./definitions")),
-                                  1)
+          unnumbered_annex_names1(
+            clause.at(ns("./references | ./terms | ./definitions")), 1
+          )
         else
           clause.xpath(ns(SUBCLAUSES))
             .each { |c| unnumbered_annex_names1(c, 2) }
@@ -178,7 +179,8 @@ module IsoDoc
       def annex_name_anchors1(clause, num, level)
         lbl = @annexlbl
         @anchors[clause["id"]] =
-          { label: num, xref: labelled_autonum(lbl, num), # l10n("#{lbl}#{num}"),
+          { label: num, xref: labelled_autonum(lbl, num),
+            # l10n("#{lbl}#{num}"),
             level: level, type: "clause", elem: lbl }
       end
 

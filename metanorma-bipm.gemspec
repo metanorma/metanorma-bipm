@@ -8,7 +8,8 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Ribose Inc."]
   spec.email         = ["open.source@ribose.com"]
 
-  spec.summary       = "metanorma-bipm lets you write BIPM standards in Metanorma."
+  spec.summary       = "metanorma-bipm lets you write BIPM standards " \
+                       "in Metanorma."
   spec.description   = <<~DESCRIPTION
     metanorma-vg lets you write Bureau International de Poids et Mesures (BIPM) standards in Metanorma syntax.
 

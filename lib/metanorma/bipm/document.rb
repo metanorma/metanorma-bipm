@@ -24,7 +24,9 @@ Metanorma::Core::Flavors.register(
     name: :bipm,
     gem: "metanorma-bipm",
     model_root: Metanorma::Bipm::Document::Root,
-    processor: defined?(Metanorma::Bipm::Processor) ? Metanorma::Bipm::Processor : nil,
+    processor: if defined?(Metanorma::Bipm::Processor)
+                 Metanorma::Bipm::Processor
+               end,
     pubid_module: :"Pubid::Bipm",
     renderers: { html: Metanorma::Bipm::Html::Renderer },
   ),

@@ -126,14 +126,17 @@ module IsoDoc
       # until isodoc renames its read point.
       def explicit_number_formatter_cfg(num, fmt)
         super(num, number_formatter_symbols
-          .transform_values { |v| v.is_a?(String) ? HTMLEntities.new.decode(v) : v }
+          .transform_values do |v|
+            v.is_a?(String) ? HTMLEntities.new.decode(v) : v
+          end
           .merge(fmt))
       end
 
       def index1(docxml, indexsect, index)
         index.keys.sort.each do |k|
           c = indexsect
-            .add_child "<clause #{add_id_text}><title #{add_id_text}>#{k}</title><ul></ul></clause>"
+            .add_child "<clause #{add_id_text}><title #{add_id_text}>#{k}" \
+                       "</title><ul></ul></clause>"
           # isodoc inlined index_sort_buckets into index1; rebuild the
           # sortable-key buckets here, grouping words per bucket so each
           # word still renders its own index entry under the letter clause.
