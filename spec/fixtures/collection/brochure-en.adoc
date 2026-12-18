@@ -1,0 +1,25 @@
+= Mini brochure
+:docnumber: Mini Brochure en
+:edition: 1
+:copyright-year: 2024
+:revdate: 2024-08-28
+:language: en
+:doctype: brochure
+:status: in-force
+:mn-document-class: bipm
+:mn-output-extensions: xml,html
+:local-cache-only:
+:novalid:
+:imagesdir: images
+
+== Scope
+
+[[sec-en]]
+The metre is defined in the French edition, see <<minifr>>.
+
+image::dot.png[Dot]
+
+[bibliography]
+== Bibliography
+
+* [[[minifr,mini-brochure-fr]]], _Mini brochure (fr)_

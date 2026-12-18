@@ -1,0 +1,36 @@
+---
+directives:
+  - documents-inline
+
+bibdata:
+  title:
+    - language: en
+      content: Mini SI Brochure Collection
+    - language: fr
+      content: Mini collection de la Brochure sur le SI
+  type: standard
+  docid:
+    type: bipm
+    id: BIPM Mini Brochure 1
+  edition: "1"
+  date:
+    - type: updated
+      value: "2024-08-28"
+  copyright:
+    owner:
+      name: Bureau International des Poids et Mesures
+      abbreviation: BIPM
+    from: 2024
+  ext:
+    doctype: brochure
+
+coverpage: collection_cover.html
+
+manifest:
+  level: brochure
+  title: Mini SI Brochure
+  docref:
+    - file: brochure-fr.adoc
+      identifier: mini-brochure-fr
+    - file: brochure-en.adoc
+      identifier: mini-brochure-en
