@@ -32,4 +32,44 @@ RSpec.describe Metanorma::Bipm do
     expect(%w[a1 a2 a1c1 a1t1].map { |id| labels[id].value })
       .to eq(["Annex 1", "Annex 2", "A1.1", "Table A1.1"])
   end
+
+  # isodoc prints "Figure 2-1" for a subfigure.
+  it "numbers subfigures 1, 2 within their figure" do
+    path = File.expand_path("../../lib/metanorma/bipm/label_style.lml", __dir__)
+    subfigures = %w[s1 s2].map do |id|
+      { "id" => id, "type" => "subfigure", "children" => [] }
+    end
+    tree = {
+      "id" => "doc", "type" => "document", "context" => "DocumentContext",
+      "children" => [
+        { "id" => "f1", "type" => "figure", "children" => [] },
+        { "id" => "f2", "type" => "figure", "children" => subfigures },
+      ]
+    }
+    labels = Kaleidl::Engine.new(Kaleidl.load_profile(path)).label(tree)
+      .labels_by_element_id
+
+    expect(%w[s1 s2].map { |id| labels[id].value })
+      .to eq(["Figure 2-1", "Figure 2-2"])
+  end
+
+  # isodoc prints "Figure A1.1-1" for a subfigure of annex figure A1.1.
+  it "keeps the annex A prefix on annex subfigures" do
+    path = File.expand_path("../../lib/metanorma/bipm/label_style.lml", __dir__)
+    figure = lambda do |id|
+      subfigure = { "id" => "#{id}s", "type" => "subfigure", "children" => [] }
+      { "id" => id, "type" => "figure", "children" => [subfigure] }
+    end
+    clause = { "id" => "c1", "type" => "clause", "context" => "ClauseContext",
+               "children" => [figure.call("f2")] }
+    annex = { "id" => "a1", "type" => "annex", "context" => "AnnexContext",
+              "children" => [figure.call("f1"), clause] }
+    tree = { "id" => "doc", "type" => "document",
+             "context" => "DocumentContext", "children" => [annex] }
+    labels = Kaleidl::Engine.new(Kaleidl.load_profile(path)).label(tree)
+      .labels_by_element_id
+
+    expect(%w[f1s f2s].map { |id| [labels[id].value, labels[id].reference] })
+      .to eq([["Figure A1.1-1"] * 2, ["Figure A1.2-1"] * 2])
+  end
 end
