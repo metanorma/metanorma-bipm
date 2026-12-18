@@ -1,0 +1,25 @@
+= Mini brochure FR
+:docnumber: Mini Brochure fr
+:edition: 1
+:copyright-year: 2024
+:revdate: 2024-08-28
+:language: fr
+:doctype: brochure
+:status: in-force
+:mn-document-class: bipm
+:mn-output-extensions: xml,html
+:local-cache-only:
+:novalid:
+:imagesdir: images
+
+== Domaine
+
+[[sec-fr]]
+Le mètre est défini dans cette édition, voir <<minien>>.
+
+image::dot.png[Point]
+
+[bibliography]
+== Bibliographie
+
+* [[[minien,mini-brochure-en]]], _Mini brochure (en)_
