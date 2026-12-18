@@ -3,8 +3,8 @@
 require "bundler/setup"
 require "rspec/matchers"
 require "metanorma/bipm/document"
-require_relative "support/roundtrip_helper"
-require_relative "support/shared_roundtrip_examples"
+require "support/roundtrip_helper"
+require "support/shared_roundtrip_examples"
 
 # BIPM document XML round-trip
 RSpec.describe Metanorma::Bipm::Document::Root do

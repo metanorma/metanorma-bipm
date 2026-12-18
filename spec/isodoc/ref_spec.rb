@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc do
+RSpec.describe IsoDoc::Bipm do
   it "processes Relaton bibliographies" do
     input = <<~INPUT
             <iso-standard xmlns="http://riboseinc.com/isoxml">
