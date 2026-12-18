@@ -131,16 +131,10 @@ module Metanorma
                      annex: "level2_ancillary" }
                  end
         prefix = @i18n_cache[lang].get.dig(lookup[key]) or return
-        value && !value.empty? or return
+        (value && !value.empty?) or return
         title = "#{prefix}&#xa0;#{value}"
         add_title_xml(xml, title, lang, "title-#{key}-prefix")
       end
-
-
-
-
-
-
     end
   end
 end

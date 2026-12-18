@@ -13,7 +13,7 @@ module IsoDoc
 
       def title1(xml, type, lang)
         xml.at(ns("//bibdata/title[@type='title-#{type}']" \
-          "[@language='#{lang}']"))
+                  "[@language='#{lang}']"))
           &.children&.to_xml || ""
       end
 
@@ -22,8 +22,8 @@ module IsoDoc
         set(:doctitle, title1(isoxml, "main", lang1))
         set(:docsubtitle, title1(isoxml, "main", lang2))
         %w(appendix annex part subtitle provenance).each do |e|
-          set("#{e}title".to_sym, title1(isoxml, e, lang1))
-          set("#{e}subtitle".to_sym, title1(isoxml, e, lang2))
+          set(:"#{e}title", title1(isoxml, e, lang1))
+          set(:"#{e}subtitle", title1(isoxml, e, lang2))
         end
       end
 
@@ -56,7 +56,7 @@ module IsoDoc
         label1, label2 = labels
         dn = isoxml.at(ns("//bibdata/ext/structuredidentifier/#{elem}"))
         dn and set(key, @i18n.l10n("#{label1} #{dn.text}"))
-        dn and set("#{key}_alt".to_sym, @i18n.l10n("#{label2} #{dn.text}"))
+        dn and set(:"#{key}_alt", @i18n.l10n("#{label2} #{dn.text}"))
       end
 
       def extract_person_names_affiliations(authors)

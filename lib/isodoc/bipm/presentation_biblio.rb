@@ -17,7 +17,7 @@ module IsoDoc
 
       def bibdata_logo_publisher(bibdata)
         bipm = bibdata.at(ns("./contributor[role/@type = 'publisher']/" \
-          "organization[abbreviation = 'BIPM']")) or return
+                             "organization[abbreviation = 'BIPM']")) or return
         logo_full = svg_load("logo", "bipm-logo_full.svg")
         logo_small = svg_load("logo", "bipm-logo_bipm.svg")
         bipm << <<~XML
@@ -28,16 +28,16 @@ module IsoDoc
 
       def bibdata_logo_committee(bibdata)
         bibdata.xpath(ns("./contributor[role/@type = 'author']" \
-          "[role/description = 'committee']/organization/" \
-          "subdivision[@type = 'Committee']")).each do |com|
-            com.xpath(ns("./identifier[not(@type = 'full')]")).each do |a|
-              filename = "bipm-logo_#{a.text.downcase}.svg"
-              file = svg_load("logo", filename) or next
-              com << <<~XML
-                <logo><image src="" mimetype="image/svg+xml">#{file}</image></logo>
-              XML
-            end
+                         "[role/description = 'committee']/organization/" \
+                         "subdivision[@type = 'Committee']")).each do |com|
+          com.xpath(ns("./identifier[not(@type = 'full')]")).each do |a|
+            filename = "bipm-logo_#{a.text.downcase}.svg"
+            file = svg_load("logo", filename) or next
+            com << <<~XML
+              <logo><image src="" mimetype="image/svg+xml">#{file}</image></logo>
+            XML
           end
+        end
       end
 
       def bibdata_depictions(bibdata)
@@ -68,7 +68,7 @@ module IsoDoc
         m = []
         parts.each_with_index do |p, i|
           p.nil? and next
-          lbl = @i18n.get["level#{i + 2}_ancillary#{alt ? '_alt' : ''}"]
+          lbl = @i18n.get["level#{i + 2}_ancillary#{'_alt' if alt}"]
           m << "#{lbl} #{p}"
         end
         id.children = "#{id.text} #{m.join(' ')}"

@@ -19,9 +19,10 @@ RSpec.describe "the BIPM LADL label-style profile" do
       "children" => [
         { "id" => "a1", "type" => "annex", "context" => "AnnexContext",
           "children" => [{ "id" => "a1c1", "type" => "clause", "children" => [] },
-                         { "id" => "a1t1", "type" => "table", "children" => [] }] },
+                         { "id" => "a1t1", "type" => "table",
+                           "children" => [] }] },
         { "id" => "a2", "type" => "annex", "children" => [] },
-      ],
+      ]
     }
     labels = Kaleidl::Engine.new(Kaleidl.load_profile(path)).label(tree)
       .labels_by_element_id

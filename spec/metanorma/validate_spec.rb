@@ -52,7 +52,7 @@ RSpec.describe Metanorma::Bipm do
   end
 
   it "validates document against Metanorma XML schema" do
-    Asciidoctor.convert(<<~"INPUT", *OPTIONS)
+    Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = A
       X
       :docfile: test.adoc

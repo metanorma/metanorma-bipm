@@ -96,98 +96,98 @@ RSpec.describe IsoDoc::Bipm do
     INPUT
 
     presxml = <<~OUTPUT
-<?xml version="1.0"?>
-<bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
-<bibdata type="standard">
-  <title language="en" format="text/plain" type="title-main">Main Title</title>
-  <title language="en" format="text/plain" type="title-cover">Main Title (SI)</title>
-  <title language="en" format="text/plain" type="title-appendix">Main Title (SI)</title>
-</bibdata>
-  <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+      <?xml version="1.0"?>
+      <bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
+      <bibdata type="standard">
+        <title language="en" format="text/plain" type="title-main">Main Title</title>
+        <title language="en" format="text/plain" type="title-cover">Main Title (SI)</title>
+        <title language="en" format="text/plain" type="title-appendix">Main Title (SI)</title>
+      </bibdata>
+        <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
 
-    <foreword obligation="informative" id="_" displayorder="2">
-      <title id="_">Foreword</title><fmt-title depth="1" id="_"><semx element="title" source="_">Foreword</semx></fmt-title>
-      <p id="A">This is a preamble</p>
-    </foreword>
-    <introduction id="B" obligation="informative" displayorder="3">
-      <title id="_">Introduction</title><fmt-title depth="1" id="_"><semx element="title" source="_">Introduction</semx></fmt-title>
-      <clause id="C" inline-header="false" obligation="informative">
-        <title id="_">Introduction Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Introduction Subsection</semx></fmt-title>
-      </clause>
-    </introduction>
-  </preface>
-  <sections>
-    <clause id="G" type="scope" displayorder="4">
-     <title id="_">Scope</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="G">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="G">1</semx></fmt-xref-label>
-   </clause>
-    <clause id="H" obligation="normative" displayorder="5">
-      <title id="_">Terms, Definitions, Symbols and Abbreviated Terms</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Terms, Definitions, Symbols and Abbreviated Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="H">2</semx></fmt-xref-label>
-      <terms id="I" obligation="normative">
-        <title id="_">Normal Terms</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normal Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx></fmt-xref-label>
-        <term id="J"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx></fmt-xref-label>
-          <preferred id="_"><expression><name id="_">Term2</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term2</semx></strong></semx></p></fmt-preferred>
-        </term>
-      </terms>
-      <clause id="D" obligation="normative">
-        <title id="_">Scope</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx></fmt-xref-label>
-        <p id="E">Text</p>
-      </clause>
-      <definitions id="K"><title id="_">Symbols</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx></fmt-xref-label>
-        <dl>
-          <dt>Symbol</dt>
-          <dd>Definition</dd>
-        </dl>
-      </definitions>
-    </clause>
-    <definitions id="L" displayorder="6"><title id="_">Symbols</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="L">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="L">3</semx></fmt-xref-label>
-      <dl>
-        <dt>Symbol</dt>
-        <dd>Definition</dd>
-      </dl>
-    </definitions>
-    <clause id="M" inline-header="false" obligation="normative" displayorder="7">
-      <title id="_">Clause 4</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="M">4</semx></fmt-xref-label>
-      <clause id="N" inline-header="false" obligation="normative">
-        <title id="_">Introduction</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Introduction</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx></fmt-xref-label>
-      </clause>
-      <clause id="O" inline-header="false" obligation="normative">
-        <title id="_">Clause 4.2</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4.2</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx></fmt-xref-label>
-      </clause>
-    </clause>
-  <references id="R" normative="true" obligation="informative" displayorder="8">
-      <title id="_">Normative References</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="R">5</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normative References</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="R">5</semx></fmt-xref-label>
-    </references></sections>
-  <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="9">
-    <title id="_">Annex</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Annex</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex</semx></variant-title>
-    <clause id="Q" inline-header="false" obligation="normative">
-      <title id="_">Annex A.1</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
-      <clause id="Q1" inline-header="false" obligation="normative">
-        <title id="_">Annex A.1a</title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1a</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
-      </clause>
-    </clause>
-    <appendix id="Q2" autonum="1">
-        <title id="_">An Appendix</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="Q2">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">An Appendix</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label><fmt-xref-label container="P"><span class="fmt-xref-container"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-comma">,</span> <span class="fmt-element-name">Appendix</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label>
-    </appendix>
-  </annex>
-            <annex id="QQ" obligation="normative" autonum="2" displayorder="10">
-           <title id="_">Glossary</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ">2</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Glossary</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ">2</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ">2</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Glossary</semx></variant-title>
-             <terms id="QQ1" obligation="normative">
-               
-               <term id="term-term-1"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx></fmt-xref-label>
-                 <preferred id="_"><expression><name id="_">Term</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term</semx></strong></semx></p></fmt-preferred>
-               </term>
-             </terms>
-         </annex>
-  <bibliography>
-    
-    <clause id="S" obligation="informative" displayorder="11">
-      <title id="_">Bibliography</title><fmt-title depth="1" id="_"><semx element="title" source="_">Bibliography</semx></fmt-title>
-      <references id="T" normative="false" obligation="informative">
-        <title id="_">Bibliography Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Bibliography Subsection</semx></fmt-title>
-      </references>
-    </clause>
-  </bibliography>
-</bipm-standard>
+          <foreword obligation="informative" id="_" displayorder="2">
+            <title id="_">Foreword</title><fmt-title depth="1" id="_"><semx element="title" source="_">Foreword</semx></fmt-title>
+            <p id="A">This is a preamble</p>
+          </foreword>
+          <introduction id="B" obligation="informative" displayorder="3">
+            <title id="_">Introduction</title><fmt-title depth="1" id="_"><semx element="title" source="_">Introduction</semx></fmt-title>
+            <clause id="C" inline-header="false" obligation="informative">
+              <title id="_">Introduction Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Introduction Subsection</semx></fmt-title>
+            </clause>
+          </introduction>
+        </preface>
+        <sections>
+          <clause id="G" type="scope" displayorder="4">
+           <title id="_">Scope</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="G">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="G">1</semx></fmt-xref-label>
+         </clause>
+          <clause id="H" obligation="normative" displayorder="5">
+            <title id="_">Terms, Definitions, Symbols and Abbreviated Terms</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Terms, Definitions, Symbols and Abbreviated Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="H">2</semx></fmt-xref-label>
+            <terms id="I" obligation="normative">
+              <title id="_">Normal Terms</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normal Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx></fmt-xref-label>
+              <term id="J"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx></fmt-xref-label>
+                <preferred id="_"><expression><name id="_">Term2</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term2</semx></strong></semx></p></fmt-preferred>
+              </term>
+            </terms>
+            <clause id="D" obligation="normative">
+              <title id="_">Scope</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx></fmt-xref-label>
+              <p id="E">Text</p>
+            </clause>
+            <definitions id="K"><title id="_">Symbols</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx></fmt-xref-label>
+              <dl>
+                <dt>Symbol</dt>
+                <dd>Definition</dd>
+              </dl>
+            </definitions>
+          </clause>
+          <definitions id="L" displayorder="6"><title id="_">Symbols</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="L">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="L">3</semx></fmt-xref-label>
+            <dl>
+              <dt>Symbol</dt>
+              <dd>Definition</dd>
+            </dl>
+          </definitions>
+          <clause id="M" inline-header="false" obligation="normative" displayorder="7">
+            <title id="_">Clause 4</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="M">4</semx></fmt-xref-label>
+            <clause id="N" inline-header="false" obligation="normative">
+              <title id="_">Introduction</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Introduction</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx></fmt-xref-label>
+            </clause>
+            <clause id="O" inline-header="false" obligation="normative">
+              <title id="_">Clause 4.2</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4.2</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx></fmt-xref-label>
+            </clause>
+          </clause>
+        <references id="R" normative="true" obligation="informative" displayorder="8">
+            <title id="_">Normative References</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="R">5</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normative References</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="R">5</semx></fmt-xref-label>
+          </references></sections>
+        <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="9">
+          <title id="_">Annex</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Annex</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex</semx></variant-title>
+          <clause id="Q" inline-header="false" obligation="normative">
+            <title id="_">Annex A.1</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
+            <clause id="Q1" inline-header="false" obligation="normative">
+              <title id="_">Annex A.1a</title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1a</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
+            </clause>
+          </clause>
+          <appendix id="Q2" autonum="1">
+              <title id="_">An Appendix</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="Q2">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">An Appendix</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label><fmt-xref-label container="P"><span class="fmt-xref-container"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-comma">,</span> <span class="fmt-element-name">Appendix</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label>
+          </appendix>
+        </annex>
+                  <annex id="QQ" obligation="normative" autonum="2" displayorder="10">
+                 <title id="_">Glossary</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ">2</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Glossary</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ">2</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ">2</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Glossary</semx></variant-title>
+                   <terms id="QQ1" obligation="normative">
+      #{'               '}
+                     <term id="term-term-1"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx></fmt-xref-label>
+                       <preferred id="_"><expression><name id="_">Term</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term</semx></strong></semx></p></fmt-preferred>
+                     </term>
+                   </terms>
+               </annex>
+        <bibliography>
+      #{'    '}
+          <clause id="S" obligation="informative" displayorder="11">
+            <title id="_">Bibliography</title><fmt-title depth="1" id="_"><semx element="title" source="_">Bibliography</semx></fmt-title>
+            <references id="T" normative="false" obligation="informative">
+              <title id="_">Bibliography Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Bibliography Subsection</semx></fmt-title>
+            </references>
+          </clause>
+        </bibliography>
+      </bipm-standard>
     OUTPUT
 
     pres_output =
@@ -199,99 +199,99 @@ RSpec.describe IsoDoc::Bipm do
       .to(be_xml_equivalent_to(presxml))
 
     presxml = <<~OUTPUT
-<?xml version="1.0"?>
-<bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
-<bibdata type="standard">
-  <title language="en" format="text/plain" type="title-main">Main Title</title>
-  <title language="en" format="text/plain" type="title-cover">Main Title (SI)</title>
-  <title language="en" format="text/plain" type="title-appendix">Main Title (SI)</title>
-</bibdata><metanorma-extension><presentation-metadata><document-scheme>2019</document-scheme></presentation-metadata></metanorma-extension>
+      <?xml version="1.0"?>
+      <bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
+      <bibdata type="standard">
+        <title language="en" format="text/plain" type="title-main">Main Title</title>
+        <title language="en" format="text/plain" type="title-cover">Main Title (SI)</title>
+        <title language="en" format="text/plain" type="title-appendix">Main Title (SI)</title>
+      </bibdata><metanorma-extension><presentation-metadata><document-scheme>2019</document-scheme></presentation-metadata></metanorma-extension>
 
-  <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+        <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
 
-    <foreword obligation="informative" id="_" displayorder="2">
-      <title id="_">Foreword</title><fmt-title depth="1" id="_"><semx element="title" source="_">Foreword</semx></fmt-title>
-      <p id="A">This is a preamble</p>
-    </foreword>
-    <introduction id="B" obligation="informative" displayorder="3">
-      <title id="_">Introduction</title><fmt-title depth="1" id="_"><semx element="title" source="_">Introduction</semx></fmt-title>
-      <clause id="C" inline-header="false" obligation="informative">
-        <title id="_">Introduction Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Introduction Subsection</semx></fmt-title>
-      </clause>
-    </introduction>
-  </preface>
-  <sections>
-    <clause id="G" type="scope" displayorder="4">
-     <title id="_">Scope</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="G">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="G">1</semx></fmt-xref-label>
-   </clause>
-    <clause id="H" obligation="normative" displayorder="5">
-      <title id="_">Terms, Definitions, Symbols and Abbreviated Terms</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Terms, Definitions, Symbols and Abbreviated Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="H">2</semx></fmt-xref-label>
-      <terms id="I" obligation="normative">
-        <title id="_">Normal Terms</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normal Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx></fmt-xref-label>
-        <term id="J"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx></fmt-xref-label>
-          <preferred id="_"><expression><name id="_">Term2</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term2</semx></strong></semx></p></fmt-preferred>
-        </term>
-      </terms>
-      <clause id="D" obligation="normative">
-        <title id="_">Scope</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx></fmt-xref-label>
-        <p id="E">Text</p>
-      </clause>
-      <definitions id="K"><title id="_">Symbols</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx></fmt-xref-label>
-        <dl>
-          <dt>Symbol</dt>
-          <dd>Definition</dd>
-        </dl>
-      </definitions>
-    </clause>
-    <definitions id="L" displayorder="6"><title id="_">Symbols</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="L">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="L">3</semx></fmt-xref-label>
-      <dl>
-        <dt>Symbol</dt>
-        <dd>Definition</dd>
-      </dl>
-    </definitions>
-    <clause id="M" inline-header="false" obligation="normative" displayorder="7">
-      <title id="_">Clause 4</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="M">4</semx></fmt-xref-label>
-      <clause id="N" inline-header="false" obligation="normative">
-        <title id="_">Introduction</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Introduction</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx></fmt-xref-label>
-      </clause>
-      <clause id="O" inline-header="false" obligation="normative">
-        <title id="_">Clause 4.2</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4.2</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx></fmt-xref-label>
-      </clause>
-    </clause>
-  <references id="R" normative="true" obligation="informative" displayorder="8">
-      <title id="_">Normative References</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="R">5</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normative References</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="R">5</semx></fmt-xref-label>
-    </references></sections>
-  <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="9">
-    <title id="_">Annex</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Annex</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex</semx></variant-title>
-    <clause id="Q" inline-header="false" obligation="normative">
-      <title id="_">Annex A.1</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
-      <clause id="Q1" inline-header="false" obligation="normative">
-        <title id="_">Annex A.1a</title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1a</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
-      </clause>
-    </clause>
-    <appendix id="Q2" autonum="1">
-        <title id="_">An Appendix</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="Q2">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">An Appendix</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label><fmt-xref-label container="P"><span class="fmt-xref-container"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-comma">,</span> <span class="fmt-element-name">Annex</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label>
-    </appendix>
-  </annex>
-            <annex id="QQ" obligation="normative" autonum="2" displayorder="10">
-           <title id="_">Glossary</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ">2</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Glossary</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ">2</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ">2</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Glossary</semx></variant-title>
-             <terms id="QQ1" obligation="normative">
-               
-               <term id="term-term-1"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx></fmt-xref-label>
-                 <preferred id="_"><expression><name id="_">Term</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term</semx></strong></semx></p></fmt-preferred>
-               </term>
-             </terms>
-         </annex>
-  <bibliography>
-    
-    <clause id="S" obligation="informative" displayorder="11">
-      <title id="_">Bibliography</title><fmt-title depth="1" id="_"><semx element="title" source="_">Bibliography</semx></fmt-title>
-      <references id="T" normative="false" obligation="informative">
-        <title id="_">Bibliography Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Bibliography Subsection</semx></fmt-title>
-      </references>
-    </clause>
-  </bibliography>
-</bipm-standard>
+          <foreword obligation="informative" id="_" displayorder="2">
+            <title id="_">Foreword</title><fmt-title depth="1" id="_"><semx element="title" source="_">Foreword</semx></fmt-title>
+            <p id="A">This is a preamble</p>
+          </foreword>
+          <introduction id="B" obligation="informative" displayorder="3">
+            <title id="_">Introduction</title><fmt-title depth="1" id="_"><semx element="title" source="_">Introduction</semx></fmt-title>
+            <clause id="C" inline-header="false" obligation="informative">
+              <title id="_">Introduction Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Introduction Subsection</semx></fmt-title>
+            </clause>
+          </introduction>
+        </preface>
+        <sections>
+          <clause id="G" type="scope" displayorder="4">
+           <title id="_">Scope</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="G">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="G">1</semx></fmt-xref-label>
+         </clause>
+          <clause id="H" obligation="normative" displayorder="5">
+            <title id="_">Terms, Definitions, Symbols and Abbreviated Terms</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Terms, Definitions, Symbols and Abbreviated Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="H">2</semx></fmt-xref-label>
+            <terms id="I" obligation="normative">
+              <title id="_">Normal Terms</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normal Terms</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx></fmt-xref-label>
+              <term id="J"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="I">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="J">1</semx></fmt-xref-label>
+                <preferred id="_"><expression><name id="_">Term2</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term2</semx></strong></semx></p></fmt-preferred>
+              </term>
+            </terms>
+            <clause id="D" obligation="normative">
+              <title id="_">Scope</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Scope</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="D">2</semx></fmt-xref-label>
+              <p id="E">Text</p>
+            </clause>
+            <definitions id="K"><title id="_">Symbols</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="H">2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="K">3</semx></fmt-xref-label>
+              <dl>
+                <dt>Symbol</dt>
+                <dd>Definition</dd>
+              </dl>
+            </definitions>
+          </clause>
+          <definitions id="L" displayorder="6"><title id="_">Symbols</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="L">3</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Symbols</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="L">3</semx></fmt-xref-label>
+            <dl>
+              <dt>Symbol</dt>
+              <dd>Definition</dd>
+            </dl>
+          </definitions>
+          <clause id="M" inline-header="false" obligation="normative" displayorder="7">
+            <title id="_">Clause 4</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="M">4</semx></fmt-xref-label>
+            <clause id="N" inline-header="false" obligation="normative">
+              <title id="_">Introduction</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Introduction</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="N">1</semx></fmt-xref-label>
+            </clause>
+            <clause id="O" inline-header="false" obligation="normative">
+              <title id="_">Clause 4.2</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause 4.2</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="M">4</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="O">2</semx></fmt-xref-label>
+            </clause>
+          </clause>
+        <references id="R" normative="true" obligation="informative" displayorder="8">
+            <title id="_">Normative References</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="R">5</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Normative References</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="R">5</semx></fmt-xref-label>
+          </references></sections>
+        <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="9">
+          <title id="_">Annex</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Annex</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex</semx></variant-title>
+          <clause id="Q" inline-header="false" obligation="normative">
+            <title id="_">Annex A.1</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
+            <clause id="Q1" inline-header="false" obligation="normative">
+              <title id="_">Annex A.1a</title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Annex A.1a</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
+            </clause>
+          </clause>
+          <appendix id="Q2" autonum="1">
+              <title id="_">An Appendix</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="Q2">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">An Appendix</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label><fmt-xref-label container="P"><span class="fmt-xref-container"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-comma">,</span> <span class="fmt-element-name">Annex</span> <semx element="autonum" source="Q2">1</semx></fmt-xref-label>
+          </appendix>
+        </annex>
+                  <annex id="QQ" obligation="normative" autonum="2" displayorder="10">
+                 <title id="_">Glossary</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ">2</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Glossary</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ">2</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ">2</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Glossary</semx></variant-title>
+                   <terms id="QQ1" obligation="normative">
+      #{'               '}
+                     <term id="term-term-1"><fmt-name id="_"><span class="fmt-caption-label"><semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="QQ1">A2</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="term-term-1">1</semx></fmt-xref-label>
+                       <preferred id="_"><expression><name id="_">Term</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term</semx></strong></semx></p></fmt-preferred>
+                     </term>
+                   </terms>
+               </annex>
+        <bibliography>
+      #{'    '}
+          <clause id="S" obligation="informative" displayorder="11">
+            <title id="_">Bibliography</title><fmt-title depth="1" id="_"><semx element="title" source="_">Bibliography</semx></fmt-title>
+            <references id="T" normative="false" obligation="informative">
+              <title id="_">Bibliography Subsection</title><fmt-title depth="2" id="_"><semx element="title" source="_">Bibliography Subsection</semx></fmt-title>
+            </references>
+          </clause>
+        </bibliography>
+      </bipm-standard>
     OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert
@@ -336,44 +336,44 @@ RSpec.describe IsoDoc::Bipm do
     INPUT
 
     output = <<~OUTPUT
-<?xml version="1.0"?>
-<bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
-  <bibdata>
-    <ext>
-      <structuredidentifier><appendix>1</appendix></structuredidentifier>
-    </ext>
-  </bibdata>
-  <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
- </preface><sections>
-    <clause obligation="informative" id="A0" displayorder="2">
-      <title id="_">Foreword</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A0">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Foreword</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A0">1</semx></fmt-xref-label>
-      <p id="A"><xref target="P" id="_"/><semx element="xref" source="_"><fmt-xref target="P"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></fmt-xref></semx></p>
-    </clause>
-  </sections>
-  <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="3">
-    <title id="_">
-      <strong>Annex</strong>
-    </title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>
-      <strong>Annex</strong>
-    </strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
-      <strong>Annex</strong>
-    </semx></variant-title>
-    <clause id="Q" inline-header="false" obligation="normative">
-      <title depth="2" id="_">
-        Annex A.1
-      </title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
-        Annex A.1
-      </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
-      <clause id="Q1" inline-header="false" obligation="normative">
-        <title depth="3" id="_">
-          Annex A.1a
-        </title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
-          Annex A.1a
-        </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
-      </clause>
-    </clause>
-  </annex>
-</bipm-standard>
+      <?xml version="1.0"?>
+      <bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
+        <bibdata>
+          <ext>
+            <structuredidentifier><appendix>1</appendix></structuredidentifier>
+          </ext>
+        </bibdata>
+        <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+       </preface><sections>
+          <clause obligation="informative" id="A0" displayorder="2">
+            <title id="_">Foreword</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A0">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Foreword</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A0">1</semx></fmt-xref-label>
+            <p id="A"><xref target="P" id="_"/><semx element="xref" source="_"><fmt-xref target="P"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></fmt-xref></semx></p>
+          </clause>
+        </sections>
+        <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="3">
+          <title id="_">
+            <strong>Annex</strong>
+          </title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>
+            <strong>Annex</strong>
+          </strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
+            <strong>Annex</strong>
+          </semx></variant-title>
+          <clause id="Q" inline-header="false" obligation="normative">
+            <title depth="2" id="_">
+              Annex A.1
+            </title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
+              Annex A.1
+            </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
+            <clause id="Q1" inline-header="false" obligation="normative">
+              <title depth="3" id="_">
+                Annex A.1a
+              </title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
+                Annex A.1a
+              </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Appendix</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
+            </clause>
+          </clause>
+        </annex>
+      </bipm-standard>
     OUTPUT
 
     pres_output =
@@ -383,45 +383,45 @@ RSpec.describe IsoDoc::Bipm do
     expect(pres_output).to be_xml_equivalent_to output
 
     output = <<~OUTPUT
-<?xml version="1.0"?>
-<bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
-  <bibdata>
-    <ext>
-      <structuredidentifier><appendix>1</appendix></structuredidentifier>
-    </ext>
-  </bibdata><metanorma-extension><presentation-metadata><document-scheme>2019</document-scheme></presentation-metadata></metanorma-extension>
+      <?xml version="1.0"?>
+      <bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
+        <bibdata>
+          <ext>
+            <structuredidentifier><appendix>1</appendix></structuredidentifier>
+          </ext>
+        </bibdata><metanorma-extension><presentation-metadata><document-scheme>2019</document-scheme></presentation-metadata></metanorma-extension>
 
-  <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
- </preface><sections>
-    <clause obligation="informative" id="A0" displayorder="2">
-      <title id="_">Foreword</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A0">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Foreword</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A0">1</semx></fmt-xref-label>
-      <p id="A"><xref target="P" id="_"/><semx element="xref" source="_"><fmt-xref target="P"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></fmt-xref></semx></p>
-    </clause>
-  </sections>
-  <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="3">
-    <title id="_">
-      <strong>Annex</strong>
-    </title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>
-      <strong>Annex</strong>
-    </strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
-      <strong>Annex</strong>
-    </semx></variant-title>
-    <clause id="Q" inline-header="false" obligation="normative">
-      <title depth="2" id="_">
-        Annex A.1
-      </title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
-        Annex A.1
-      </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
-      <clause id="Q1" inline-header="false" obligation="normative">
-        <title depth="3" id="_">
-          Annex A.1a
-        </title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
-          Annex A.1a
-        </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
-      </clause>
-    </clause>
-  </annex>
-</bipm-standard>
+        <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+       </preface><sections>
+          <clause obligation="informative" id="A0" displayorder="2">
+            <title id="_">Foreword</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A0">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Foreword</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A0">1</semx></fmt-xref-label>
+            <p id="A"><xref target="P" id="_"/><semx element="xref" source="_"><fmt-xref target="P"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></fmt-xref></semx></p>
+          </clause>
+        </sections>
+        <annex id="P" inline-header="false" obligation="normative" autonum="1" displayorder="3">
+          <title id="_">
+            <strong>Annex</strong>
+          </title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>
+            <strong>Annex</strong>
+          </strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
+            <strong>Annex</strong>
+          </semx></variant-title>
+          <clause id="Q" inline-header="false" obligation="normative">
+            <title depth="2" id="_">
+              Annex A.1
+            </title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
+              Annex A.1
+            </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx></fmt-xref-label>
+            <clause id="Q1" inline-header="false" obligation="normative">
+              <title depth="3" id="_">
+                Annex A.1a
+              </title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">
+                Annex A.1a
+              </semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="P">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="Q1">1</semx></fmt-xref-label>
+            </clause>
+          </clause>
+        </annex>
+      </bipm-standard>
     OUTPUT
     pres_output =
       strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
@@ -513,86 +513,86 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     INPUT
     output = <<~OUTPUT
-<?xml version="1.0"?>
-<bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
-  <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+      <?xml version="1.0"?>
+      <bipm-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
+        <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
 
-    <foreword obligation="informative" id="_" displayorder="2">
-      <title id="_">Foreword</title><fmt-title depth="1" id="_"><semx element="title" source="_">Foreword</semx></fmt-title>
-      <p id="A">This is a preamble:
-        <xref target="B" id="_"/><semx element="xref" source="_"><fmt-xref target="B">"<semx element="title" source="B">Beta</semx>"</fmt-xref></semx>
-        <xref target="C" id="_"/><semx element="xref" source="_"><fmt-xref target="C">"<semx element="title" source="C">Charlie</semx>"</fmt-xref></semx>
-        <xref target="C1" id="_"/><semx element="xref" source="_"><fmt-xref target="C1">"<semx element="title" source="C1">Charlie1</semx>"</fmt-xref></semx>
-        <xref target="D" id="_"/><semx element="xref" source="_"><fmt-xref target="D"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="D">1</semx></fmt-xref></semx>
-        <xref target="E" id="_"/><semx element="xref" source="_"><fmt-xref target="E">"<semx element="title" source="E">Echo</semx>"</fmt-xref></semx>
-        <xref target="F" id="_"/><semx element="xref" source="_"><fmt-xref target="F"><span class="fmt-element-name">Section</span> <semx element="autonum" source="D">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="F">1</semx></fmt-xref></semx>
-        <xref target="G" id="_"/><semx element="xref" source="_"><fmt-xref target="G">"<semx element="title" source="G">Golf</semx>"</fmt-xref></semx>
-        <xref target="A1" id="_"/><semx element="xref" source="_"><fmt-xref target="A1">"<semx element="title" source="A1">Alpha</semx>"</fmt-xref></semx>
-        <xref target="B1" id="_"/><semx element="xref" source="_"><fmt-xref target="B1">"<semx element="title" source="B1">Beta</semx>"</fmt-xref></semx>
-        <xref target="A2" id="_"/><semx element="xref" source="_"><fmt-xref target="A2"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></fmt-xref></semx>
-        <xref target="B2" id="_"/><semx element="xref" source="_"><fmt-xref target="B2">"<semx element="title" source="B2">Delta</semx>"</fmt-xref></semx>
-        <xref target="C2" id="_"/><semx element="xref" source="_"><fmt-xref target="C2"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx></fmt-xref></semx>
-        <xref target="C3" id="_"/><semx element="xref" source="_"><fmt-xref target="C3"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C3">1</semx></fmt-xref></semx>
-        <xref target="C4" id="_"/><semx element="xref" source="_"><fmt-xref target="C4">"<semx element="title" source="C4">Epsilon</semx>"</fmt-xref></semx>
-        <xref target="QQ" id="_"/><semx element="xref" source="_"><fmt-xref target="QQ">"<semx element="title" source="QQ">Glossary</semx>"</fmt-xref></semx>
-        <xref target="QQ1" id="_"/><semx element="xref" source="_"><fmt-xref target="QQ1">"<semx element="title" source="QQ1">[QQ1]</semx>"</fmt-xref></semx>
-      </p>
-    </foreword>
-    </preface>
-  <sections>
-    <clause id="B" obligation="normative" unnumbered="true" displayorder="4">
-      <title id="_">Beta</title><fmt-title depth="1" id="_"><semx element="title" source="_">Beta</semx></fmt-title>
-      <clause id="C" unnumbered="true">
-        <title id="_">Charlie</title><fmt-title depth="2" id="_"><semx element="title" source="_">Charlie</semx></fmt-title>
-      <clause id="C1" unnumbered="true">
-        <title id="_">Charlie1</title><fmt-title depth="3" id="_"><semx element="title" source="_">Charlie1</semx></fmt-title>
-      </clause>
-      </clause>
-    </clause>
-    <clause id="D" obligation="normative" displayorder="3">
-      <title id="_">Delta</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="D">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Delta</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="D">1</semx></fmt-xref-label>
-      <clause id="E" unnumbered="true">
-        <title id="_">Echo</title><fmt-title depth="2" id="_"><semx element="title" source="_">Echo</semx></fmt-title>
-      </clause>
-      <clause id="F">
-        <title id="_">Fox</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="D">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="F">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Fox</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="D">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="F">1</semx></fmt-xref-label>
-      <clause id="G" unnumbered="true">
-        <title id="_">Golf</title><fmt-title depth="3" id="_"><semx element="title" source="_">Golf</semx></fmt-title>
-      </clause>
-      </clause>
-    </clause>
-  </sections>
-  <annex id="A1" obligation="normative" unnumbered="true" displayorder="6">
-    <title id="_">Alpha</title><fmt-title id="_"><semx element="title" source="_"><strong>Alpha</strong></semx></fmt-title><variant-title type="toc"><semx element="title" source="_">Alpha</semx></variant-title>
-    <clause id="B1" unnumbered="true">
-      <title id="_">Beta</title><fmt-title depth="2" id="_"><semx element="title" source="_">Beta</semx></fmt-title>
-    </clause>
-  </annex>
-  <annex id="A2" obligation="normative" autonum="1" displayorder="5">
-    <title id="_">Gamma</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Gamma</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Gamma</semx></variant-title>
-    <clause id="B2" unnumbered="true">
-      <title id="_">Delta</title><fmt-title depth="2" id="_"><semx element="title" source="_">Delta</semx></fmt-title>
-    </clause>
-    <clause id="C2">
-      <title id="_">Epsilon</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Epsilon</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx></fmt-xref-label>
-    <clause id="C3">
-      <title id="_">Epsilon</title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C3">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Epsilon</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C3">1</semx></fmt-xref-label>
-    </clause>
-    <clause id="C4" unnumbered="true">
-      <title id="_">Epsilon</title><fmt-title depth="3" id="_"><semx element="title" source="_">Epsilon</semx></fmt-title>
-    </clause>
-    </clause>
-  </annex>
-    <annex id="QQ" obligation="normative" unnumbered="true" displayorder="7">
-           <title id="_">Glossary</title><fmt-title id="_"><semx element="title" source="_"><strong>Glossary</strong></semx></fmt-title><variant-title type="toc"><semx element="title" source="_">Glossary</semx></variant-title>
-             <terms id="QQ1" obligation="normative">
-               
-               <term id="term-term-1"><fmt-name id="_"><span class="fmt-caption-label"><semx element="title" source="term-term-1">[term-term-1]</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label>"<semx element="title" source="term-term-1">[term-term-1]</semx>"</fmt-xref-label>
-                 <preferred id="_"><expression><name id="_">Term</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term</semx></strong></semx></p></fmt-preferred>
-               </term>
-             </terms>
-         </annex>
-</bipm-standard>
+          <foreword obligation="informative" id="_" displayorder="2">
+            <title id="_">Foreword</title><fmt-title depth="1" id="_"><semx element="title" source="_">Foreword</semx></fmt-title>
+            <p id="A">This is a preamble:
+              <xref target="B" id="_"/><semx element="xref" source="_"><fmt-xref target="B">"<semx element="title" source="B">Beta</semx>"</fmt-xref></semx>
+              <xref target="C" id="_"/><semx element="xref" source="_"><fmt-xref target="C">"<semx element="title" source="C">Charlie</semx>"</fmt-xref></semx>
+              <xref target="C1" id="_"/><semx element="xref" source="_"><fmt-xref target="C1">"<semx element="title" source="C1">Charlie1</semx>"</fmt-xref></semx>
+              <xref target="D" id="_"/><semx element="xref" source="_"><fmt-xref target="D"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="D">1</semx></fmt-xref></semx>
+              <xref target="E" id="_"/><semx element="xref" source="_"><fmt-xref target="E">"<semx element="title" source="E">Echo</semx>"</fmt-xref></semx>
+              <xref target="F" id="_"/><semx element="xref" source="_"><fmt-xref target="F"><span class="fmt-element-name">Section</span> <semx element="autonum" source="D">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="F">1</semx></fmt-xref></semx>
+              <xref target="G" id="_"/><semx element="xref" source="_"><fmt-xref target="G">"<semx element="title" source="G">Golf</semx>"</fmt-xref></semx>
+              <xref target="A1" id="_"/><semx element="xref" source="_"><fmt-xref target="A1">"<semx element="title" source="A1">Alpha</semx>"</fmt-xref></semx>
+              <xref target="B1" id="_"/><semx element="xref" source="_"><fmt-xref target="B1">"<semx element="title" source="B1">Beta</semx>"</fmt-xref></semx>
+              <xref target="A2" id="_"/><semx element="xref" source="_"><fmt-xref target="A2"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></fmt-xref></semx>
+              <xref target="B2" id="_"/><semx element="xref" source="_"><fmt-xref target="B2">"<semx element="title" source="B2">Delta</semx>"</fmt-xref></semx>
+              <xref target="C2" id="_"/><semx element="xref" source="_"><fmt-xref target="C2"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx></fmt-xref></semx>
+              <xref target="C3" id="_"/><semx element="xref" source="_"><fmt-xref target="C3"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C3">1</semx></fmt-xref></semx>
+              <xref target="C4" id="_"/><semx element="xref" source="_"><fmt-xref target="C4">"<semx element="title" source="C4">Epsilon</semx>"</fmt-xref></semx>
+              <xref target="QQ" id="_"/><semx element="xref" source="_"><fmt-xref target="QQ">"<semx element="title" source="QQ">Glossary</semx>"</fmt-xref></semx>
+              <xref target="QQ1" id="_"/><semx element="xref" source="_"><fmt-xref target="QQ1">"<semx element="title" source="QQ1">[QQ1]</semx>"</fmt-xref></semx>
+            </p>
+          </foreword>
+          </preface>
+        <sections>
+          <clause id="B" obligation="normative" unnumbered="true" displayorder="4">
+            <title id="_">Beta</title><fmt-title depth="1" id="_"><semx element="title" source="_">Beta</semx></fmt-title>
+            <clause id="C" unnumbered="true">
+              <title id="_">Charlie</title><fmt-title depth="2" id="_"><semx element="title" source="_">Charlie</semx></fmt-title>
+            <clause id="C1" unnumbered="true">
+              <title id="_">Charlie1</title><fmt-title depth="3" id="_"><semx element="title" source="_">Charlie1</semx></fmt-title>
+            </clause>
+            </clause>
+          </clause>
+          <clause id="D" obligation="normative" displayorder="3">
+            <title id="_">Delta</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="D">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Delta</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="D">1</semx></fmt-xref-label>
+            <clause id="E" unnumbered="true">
+              <title id="_">Echo</title><fmt-title depth="2" id="_"><semx element="title" source="_">Echo</semx></fmt-title>
+            </clause>
+            <clause id="F">
+              <title id="_">Fox</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="D">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="F">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Fox</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Section</span> <semx element="autonum" source="D">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="F">1</semx></fmt-xref-label>
+            <clause id="G" unnumbered="true">
+              <title id="_">Golf</title><fmt-title depth="3" id="_"><semx element="title" source="_">Golf</semx></fmt-title>
+            </clause>
+            </clause>
+          </clause>
+        </sections>
+        <annex id="A1" obligation="normative" unnumbered="true" displayorder="6">
+          <title id="_">Alpha</title><fmt-title id="_"><semx element="title" source="_"><strong>Alpha</strong></semx></fmt-title><variant-title type="toc"><semx element="title" source="_">Alpha</semx></variant-title>
+          <clause id="B1" unnumbered="true">
+            <title id="_">Beta</title><fmt-title depth="2" id="_"><semx element="title" source="_">Beta</semx></fmt-title>
+          </clause>
+        </annex>
+        <annex id="A2" obligation="normative" autonum="1" displayorder="5">
+          <title id="_">Gamma</title><fmt-title id="_"><span class="fmt-caption-label"><strong><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></strong></span><span class="fmt-caption-delim">.<tab/></span><semx element="title" source="_"><strong>Gamma</strong></semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></fmt-xref-label><variant-title type="toc"><span class="fmt-caption-label"><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">1</semx></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Gamma</semx></variant-title>
+          <clause id="B2" unnumbered="true">
+            <title id="_">Delta</title><fmt-title depth="2" id="_"><semx element="title" source="_">Delta</semx></fmt-title>
+          </clause>
+          <clause id="C2">
+            <title id="_">Epsilon</title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Epsilon</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx></fmt-xref-label>
+          <clause id="C3">
+            <title id="_">Epsilon</title><fmt-title depth="3" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C3">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Epsilon</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Annex</span> <semx element="autonum" source="A2">A1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C2">1</semx><span class="fmt-autonum-delim">.</span><semx element="autonum" source="C3">1</semx></fmt-xref-label>
+          </clause>
+          <clause id="C4" unnumbered="true">
+            <title id="_">Epsilon</title><fmt-title depth="3" id="_"><semx element="title" source="_">Epsilon</semx></fmt-title>
+          </clause>
+          </clause>
+        </annex>
+          <annex id="QQ" obligation="normative" unnumbered="true" displayorder="7">
+                 <title id="_">Glossary</title><fmt-title id="_"><semx element="title" source="_"><strong>Glossary</strong></semx></fmt-title><variant-title type="toc"><semx element="title" source="_">Glossary</semx></variant-title>
+                   <terms id="QQ1" obligation="normative">
+      #{'               '}
+                     <term id="term-term-1"><fmt-name id="_"><span class="fmt-caption-label"><semx element="title" source="term-term-1">[term-term-1]</semx><span class="fmt-clause-delim">.</span></span></fmt-name><fmt-xref-label>"<semx element="title" source="term-term-1">[term-term-1]</semx>"</fmt-xref-label>
+                       <preferred id="_"><expression><name id="_">Term</name></expression></preferred><fmt-preferred><p><semx element="preferred" source="_"><strong><semx element="expression/name" source="_">Term</semx></strong></semx></p></fmt-preferred>
+                     </term>
+                   </terms>
+               </annex>
+      </bipm-standard>
     OUTPUT
     expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
           .new(presxml_options)
@@ -618,25 +618,25 @@ RSpec.describe IsoDoc::Bipm do
       </iso-standard>
     INPUT
     presxml = <<~OUTPUT
-<?xml version="1.0"?>
-<iso-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
-    <bibdata/>
-<preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
- </preface><sections>
-<clause id="A" obligation="normative" displayorder="2">
-  <title id="_">Clause</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
-  <clause id="B" inline-header="true" obligation="normative">
-    <title type="quoted" id="_">
-      <strong>Definition of the metre</strong>
-       (CR, 85)
-    </title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><span style="font-size:130%">&#x25A0;</span>&#xA0;&#xA0;</span><span class="fmt-caption-delim"/><semx element="title" source="_">
-      <strong>Definition of the metre</strong>
-       (CR, 85)
-    </semx></fmt-title>
-  </clause>
-</clause>
-</sections>
-</iso-standard>
+      <?xml version="1.0"?>
+      <iso-standard xmlns="http://riboseinc.com/isoxml" type="presentation">
+          <bibdata/>
+      <preface><clause type="toc" id="_" displayorder="1"><fmt-title depth="1" id="_">Contents</fmt-title></clause>
+       </preface><sections>
+      <clause id="A" obligation="normative" displayorder="2">
+        <title id="_">Clause</title><fmt-title depth="1" id="_"><span class="fmt-caption-label"><semx element="autonum" source="A">1</semx><span class="fmt-clause-delim">.</span></span><span class="fmt-caption-delim"><tab/></span><semx element="title" source="_">Clause</semx></fmt-title><fmt-xref-label><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A">1</semx></fmt-xref-label>
+        <clause id="B" inline-header="true" obligation="normative">
+          <title type="quoted" id="_">
+            <strong>Definition of the metre</strong>
+             (CR, 85)
+          </title><fmt-title depth="2" id="_"><span class="fmt-caption-label"><span style="font-size:130%">&#x25A0;</span>&#xA0;&#xA0;</span><span class="fmt-caption-delim"/><semx element="title" source="_">
+            <strong>Definition of the metre</strong>
+             (CR, 85)
+          </semx></fmt-title>
+        </clause>
+      </clause>
+      </sections>
+      </iso-standard>
     OUTPUT
     pres_output =
       IsoDoc::Bipm::PresentationXMLConvert

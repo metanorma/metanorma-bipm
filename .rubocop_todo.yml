@@ -26,92 +26,7 @@ Gemspec/RequireMFA:
   Exclude:
     - 'metanorma-bipm.gemspec'
 
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EmptyLineBetweenMethodDefs, EmptyLineBetweenClassDefs, EmptyLineBetweenModuleDefs, DefLikeMacros, AllowAdjacentOneLineDefs, NumberOfEmptyLines.
-Layout/EmptyLineBetweenDefs:
-  Exclude:
-    - 'lib/metanorma/bipm/document.rb'
-
-# Offense count: 6
-# This cop supports safe autocorrection (--autocorrect).
-Layout/EmptyLines:
-  Exclude:
-    - 'lib/metanorma/bipm/document.rb'
-    - 'lib/metanorma/bipm/front.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: empty_lines, no_empty_lines
-Layout/EmptyLinesAroundBlockBody:
-  Exclude:
-    - 'spec/isodoc/metadata_spec.rb'
-    - 'spec/metanorma/processor_spec.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: empty_lines, empty_lines_except_namespace, empty_lines_special, no_empty_lines, beginning_only, ending_only
-Layout/EmptyLinesAroundClassBody:
-  Exclude:
-    - 'lib/metanorma/bipm/front.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyleAlignWith.
-# SupportedStylesAlignWith: keyword, variable, start_of_line
-Layout/EndAlignment:
-  Exclude:
-    - 'lib/isodoc/bipm/presentation_blocks.rb'
-    - 'lib/isodoc/bipm/xref.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: special_inside_parentheses, consistent, align_braces
-Layout/FirstHashElementIndentation:
-  Exclude:
-    - 'lib/metanorma/bipm/html.rb'
-
-# Offense count: 6
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowMultipleStyles, EnforcedHashRocketStyle, EnforcedColonStyle, EnforcedLastArgumentHashStyle.
-# SupportedHashRocketStyles: key, separator, table
-# SupportedColonStyles: key, separator, table
-# SupportedLastArgumentHashStyles: always_inspect, always_ignore, ignore_implicit, ignore_explicit
-Layout/HashAlignment:
-  Exclude:
-    - 'lib/metanorma/bipm/converter.rb'
-    - 'lib/metanorma/bipm/processor.rb'
-
-# Offense count: 13
-# This cop supports safe autocorrection (--autocorrect).
-Layout/HeredocIndentation:
-  Exclude:
-    - 'spec/isodoc/footnotes_spec.rb'
-    - 'spec/isodoc/math_spec.rb'
-    - 'spec/isodoc/section_spec.rb'
-    - 'spec/isodoc/section_title_spec.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowDoxygenCommentStyle, AllowGemfileRubyComment, AllowRBSInlineAnnotation, AllowSteepAnnotation, AllowYARDCommentBlockSeparator.
-Layout/LeadingCommentSpace:
-  Exclude:
-    - 'lib/isodoc/bipm/xref.rb'
-
-# Offense count: 4
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: aligned, indented
-Layout/LineEndStringConcatenationIndentation:
-  Exclude:
-    - 'lib/isodoc/bipm/metadata.rb'
-    - 'lib/isodoc/bipm/presentation_biblio.rb'
-    - 'lib/isodoc/bipm/presentation_footnotes.rb'
-
-# Offense count: 65
+# Offense count: 56
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: Max, AllowHeredoc, AllowURI, AllowQualifiedName, URISchemes, AllowRBSInlineAnnotation, AllowCopDirectives, AllowedPatterns, SplitStrings.
 # URISchemes: http, https
@@ -127,6 +42,7 @@ Layout/LineLength:
     - 'metanorma-bipm.gemspec'
     - 'spec/bipm_document_namespace_spec.rb'
     - 'spec/isodoc/ref_spec.rb'
+    - 'spec/metanorma/collection_spec.rb'
     - 'spec/metanorma/label_style_spec.rb'
     - 'spec/metanorma/processor_spec.rb'
     - 'spec/metanorma/validate_spec.rb'
@@ -138,45 +54,17 @@ Layout/LineLength:
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EnforcedStyle.
-# SupportedStyles: symmetrical, new_line, same_line
-Layout/MultilineMethodCallBraceLayout:
-  Exclude:
-    - 'spec/bipm_document_namespace_spec.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, IndentationWidth.
-# SupportedStyles: aligned, indented
-Layout/MultilineOperationIndentation:
-  Exclude:
-    - 'lib/metanorma/bipm/html.rb'
-
-# Offense count: 2
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
 # SupportedStyles: final_newline, final_blank_line
 Layout/TrailingEmptyLines:
   Exclude:
     - 'bin/rspec'
-    - 'spec/support/uuid_mock.rb'
 
-# Offense count: 21
+# Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowInHeredoc.
 Layout/TrailingWhitespace:
   Exclude:
     - 'bin/rspec'
-    - 'lib/isodoc/bipm/xref.rb'
-    - 'spec/isodoc/footnotes_spec.rb'
-    - 'spec/isodoc/section_spec.rb'
-    - 'spec/isodoc/section_title_spec.rb'
-    - 'spec/support/uuid_mock.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Lint/AmbiguousOperatorPrecedence:
-  Exclude:
-    - 'lib/metanorma/bipm/front.rb'
 
 # Offense count: 1
 # Configuration parameters: AllowComments, AllowEmptyLambdas.
@@ -184,39 +72,11 @@ Lint/EmptyBlock:
   Exclude:
     - 'lib/metanorma/bipm.rb'
 
-# Offense count: 5
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: strict, consistent
-Lint/SymbolConversion:
-  Exclude:
-    - 'lib/isodoc/bipm/metadata.rb'
-    - 'lib/metanorma/bipm/log.rb'
-
 # Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: IgnoreEmptyBlocks, AllowUnusedKeywordArguments.
-Lint/UnusedBlockArgument:
-  Exclude:
-    - 'lib/isodoc/bipm/xref.rb'
-
-# Offense count: 3
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: AllowUnusedKeywordArguments, IgnoreEmptyMethods, IgnoreNotImplementedMethods, NotImplementedExceptions.
-# NotImplementedExceptions: NotImplementedError
-Lint/UnusedMethodArgument:
-  Exclude:
-    - 'lib/isodoc/bipm/presentation_xml_convert.rb'
-    - 'lib/isodoc/bipm/xref.rb'
-    - 'lib/metanorma/bipm/html.rb'
-
-# Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
 Lint/UselessAssignment:
   Exclude:
-    - 'lib/isodoc/bipm/xref.rb'
     - 'lib/metanorma/bipm.rb'
-    - 'spec/isodoc/metadata_spec.rb'
 
 # Offense count: 27
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
@@ -245,12 +105,12 @@ Metrics/CyclomaticComplexity:
     - 'lib/metanorma/bipm/html.rb'
     - 'lib/metanorma/bipm/processor.rb'
 
-# Offense count: 16
+# Offense count: 17
 # Configuration parameters: CountComments, CountAsOne, AllowedMethods, AllowedPatterns.
 Metrics/MethodLength:
   Max: 34
 
-# Offense count: 4
+# Offense count: 5
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
 Metrics/PerceivedComplexity:
   Exclude:
@@ -269,15 +129,15 @@ RSpec/AnyInstance:
   Exclude:
     - 'spec/support/uuid_mock.rb'
 
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: be, be_nil
-RSpec/BeNil:
+# Offense count: 2
+RSpec/BeforeAfterAll:
   Exclude:
-    - 'spec/metanorma/processor_spec.rb'
+    - '**/spec/spec_helper.rb'
+    - '**/spec/rails_helper.rb'
+    - '**/spec/support/**/*.rb'
+    - 'spec/metanorma/collection_spec.rb'
 
-# Offense count: 3
+# Offense count: 4
 # Configuration parameters: IgnoredMetadata.
 RSpec/DescribeClass:
   Exclude:
@@ -288,28 +148,37 @@ RSpec/DescribeClass:
     - '**/spec/views/**/*'
     - 'spec/bipm_document_namespace_spec.rb'
     - 'spec/bipm_roundtrip_spec.rb'
+    - 'spec/metanorma/gemspec_spec.rb'
     - 'spec/metanorma/label_style_spec.rb'
 
-# Offense count: 13
+# Offense count: 14
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: SkipBlocks, EnforcedStyle, OnlyStaticConstants.
 # SupportedStyles: described_class, explicit
 RSpec/DescribedClass:
   Exclude:
     - 'spec/metanorma/base_spec.rb'
+    - 'spec/metanorma/collection_spec.rb'
     - 'spec/metanorma/processor_spec.rb'
 
-# Offense count: 65
+# Offense count: 68
 # Configuration parameters: CountAsOne.
 RSpec/ExampleLength:
   Max: 690
 
-# Offense count: 1
+# Offense count: 11
+# Configuration parameters: AssignmentOnly.
+RSpec/InstanceVariable:
+  Exclude:
+    - 'spec/metanorma/collection_spec.rb'
+
+# Offense count: 2
 RSpec/LeakyLocalVariable:
   Exclude:
+    - 'spec/metanorma/collection_spec.rb'
     - 'spec/metanorma/processor_spec.rb'
 
-# Offense count: 16
+# Offense count: 21
 RSpec/MultipleExpectations:
   Max: 7
 
@@ -352,14 +221,6 @@ RSpec/VerifiedDoubles:
   Exclude:
     - 'spec/support/uuid_mock.rb'
 
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle.
-# SupportedStyles: trailing_conditional, ternary
-Style/EmptyStringInsideInterpolation:
-  Exclude:
-    - 'lib/isodoc/bipm/presentation_biblio.rb'
-
 # Offense count: 3
 # Configuration parameters: AllowedClasses.
 Style/OneClassPerFile:
@@ -375,62 +236,8 @@ Style/OptionalBooleanParameter:
   Exclude:
     - 'lib/metanorma/bipm/converter.rb'
 
-# Offense count: 20
-# This cop supports safe autocorrection (--autocorrect).
-Style/RedundantHeredocDelimiterQuotes:
-  Exclude:
-    - 'spec/isodoc/pdf_convert_spec.rb'
-    - 'spec/isodoc/section_spec.rb'
-    - 'spec/metanorma/base_spec.rb'
-    - 'spec/metanorma/blank_spec.rb'
-    - 'spec/metanorma/processor_spec.rb'
-    - 'spec/metanorma/validate_spec.rb'
-    - 'spec/spec_helper.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/RedundantParentheses:
-  Exclude:
-    - 'lib/isodoc/bipm/xref.rb'
-
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Style/SingleArgumentDig:
   Exclude:
     - 'lib/metanorma/bipm/front.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyle, ConsistentQuotesInMultiline.
-# SupportedStyles: single_quotes, double_quotes
-Style/StringLiterals:
-  Exclude:
-    - 'lib/isodoc/bipm/xref.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/TimeNow:
-  Exclude:
-    - 'spec/spec_helper.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyleForMultiline.
-# SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
-Style/TrailingCommaInArguments:
-  Exclude:
-    - 'lib/isodoc/bipm/presentation_xml_convert.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-# Configuration parameters: EnforcedStyleForMultiline.
-# SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
-Style/TrailingCommaInHashLiteral:
-  Exclude:
-    - 'spec/metanorma/label_style_spec.rb'
-
-# Offense count: 1
-# This cop supports safe autocorrection (--autocorrect).
-Style/YAMLFileRead:
-  Exclude:
-    - 'lib/metanorma/bipm/html.rb'

@@ -16,7 +16,7 @@ module IsoDoc
 
       UNNUM = "@unnumbered = 'true'".freeze
 
-      def clause_order_main(docxml)
+      def clause_order_main(_docxml)
         [{ path: "//sections/clause[not(#{UNNUM})] | " \
                  "//sections/terms[not(#{UNNUM})] | " \
                  "//sections/definitions[not(#{UNNUM})] | " \
@@ -65,7 +65,7 @@ module IsoDoc
             section_names1(c, lbl, i.increment(c).print, lvl + 1)
           end
         clause.xpath(ns(UNNUMBERED_SUBCLAUSES))
-          .each_with_object(clause_counter(0)) do |c, i|
+          .each_with_object(clause_counter(0)) do |c, _i|
             unnumbered_section_names1(c, lvl + 1)
           end
         num
@@ -82,9 +82,9 @@ module IsoDoc
       end
 
       def section_name1_anchors(clause, num, level)
-        lbl = @labels['subclause']
-        xref = labelled_autonum(@labels[lbl], num)
-        label = num
+        lbl = @labels["subclause"]
+        labelled_autonum(@labels[lbl], num)
+        num
         @anchors[clause["id"]] =
           { label: num, level: level, xref: labelled_autonum(lbl, num),
             type: "clause", elem: lbl }
@@ -124,7 +124,8 @@ module IsoDoc
             if i.zero?
               n.increment(c)
               annex_names(c, n.print)
-            else unnumbered_annex_names(c) end
+            else unnumbered_annex_names(c)
+            end
             a[:multi] or break
           end
         end
@@ -157,7 +158,7 @@ module IsoDoc
 
       def unnumbered_annex_anchors(lbl)
         { label: lbl, type: "clause", value: "",
-          xref: (%{"#{lbl}"}), level: 1 }
+          xref: %{"#{lbl}"}, level: 1 }
       end
 
       def unnumbered_annex_names(clause)
@@ -176,8 +177,8 @@ module IsoDoc
 
       def annex_name_anchors1(clause, num, level)
         lbl = @annexlbl
-        @anchors[clause["id"]] = 
-          { label: num, xref: labelled_autonum(lbl, num), #l10n("#{lbl}#{num}"),
+        @anchors[clause["id"]] =
+          { label: num, xref: labelled_autonum(lbl, num), # l10n("#{lbl}#{num}"),
             level: level, type: "clause", elem: lbl }
       end
 

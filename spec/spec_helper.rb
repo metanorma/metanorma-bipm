@@ -157,7 +157,7 @@ BIPM_LOGO = <<~XML.freeze
   </logo>
 XML
 
-BLANK_HDR = <<~"HDR".freeze
+BLANK_HDR = <<~HDR.freeze
     <metanorma xmlns="https://www.metanorma.org/ns/standoc" version="#{Metanorma::Bipm::VERSION}" type="semantic" flavor="bipm">
     <bibdata type="standard">
       <docidentifier primary="true" type="BIPM">BIPM </docidentifier>
@@ -181,7 +181,7 @@ BLANK_HDR = <<~"HDR".freeze
         <stage>in-force</stage>
       </status>
       <copyright>
-        <from>#{Time.new.year}</from>
+        <from>#{Time.now.year}</from>
         <owner>
           <organization>
             <name>#{Metanorma::Bipm.configuration.organization_name_long['en']}</name>

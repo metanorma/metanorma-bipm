@@ -7,7 +7,7 @@ RSpec.describe Metanorma::Bipm::Processor do
   let(:processor) { registry.find_processor(:bipm) }
 
   it "registers against metanorma" do
-    expect(processor).not_to be nil
+    expect(processor).not_to be_nil
   end
 
   it "registers output formats against metanorma" do
@@ -21,11 +21,11 @@ RSpec.describe Metanorma::Bipm::Processor do
   end
 
   it "generates IsoDoc XML from a blank document" do
-    input = <<~"INPUT"
+    input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
     INPUT
 
-    output = <<~"OUTPUT"
+    output = <<~OUTPUT
       #{BLANK_HDR}
         <sections/>
       </metanorma>
@@ -35,5 +35,4 @@ RSpec.describe Metanorma::Bipm::Processor do
       .input_to_isodoc(input, nil)))
       .to be_xml_equivalent_to strip_guid(output)
   end
-
 end

@@ -28,7 +28,8 @@ RSpec.describe "Metanorma::Bipm::Document namespace" do
 
     it "the alias preserves class identity" do
       expect(Metanorma::BipmDocument::Root.equal?(
-               Metanorma::Bipm::Document::Root)).to be(true)
+               Metanorma::Bipm::Document::Root,
+             )).to be(true)
     end
   end
 

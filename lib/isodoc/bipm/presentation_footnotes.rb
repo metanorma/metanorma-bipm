@@ -3,7 +3,7 @@ module IsoDoc
     class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
       def fn_label_brackets(fnote)
         "<sup><span class='fmt-label-delim'>(</span>" \
-        "#{fn_label(fnote)}" \
+          "#{fn_label(fnote)}" \
           "<span class='fmt-label-delim'>)</span></sup>"
       end
 

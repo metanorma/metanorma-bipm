@@ -8,7 +8,6 @@ module Metanorma
   end
 end
 
-
 module Metanorma
   module Bipm::Document
     autoload :Metadata, "metanorma/bipm/document/metadata"
