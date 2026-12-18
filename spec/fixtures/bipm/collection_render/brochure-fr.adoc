@@ -1,0 +1,30 @@
+= Le Système d’unités sonde
+:docnumber: Probe Brochure 1e (2024, F)
+:edition: 1
+:copyright-year: 2024
+:revdate: 2024-08-28
+:language: fr
+:title-en: The Probe System of Units
+:title-fr: Le Système d’unités sonde
+:doctype: brochure
+:committee-acronym: BIPM
+:committee-en: International Bureau of Weights and Measures
+:committee-fr: Bureau International des Poids et Mesures
+:status: in-force
+:mn-document-class: bipm
+:mn-output-extensions: xml,html,rxl
+:local-cache-only:
+:novalid:
+
+[[units-fr]]
+== Unités
+
+L’édition anglaise définit les mêmes unités dans <<en,anchor=units-en>>.
+
+Les unités suivent la référence sonde <<probe-report-fr>>.
+
+[bibliography]
+== Bibliographie
+
+* [[[probe-report-fr,BIPM Probe Report FR]]], _Rapport de métrologie sonde en français_
+* [[[en,repo:(current-metanorma-collection/probe-brochure-en)]]], _The Probe System of Units_
