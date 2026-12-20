@@ -85,6 +85,7 @@ RSpec/SpecFilePathFormat:
     - 'spec/isodoc/math_spec.rb'
     - 'spec/isodoc/metadata_spec.rb'
     - 'spec/isodoc/pdf_convert_spec.rb'
+    - 'spec/isodoc/presentation_logos_spec.rb'
     - 'spec/isodoc/ref_spec.rb'
     - 'spec/isodoc/section_spec.rb'
     - 'spec/isodoc/section_title_spec.rb'
@@ -95,6 +96,7 @@ RSpec/SpecFilePathFormat:
     - 'spec/metanorma/gemspec_spec.rb'
     - 'spec/metanorma/label_style_spec.rb'
     - 'spec/metanorma/processor_spec.rb'
+    - 'spec/metanorma/theme_spec.rb'
     - 'spec/metanorma/validate_spec.rb'
     - 'spec/relaton/render_spec.rb'
 
