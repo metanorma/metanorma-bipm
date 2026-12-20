@@ -1276,7 +1276,8 @@ RSpec.describe IsoDoc::Bipm do
     out = IsoDoc::Bipm::PresentationXMLConvert
       .new(presxml_options)
       .convert("test", input, true)
-    xref = Nokogiri::XML(out).at("//*[local-name() = 'fmt-xref'][@target = 'B']")
+    xref = Nokogiri::XML(out)
+      .at("//*[local-name() = 'fmt-xref'][@target = 'B']")
     expect(xref).not_to be_nil
     expect(xref.text).to include("Quoted title (CGPM Resolution 4 (1954))")
     expect(xref.text).not_to include("[B]")
