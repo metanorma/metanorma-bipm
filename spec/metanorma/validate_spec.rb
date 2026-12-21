@@ -1,7 +1,7 @@
 require "spec_helper"
 
 RSpec.describe Metanorma::Bipm do
-  it "validates committees" do
+  it "validates committees", :aggregate_failures do
     mock_pdf
     Asciidoctor.convert(<<~INPUT, backend: :bipm, header_footer: true)
       = A
@@ -25,12 +25,14 @@ RSpec.describe Metanorma::Bipm do
     expect(File.read("test.err.html"))
       .not_to include("CCU is not a recognised committee")
     expect(File.read("test.err.html"))
-      .not_to include("Consultative Committee for Units is not a recognised committee")
+      .not_to include("Consultative Committee for Units " \
+                      "is not a recognised committee")
     expect(File.read("test.err.html"))
-      .not_to include("Comité consultatif des unités is not a recognised committee")
+      .not_to include("Comité consultatif des unités " \
+                      "is not a recognised committee")
   end
 
-  it "validates si-aspec" do
+  it "validates si-aspec", :aggregate_failures do
     mock_pdf
     input = <<~INPUT
       = A
@@ -52,7 +54,7 @@ RSpec.describe Metanorma::Bipm do
   end
 
   it "validates document against Metanorma XML schema" do
-    Asciidoctor.convert(<<~"INPUT", *OPTIONS)
+    Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = A
       X
       :docfile: test.adoc

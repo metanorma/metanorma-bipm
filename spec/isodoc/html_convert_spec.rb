@@ -362,7 +362,7 @@ RSpec.describe IsoDoc::Bipm do
       .to be_xml_equivalent_to presxml
   end
 
-  it "processes notes" do
+  it "processes notes", :aggregate_failures do
     input = <<~INPUT
           <iso-standard xmlns="http://riboseinc.com/isoxml">
           <bibdata>

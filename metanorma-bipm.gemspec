@@ -8,7 +8,8 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Ribose Inc."]
   spec.email         = ["open.source@ribose.com"]
 
-  spec.summary       = "metanorma-bipm lets you write BIPM standards in Metanorma."
+  spec.summary       = "metanorma-bipm lets you write BIPM standards " \
+                       "in Metanorma."
   spec.description   = <<~DESCRIPTION
     metanorma-vg lets you write Bureau International de Poids et Mesures (BIPM) standards in Metanorma syntax.
 
@@ -28,12 +29,11 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
   spec.add_dependency "asciidoctor"
-  spec.add_dependency "metanorma", "~> 3.5.54"
+  spec.add_dependency "metanorma", "~> 3.6.0"
   spec.add_dependency "metanorma-plugin-glossarist", "~> 0.5"
   spec.add_dependency "metanorma-plugin-lutaml", "~> 0.7", ">= 0.7.74"
   spec.add_dependency "metanorma-plugin-plantuml", "~> 1.0.0"
-  spec.add_dependency "lutaml", "~> 0.12.0"
-  spec.add_dependency "metanorma-document", "~> 0.5.15"
+  spec.add_dependency "lutaml", "~> 0.12.20"
   spec.add_dependency "metanorma-jcgm", "~> 0.1.0"
   spec.add_dependency "plurimath", "~> 0.12"
   spec.add_dependency "relaton", "~> 3.1.30", ">= 3.1.52"

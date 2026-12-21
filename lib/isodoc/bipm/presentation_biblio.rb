@@ -11,15 +11,21 @@ module IsoDoc
       end
 
       def bibdata_logos(bibdata)
+        @bibm_logo_ids = []
         bibdata_logo_publisher(bibdata)
         bibdata_logo_committee(bibdata)
       end
 
       def bibdata_logo_publisher(bibdata)
         bipm = bibdata.at(ns("./contributor[role/@type = 'publisher']/" \
-          "organization[abbreviation = 'BIPM']")) or return
+                             "organization[abbreviation = 'BIPM']")) or return
         logo_full = svg_load("logo", "bipm-logo_full.svg")
         logo_small = svg_load("logo", "bipm-logo_bipm.svg")
+        @bibm_logo_ids ||= []
+        [logo_full, logo_small].compact.each do |file|
+          id = logo_svg_id(file)
+          id and @bibm_logo_ids << id
+        end
         bipm << <<~XML
           <logo type="full"><image src="" mimetype="image/svg+xml">#{logo_full}</image></logo>
           <logo type="small"><image src="" mimetype="image/svg+xml">#{logo_small}</image></logo>
@@ -27,17 +33,28 @@ module IsoDoc
       end
 
       def bibdata_logo_committee(bibdata)
+        # A committee mark that repeats a publisher mark embeds the same
+        # SVG (and its internal id) twice; skip it to keep document ids
+        # unique (STANDOC_36).
+        @bibm_logo_ids ||= []
         bibdata.xpath(ns("./contributor[role/@type = 'author']" \
-          "[role/description = 'committee']/organization/" \
-          "subdivision[@type = 'Committee']")).each do |com|
-            com.xpath(ns("./identifier[not(@type = 'full')]")).each do |a|
-              filename = "bipm-logo_#{a.text.downcase}.svg"
-              file = svg_load("logo", filename) or next
-              com << <<~XML
-                <logo><image src="" mimetype="image/svg+xml">#{file}</image></logo>
-              XML
-            end
+                         "[role/description = 'committee']/organization/" \
+                         "subdivision[@type = 'Committee']")).each do |com|
+          com.xpath(ns("./identifier[not(@type = 'full')]")).each do |a|
+            filename = "bipm-logo_#{a.text.downcase}.svg"
+            file = svg_load("logo", filename) or next
+            id = logo_svg_id(file)
+            id and @bibm_logo_ids.include?(id) and next
+            id and @bibm_logo_ids << id
+            com << <<~XML
+              <logo><image src="" mimetype="image/svg+xml">#{file}</image></logo>
+            XML
           end
+        end
+      end
+
+      def logo_svg_id(file)
+        file.to_s[/<svg\b[^>]*\bid="([^"]+)"/, 1]
       end
 
       def bibdata_depictions(bibdata)
@@ -52,14 +69,18 @@ module IsoDoc
       end
 
       def bibdata_id(bibdata)
-        id = bibdata.at(ns("./docidentifier[@type = 'BIPM-parent-document']")) or
+        id = bibdata
+          .at(ns("./docidentifier[@type = 'BIPM-parent-document']")) or
           return
-        parts = %w(appendix annexid part subpart).each_with_object([]) do |w, m|
-          dn = bibdata.at(ns("./ext/structuredidentifier/#{w}"))
-          m << dn&.text
-        end
+        parts = bibdata_id_parts(bibdata)
         id.next = bibdata_id1(@lang, id.dup, parts, false)
         id.next = bibdata_id1(@lang == "en" ? "fr" : "en", id.dup, parts, true)
+      end
+
+      def bibdata_id_parts(bibdata)
+        %w(appendix annexid part subpart).map do |w|
+          bibdata.at(ns("./ext/structuredidentifier/#{w}"))&.text
+        end
       end
 
       def bibdata_id1(lang, id, parts, alt)
@@ -68,7 +89,7 @@ module IsoDoc
         m = []
         parts.each_with_index do |p, i|
           p.nil? and next
-          lbl = @i18n.get["level#{i + 2}_ancillary#{alt ? '_alt' : ''}"]
+          lbl = @i18n.get["level#{i + 2}_ancillary#{'_alt' if alt}"]
           m << "#{lbl} #{p}"
         end
         id.children = "#{id.text} #{m.join(' ')}"
@@ -92,34 +113,40 @@ module IsoDoc
       end
 
       def bibdata_part_titles(bibdata, num)
-        bibdata.xpath(ns("//bibdata/title[@type = 'title-part']")).each do |t|
+        bibdata_numbered_titles(bibdata, num, "title-part", 4)
+      end
+
+      def bibdata_subpart_titles(bibdata, num)
+        bibdata_numbered_titles(bibdata, num, "title-subpart", 5)
+      end
+
+      def bibdata_numbered_titles(bibdata, num, type, level)
+        bibdata.xpath(ns("//bibdata/title[@type = '#{type}']")).each do |t|
           t.previous = t.dup
-          t["type"] = "title-part-with-numbering"
-          alt = t["language"] == @lang ? "" : "_alt"
-          t.children = l10n("#{@i18n.get["level4_ancillary#{alt}"]} #{num}: #{to_xml(t.children)}",
+          t["type"] = "#{type}-with-numbering"
+          lbl = ancillary_label(level, t["language"])
+          t.children = l10n("#{lbl} #{num}: #{to_xml(t.children)}",
                             t["language"])
         end
       end
 
-      def bibdata_subpart_titles(bibdata, num)
-        bibdata.xpath(ns("//bibdata/title[@type = 'title-subpart']")).each do |t|
-          t.previous = t.dup
-          t["type"] = "title-subpart-with-numbering"
-          alt = t["language"] == @lang ? "" : "_alt"
-          t.children = l10n("#{@i18n.get["level5_ancillary#{alt}"]} #{num}: #{to_xml(t.children)}",
-                            t["language"])
-        end
+      def ancillary_label(level, lang)
+        alt = lang == @lang ? "" : "_alt"
+        @i18n.get["level#{level}_ancillary#{alt}"]
       end
 
       def norm_ref_entry_code(_ordinal, identifiers, _standard, datefn, _bib)
         ret = unbracket1(identifiers[:metanorma]) || identifiers[:sdo]
-        ret += " #{identifiers[:sdo]}" if identifiers[:metanorma] && identifiers[:sdo]
+        if identifiers[:metanorma] && identifiers[:sdo]
+          ret += " #{identifiers[:sdo]}"
+        end
         "#{ret}#{datefn} "
       end
 
       def biblio_ref_entry_code(ordinal, ids, _standard, datefn, _bib)
         # standard and id = nil
-        ret = ids[:ordinal] || ids[:content] || ids[:metanorma] || "[#{ordinal}]"
+        ret = ids[:ordinal] || ids[:content] || ids[:metanorma] ||
+          "[#{ordinal}]"
         if ids[:sdo]
           ret = prefix_bracketed_ref(ret)
           ret += "#{ids[:sdo]}#{datefn} "
@@ -132,7 +159,8 @@ module IsoDoc
       def implicit_reference(bib)
         b = bib.at(ns("./docidentifier[@primary = 'true'][@type = 'BIPM']"))
         return true if @doctype == "brochure" && /^(CGPM|CIPM|CCDS|CCTF)[  ]
-        (Resolution|Recommendation|Declaration|Decision|Recommendation|Meeting)/x
+        (Resolution|Recommendation|Declaration|Decision|Recommendation|
+        Meeting)/x
           .match?(b&.text)
 
         super

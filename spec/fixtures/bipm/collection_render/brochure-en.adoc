@@ -16,10 +16,10 @@
 :local-cache-only:
 :novalid:
 
-[[units-en]]
+[[unitsen]]
 == Units
 
-The French edition defines the same units in <<fr,anchor=units-fr>>.
+The French edition defines the same units in <<fr,anchor=unitsfr>>.
 
 The units follow the probe reference <<probe-report-en>>.
 

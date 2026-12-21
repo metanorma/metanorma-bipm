@@ -3,3 +3,5 @@
 /.rspec_status
 /coverage/
 /Gemfile.lock
+/scratch/
+/tmp/

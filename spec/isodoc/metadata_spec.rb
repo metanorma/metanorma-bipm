@@ -1,6 +1,6 @@
 require "spec_helper"
 
-logoloc = <<~XML
+<<~XML
   <image src="" mimetype="image/svg+xml">
   #{File.read('./lib/isodoc/bipm/html/logo/bipm-logo_full.svg').sub(
     '<?xml version="1.0" encoding="UTF-8"?>', ''
@@ -9,7 +9,6 @@ logoloc = <<~XML
 XML
 
 RSpec.describe IsoDoc::Bipm do
-
   it "processes dates in Presentation XML" do
     input = <<~INPUT
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm">
@@ -33,7 +32,7 @@ RSpec.describe IsoDoc::Bipm do
     expect(stripped_presxml).to be_xml_equivalent_to output
   end
 
-  it "inserts part in appendix title" do
+  it "inserts part in appendix title", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm">
       <bibdata>
@@ -103,7 +102,7 @@ RSpec.describe IsoDoc::Bipm do
       .to be_xml_equivalent_to output
   end
 
-  it "internationalises document identifier" do
+  it "internationalises document identifier", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm">
       <bibdata>

@@ -36,7 +36,7 @@ module IsoDoc
         i18n.set(old, i18n.get[new])
       end
 
-      def annex_delim(elem)
+      def annex_delim(_elem)
         ".<tab/>"
       end
 
@@ -102,16 +102,16 @@ module IsoDoc
       # plurimath at 0.12.
       def mathml1(node, locale)
         @numfmt.symbols = number_formatter_symbols
-        unless @cldr
-          r = number_formatter_symbols
-            .transform_values { |v| v.is_a?(String) ? @c.decode(v) : v }
-          @cldr = {
-            g: Regexp.quote(r[:group].to_s),
-            f: Regexp.quote(r[:fraction_group].to_s),
-            d: Regexp.quote(number_formatter_decimal(locale)),
-          }
-        end
+        @cldr ||= cldr_symbols(locale)
         super
+      end
+
+      def cldr_symbols(locale)
+        r = number_formatter_symbols
+          .transform_values { |v| v.is_a?(String) ? @c.decode(v) : v }
+        { g: Regexp.quote(r[:group].to_s),
+          f: Regexp.quote(r[:fraction_group].to_s),
+          d: Regexp.quote(number_formatter_decimal(locale)) }
       end
 
       # The locale decimal mark, taken from Plurimath's own locale data by
@@ -126,33 +126,63 @@ module IsoDoc
       # until isodoc renames its read point.
       def explicit_number_formatter_cfg(num, fmt)
         super(num, number_formatter_symbols
-          .transform_values { |v| v.is_a?(String) ? HTMLEntities.new.decode(v) : v }
+          .transform_values do |v|
+            v.is_a?(String) ? HTMLEntities.new.decode(v) : v
+          end
           .merge(fmt))
       end
 
       def index1(docxml, indexsect, index)
-        index.keys.sort.each do |k|
-          c = indexsect
-            .add_child "<clause #{add_id_text}><title #{add_id_text}>#{k}</title><ul></ul></clause>"
-          # isodoc inlined index_sort_buckets into index1; rebuild the
-          # sortable-key buckets here, grouping words per bucket so each
-          # word still renders its own index entry under the letter clause.
-          words = index[k].keys.each_with_object({}) do |w, v|
-            (v[sortable(w).downcase] ||= []) << w
-          end
-          # NFD-normalized sort with raw tiebreak, per the collation
-          # retirement ordering decision (rhoella/rhoella#24 section 5,
-          # metanorma/isodoc#949); the collator monkey patch is gone.
-          index_sorted_keys(words.keys).each do |w|
-            words[w].each do |w1|
-              c.first.at(ns("./ul")).add_child(
-                index_entries(w1, index[k])
-              )
-            end
-          end
-        end
+        dedup_index_xrefs(index, index_bookmark_sections(docxml))
+        index.keys.sort.each { |k| index_letter_clause(indexsect, k, index[k]) }
         docxml.xpath(ns("//indexsect//xref")).each { |x| x.children.remove }
         @xrefs.bookmark_anchor_names(docxml)
+      end
+
+      # Index locators point at bookmarks; bookmarks within the same
+      # section render the same section label, so keep one locator per
+      # section for each term.
+      def index_bookmark_sections(docxml)
+        docxml.xpath(ns("//bookmark[@id]")).each_with_object({}) do |b, m|
+          id = @xrefs.section_ancestor_id(b)
+          id and m[b["id"]] = id
+        end
+      end
+
+      def dedup_index_xrefs(node, sections)
+        return unless node.is_a?(Hash)
+
+        if node[:xref].is_a?(Array)
+          seen = {}
+          node[:xref] = node[:xref].select do |xref|
+            target = xref[/target=['"]([^'"]+)['"]/, 1]
+            key = sections[target] || target || xref
+            seen[key] ? false : (seen[key] = true)
+          end
+        end
+        node.each_value { |v| dedup_index_xrefs(v, sections) }
+      end
+
+      def index_letter_clause(indexsect, key, entries)
+        title = "<title #{add_id_text}>#{key}</title>"
+        ul = indexsect.add_child("<clause #{add_id_text}>#{title}<ul></ul>" \
+                                 "</clause>").first.at(ns("./ul"))
+        words = index_word_buckets(entries)
+        # NFD-normalized sort with raw tiebreak, per the collation
+        # retirement ordering decision (rhoella/rhoella#24 section 5,
+        # metanorma/isodoc#949); the collator monkey patch is gone.
+        index_sorted_keys(words.keys).each do |w|
+          words[w].each { |w1| ul.add_child(index_entries(w1, entries)) }
+        end
+      end
+
+      # isodoc inlined index_sort_buckets into index1; rebuild the
+      # sortable-key buckets here, grouping words per bucket so each
+      # word still renders its own index entry under the letter clause.
+      def index_word_buckets(entries)
+        entries.keys.each_with_object({}) do |w, v|
+          (v[sortable(w).downcase] ||= []) << w
+        end
       end
 
       include Init

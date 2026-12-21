@@ -16,7 +16,55 @@ module IsoDoc
 
       UNNUM = "@unnumbered = 'true'".freeze
 
-      def clause_order_main(docxml)
+      SECTION_ANCESTOR_NAMES = %w[clause annex appendix references terms
+                                  definitions foreword introduction
+                                  executivesummary acknowledgements].freeze
+
+      # BIPM clauses may carry their name in a quoted variant-title
+      # (type="quoted") rather than a title element. Both name the
+      # clause for labels and cross-references. Index markers embedded
+      # in the title are not part of its text.
+      def clause_title(clause, use_elem_name: false)
+        t = clause&.at(ns("./title")) ||
+          clause&.at(ns("./variant-title[@type = 'quoted']"))
+        return super unless t
+
+        c = t.dup
+        c.xpath(ns(".//index | .//index-xref")).remove
+        c.xpath(ns(".//eref")).each do |e|
+          next unless e.text.strip.empty?
+
+          citeas = e["citeas"]
+          citeas and e.replace(citeas)
+        end
+        c.text.gsub(/\s+/, " ").strip
+      end
+
+      # Index markers become bookmarks; label them with the enclosing
+      # section rather than the local paragraph/list/table, so an index
+      # entry reads "Section 2.3.4" instead of
+      # "Section 2.3.4, Paragraph 4" or "Recommendation 1, List 1 2)".
+      def bookmark_anchor_names(xml)
+        xml.xpath(ns(".//bookmark")).noblank.each do |n|
+          id = section_ancestor_id(n)
+          if id.nil?
+            _parent, id = id_ancestor(n)
+          end
+          @anchors[n["id"]] = { type: "bookmark", label: nil, value: nil,
+                                xref: @anchors.dig(id, :xref) || "???",
+                                container: nil }
+        end
+      end
+
+      def section_ancestor_id(node)
+        a = node.ancestors.find do |ancestor|
+          SECTION_ANCESTOR_NAMES.include?(ancestor.name) &&
+            ancestor["id"] && @anchors.dig(ancestor["id"], :xref)
+        end
+        a&.[]("id")
+      end
+
+      def clause_order_main(_docxml)
         [{ path: "//sections/clause[not(#{UNNUM})] | " \
                  "//sections/terms[not(#{UNNUM})] | " \
                  "//sections/definitions[not(#{UNNUM})] | " \
@@ -60,19 +108,21 @@ module IsoDoc
         num.increment(clause)
         lbl = semx(clause, num.print)
         section_name_anchors(clause, lbl, lvl)
+        section_subclause_names(clause, lbl, lvl)
+        num
+      end
+
+      def section_subclause_names(clause, lbl, lvl)
         clause.xpath(ns(NUMBERED_SUBCLAUSES))
           .each_with_object(clause_counter(0)) do |c, i|
             section_names1(c, lbl, i.increment(c).print, lvl + 1)
           end
         clause.xpath(ns(UNNUMBERED_SUBCLAUSES))
-          .each_with_object(clause_counter(0)) do |c, i|
-            unnumbered_section_names1(c, lvl + 1)
-          end
-        num
+          .each { |c| unnumbered_section_names1(c, lvl + 1) }
       end
 
       def unnumbered_section_names(clause, lvl)
-        lbl = clause.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = { label: lbl, xref: l10n(%{"#{lbl}"}),
                                    level: lvl, type: "clause" }
@@ -82,9 +132,9 @@ module IsoDoc
       end
 
       def section_name1_anchors(clause, num, level)
-        lbl = @labels['subclause']
-        xref = labelled_autonum(@labels[lbl], num)
-        label = num
+        lbl = @labels["subclause"]
+        labelled_autonum(@labels[lbl], num)
+        num
         @anchors[clause["id"]] =
           { label: num, level: level, xref: labelled_autonum(lbl, num),
             type: "clause", elem: lbl }
@@ -93,6 +143,10 @@ module IsoDoc
       def section_names1(clause, parentnum, num, level)
         lbl = clause_number_semx(parentnum, clause, num)
         @anchors[clause["id"]] = section_name1_anchors(clause, lbl, level)
+        section_names1_subclauses(clause, lbl, level)
+      end
+
+      def section_names1_subclauses(clause, lbl, level)
         i = Counter.new(0)
         clause.xpath(ns(NUMBERED_SUBCLAUSES)).each do |c|
           section_names1(c, lbl, i.increment(c).print, level + 1)
@@ -103,7 +157,7 @@ module IsoDoc
       end
 
       def unnumbered_section_names1(clause, level)
-        lbl = clause.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] =
           { label: lbl, xref: %{"#{lbl}"}, level: level, type: "clause" }
@@ -121,12 +175,17 @@ module IsoDoc
         n = Counter.new(0)
         clause_order_annex(docxml).each_with_index do |a, i|
           docxml.xpath(ns(a[:path])).each do |c|
-            if i.zero?
-              n.increment(c)
-              annex_names(c, n.print)
-            else unnumbered_annex_names(c) end
+            annex_anchor_names1(c, n, i.zero?)
             a[:multi] or break
           end
+        end
+      end
+
+      def annex_anchor_names1(clause, counter, numbered)
+        if numbered
+          counter.increment(clause)
+          annex_names(clause, counter.print)
+        else unnumbered_annex_names(clause)
         end
       end
 
@@ -137,53 +196,65 @@ module IsoDoc
 
       def annex_names(clause, num)
         appendix_names(clause, num)
-        lbl = semx(clause, num)
-        prefix = "A"
-        lbl1 = semx(clause, "#{prefix}#{num}")
-        @anchors[clause["id"]] = annex_name_anchors(clause, lbl)
+        @anchors[clause["id"]] = annex_name_anchors(clause, semx(clause, num))
         if @klass.single_term_clause?(clause)
-          annex_names1(clause.at(ns("./references | ./terms | ./definitions")),
-                       nil, "#{prefix}#{num}", 1)
+          annex_names1(single_term_child(clause), nil, "A#{num}", 1)
         else
-          i = Counter.new(0)
-          clause.xpath(ns(NUMBERED_SUBCLAUSES)).each do |c|
-            annex_names1(c, lbl1, i.increment(c).print, 2)
-          end
-          clause.xpath(ns(UNNUMBERED_SUBCLAUSES))
-            .each { |c| unnumbered_annex_names1(c, 2) }
+          annex_subclause_names(clause, semx(clause, "A#{num}"))
         end
-        hierarchical_asset_names(clause, "#{prefix}#{num}")
+        hierarchical_asset_names(clause, "A#{num}")
+      end
+
+      def single_term_child(clause)
+        clause.at(ns("./references | ./terms | ./definitions"))
+      end
+
+      def annex_subclause_names(clause, lbl)
+        i = Counter.new(0)
+        clause.xpath(ns(NUMBERED_SUBCLAUSES)).each do |c|
+          annex_names1(c, lbl, i.increment(c).print, 2)
+        end
+        clause.xpath(ns(UNNUMBERED_SUBCLAUSES))
+          .each { |c| unnumbered_annex_names1(c, 2) }
       end
 
       def unnumbered_annex_anchors(lbl)
         { label: lbl, type: "clause", value: "",
-          xref: (%{"#{lbl}"}), level: 1 }
+          xref: %{"#{lbl}"}, level: 1 }
       end
 
       def unnumbered_annex_names(clause)
-        lbl = clause.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = unnumbered_annex_anchors(lbl)
+        unnumbered_annex_subclause_names(clause)
+        hierarchical_asset_names(clause, lbl)
+      end
+
+      def unnumbered_annex_subclause_names(clause)
         if @klass.single_term_clause?(clause)
-          unnumbered_annex_names1(clause.at(ns("./references | ./terms | ./definitions")),
-                                  1)
+          unnumbered_annex_names1(single_term_child(clause), 1)
         else
           clause.xpath(ns(SUBCLAUSES))
             .each { |c| unnumbered_annex_names1(c, 2) }
         end
-        hierarchical_asset_names(clause, lbl)
       end
 
       def annex_name_anchors1(clause, num, level)
         lbl = @annexlbl
-        @anchors[clause["id"]] = 
-          { label: num, xref: labelled_autonum(lbl, num), #l10n("#{lbl}#{num}"),
+        @anchors[clause["id"]] =
+          { label: num, xref: labelled_autonum(lbl, num),
+            # l10n("#{lbl}#{num}"),
             level: level, type: "clause", elem: lbl }
       end
 
       def annex_names1(clause, parentnum, num, level)
         lbl = clause_number_semx(parentnum, clause, num)
         annex_name_anchors1(clause, lbl, level)
+        annex_names1_subclauses(clause, lbl, level)
+      end
+
+      def annex_names1_subclauses(clause, lbl, level)
         i = Counter.new(0)
         clause.xpath(ns(NUMBERED_SUBCLAUSES)).each do |c|
           annex_names1(c, lbl, i.increment(c).print, level + 1)
@@ -193,7 +264,7 @@ module IsoDoc
       end
 
       def unnumbered_annex_names1(clause, level)
-        lbl = clause&.at(ns("./title"))&.text || "[#{clause['id']}]"
+        lbl = clause_title(clause) || "[#{clause['id']}]"
         lbl = semx(clause, lbl, "title")
         @anchors[clause["id"]] = { label: lbl, xref: l10n(%{"#{lbl}"}),
                                    level: level, type: "clause" }
@@ -209,11 +280,14 @@ module IsoDoc
         c = Counter.new
         clause.xpath(ns(".//formula")).noblank.each do |t|
           @anchors[t["id"]] = anchor_struct(
-            semx(t, c.increment(t).print), t,
-            t["inequality"] ? @labels["inequality"] : @labels["formula"],
+            semx(t, c.increment(t).print), t, formula_label(t),
             "formula", { unnumb: t["unnumbered"], container: }
           )
         end
+      end
+
+      def formula_label(formula)
+        @labels[formula["inequality"] ? "inequality" : "formula"]
       end
     end
   end

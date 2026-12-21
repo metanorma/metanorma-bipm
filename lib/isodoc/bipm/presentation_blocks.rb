@@ -24,7 +24,8 @@ module IsoDoc
         if elem.ancestors("preface").empty?
           if elem.ancestors("ul, ol, dl").empty?
             @i18n.note
-          else @i18n.listnote end
+          else @i18n.listnote
+          end
         else @i18n.prefacenote
         end
       end

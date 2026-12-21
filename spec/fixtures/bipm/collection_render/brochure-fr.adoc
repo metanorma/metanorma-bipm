@@ -16,10 +16,10 @@
 :local-cache-only:
 :novalid:
 
-[[units-fr]]
+[[unitsfr]]
 == Unités
 
-L’édition anglaise définit les mêmes unités dans <<en,anchor=units-en>>.
+L’édition anglaise définit les mêmes unités dans <<en,anchor=unitsen>>.
 
 Les unités suivent la référence sonde <<probe-report-fr>>.
 

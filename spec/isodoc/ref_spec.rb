@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc do
+RSpec.describe IsoDoc::Bipm do
   it "processes Relaton bibliographies" do
     input = <<~INPUT
             <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -696,7 +696,7 @@ RSpec.describe IsoDoc do
       .to(be_xml_equivalent_to(presxml))
   end
 
-  it "processes BIPM references" do
+  it "processes BIPM references", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="http://riboseinc.com/isoxml">
         <bibdata type="standard"><language>en</language><script>Latn</script></bibdata>
@@ -803,7 +803,8 @@ RSpec.describe IsoDoc do
       .to be_xml_equivalent_to output
   end
 
-  it "enforces consistent references numbering with hidden items: metanorma-ordinal identifiers" do
+  it "enforces consistent references numbering with hidden items: " \
+     "metanorma-ordinal identifiers" do
     input = <<~INPUT
           <iso-standard xmlns="http://riboseinc.com/isoxml">
           <bibdata>
@@ -880,7 +881,8 @@ RSpec.describe IsoDoc do
       .to be_xml_equivalent_to presxml
   end
 
-  it "hides BIPM CGPM Resolution and BIPM CIPM Decision references in brochure" do
+  it "hides BIPM CGPM Resolution and BIPM CIPM Decision references " \
+     "in brochure" do
     input = <<~INPUT
        <bipm-standard xmlns="http://riboseinc.com/isoxml">
        <bibdata>
@@ -1005,7 +1007,8 @@ RSpec.describe IsoDoc do
       .to be_xml_equivalent_to presxml
   end
 
-  it "does not hide BIPM CGPM Resolution and BIPM CIPM Decision references outside of brochure" do
+  it "does not hide BIPM CGPM Resolution and BIPM CIPM Decision " \
+     "references outside of brochure" do
     input = <<~INPUT
        <bipm-standard xmlns="http://riboseinc.com/isoxml">
        <bibdata>

@@ -3,7 +3,13 @@ module IsoDoc
     class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
       def doccontrol(doc)
         doc.at(ns("//bibdata/relation[@type = 'successorOf']")) or return
-        clause = <<~DOCCONTROL
+        ins = doc.root.at(ns("./colophon")) ||
+          doc.root.add_child("<colophon/>").first
+        ins << doccontrol_clause(doc)
+      end
+
+      def doccontrol_clause(doc)
+        <<~DOCCONTROL
           <clause class="doccontrol" #{add_id_text}>
           <fmt-title #{add_id_text}>Document Control</fmt-title>
           <table #{add_id_text} unnumbered="true"><tbody>
@@ -11,9 +17,6 @@ module IsoDoc
           #{doccontrol_row1(doc)} #{doccontrol_row2(doc)} #{list_drafts(doc)}
           </tbody></table></clause>
         DOCCONTROL
-        ins = doc.root.at(ns("./colophon")) ||
-          doc.root.add_child("<colophon/>").first
-        ins << clause
       end
 
       def doccontrol_row1(doc)
@@ -52,9 +55,18 @@ module IsoDoc
       def list_draft(xml, idx)
         d = xml.at(ns("//bibdata/relation[@type = 'successorOf'][#{idx}]" \
                       "/bibitem")) or return ["", ""]
-        draft = d.at(ns("./version/draft"))&.text and draft = "Draft #{draft}"
-        edn = d.at(ns("./edition"))&.text and edn = "Version #{edn}"
-        [[draft, edn].join(" "), d.at(ns("./date"))&.text]
+        [[list_draft_label(d), list_edition_label(d)].join(" "),
+         d.at(ns("./date"))&.text]
+      end
+
+      def list_draft_label(bibitem)
+        draft = bibitem.at(ns("./version/draft"))&.text
+        draft && "Draft #{draft}"
+      end
+
+      def list_edition_label(bibitem)
+        edn = bibitem.at(ns("./edition"))&.text
+        edn && "Version #{edn}"
       end
 
       def list_authors(xml)
@@ -85,16 +97,16 @@ module IsoDoc
       end
 
       def list_people(xml, xpath)
-        ret = []
-        xml.xpath(ns(xpath)).each do |p|
-          name = p.at(ns("./name/completename"))&.text
-          aff = p.at(ns("./affiliation/organization/abbreviation"))&.text ||
-            p.at(ns("./affiliation/organization/name"))&.text
-          c = name || ""
-          aff and c += " (#{aff})"
-          ret << c
+        xml.xpath(ns(xpath)).map do |p|
+          name = p.at(ns("./name/completename"))&.text || ""
+          aff = person_affiliation(p)
+          aff ? "#{name} (#{aff})" : name
         end
-        ret
+      end
+
+      def person_affiliation(person)
+        person.at(ns("./affiliation/organization/abbreviation"))&.text ||
+          person.at(ns("./affiliation/organization/name"))&.text
       end
     end
   end
