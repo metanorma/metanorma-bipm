@@ -252,8 +252,7 @@ RSpec.describe Metanorma::Collection do
         # removed then.
         it "links to an anchor that exists in the other member" do
           pending "metanorma Collection::Renderer#update_anchors1 bug: " \
-                  "cross-member anchors are not suffixed with the target " \
-                  "document identifier (upstream: metanorma/metanorma)"
+                  "upstream issue not filed yet; issue text in PR body"
           path, fragment = link.split("#", 2)
           target = File.expand_path(path, File.dirname(html))
           expect(html_doc(target).at_css("[id='#{fragment}']"))
