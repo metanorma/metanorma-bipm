@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-require_relative "../../lib/metanorma/bipm/citation_style"
+require "metanorma/bipm/citation_style"
 
 RSpec.describe Metanorma::Bipm::CitationStyle do
   it "renders book, five editors" do

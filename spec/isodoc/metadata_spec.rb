@@ -32,7 +32,7 @@ RSpec.describe IsoDoc::Bipm do
     expect(stripped_presxml).to be_xml_equivalent_to output
   end
 
-  it "inserts part in appendix title" do
+  it "inserts part in appendix title", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm">
       <bibdata>
@@ -102,7 +102,7 @@ RSpec.describe IsoDoc::Bipm do
       .to be_xml_equivalent_to output
   end
 
-  it "internationalises document identifier" do
+  it "internationalises document identifier", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm">
       <bibdata>

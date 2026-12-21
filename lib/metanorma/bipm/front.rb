@@ -5,18 +5,20 @@ module Metanorma
         contributors_committees_filter_empty?(comm) and return
         xml.subdivision **attr_code(type: comm[:subdivtype],
                                     subtype: comm[:type]) do |o|
-          add_noko_elem(o, "name", comm[:name])
-          add_noko_elem(o, "name", comm[:name_en], language: "en")
-          add_noko_elem(o, "name", comm[:name_fr], language: "fr")
-          add_noko_elem(o, "abbreviation", comm[:abbr])
-          add_noko_elem(o, "identifier", comm[:ident])
+          contrib_committee_subdiv_elems(o, comm)
         end
       end
 
+      def contrib_committee_subdiv_elems(elem, comm)
+        add_noko_elem(elem, "name", comm[:name])
+        add_noko_elem(elem, "name", comm[:name_en], language: "en")
+        add_noko_elem(elem, "name", comm[:name_fr], language: "fr")
+        add_noko_elem(elem, "abbreviation", comm[:abbr])
+        add_noko_elem(elem, "identifier", comm[:ident])
+      end
+
       def contributors_committees_filter_empty?(committee)
-        (committee[:name].nil? || committee[:name].empty?) &&
-          (committee[:name_en].nil? || committee[:name_en].empty?) &&
-          (committee[:name_fr].nil? || committee[:name_fr].empty?) &&
+        %i[name name_en name_fr].all? { |k| committee[k].to_s.empty? } &&
           committee[:ident].nil?
       end
 
@@ -118,19 +120,16 @@ module Metanorma
           annex: node.attr("annex-id") }
       end
 
+      def title_num_lookup
+        suffix = @document_scheme == "2019" ? "_2019" : ""
+        { part: "level4_ancillary",
+          subpart: "level5_ancillary",
+          appendix: "level3_ancillary#{suffix}",
+          annex: "level2_ancillary#{suffix}" }
+      end
+
       def title_num_prefix(key, value, xml, lang)
-        lookup = if @document_scheme == "2019"
-                   { part: "level4_ancillary",
-                     subpart: "level5_ancillary",
-                     appendix: "level3_ancillary_2019",
-                     annex: "level2_ancillary_2019" }
-                 else
-                   { part: "level4_ancillary",
-                     subpart: "level5_ancillary",
-                     appendix: "level3_ancillary",
-                     annex: "level2_ancillary" }
-                 end
-        prefix = @i18n_cache[lang].get.dig(lookup[key]) or return
+        prefix = @i18n_cache[lang].get.dig(title_num_lookup[key]) or return
         (value && !value.empty?) or return
         title = "#{prefix}&#xa0;#{value}"
         add_title_xml(xml, title, lang, "title-#{key}-prefix")

@@ -29,15 +29,9 @@ module Metanorma
           bibdata = doc.bibdata
           return super unless bibdata
 
-          template = "_element.html.liquid"
-          title_section = { "tag" => "div",
-                            "extra_attrs" => %( class="title-section"),
-                            "content" => bipm_cover_furniture(bibdata) }
-          separator = { "tag" => "hr",
-                        "extra_attrs" => %( class="cover-separator"),
-                        "content" => "" }
-          render_liquid(template, title_section) +
-            render_liquid(template, separator)
+          bipm_element("div", %( class="title-section"),
+                       bipm_cover_furniture(bibdata)) +
+            bipm_element("hr", %( class="cover-separator"), "")
         end
 
         # The BIPM bibdata carries its titles in the ISO TitleCollection
@@ -50,79 +44,100 @@ module Metanorma
           super
         end
 
+        BIPM_ANCILLARY_TITLES = {
+          part: ["level4_ancillary", "part"],
+          appendix: ["level2_ancillary", "appendix"],
+          annexid: ["level3_ancillary", "annex"],
+        }.freeze
+
         private
 
         def bipm_cover_furniture(bibdata)
           lang = bipm_primary_lang(bibdata)
-          year = bipm_docyear(bibdata)
-          title_runs = bipm_cover_title_items(bibdata, lang)
+          basics = { year: bipm_docyear(bibdata),
+                     stage: bipm_stage_display(bibdata),
+                     type_line: bipm_type_line(bibdata) }
+          runs = bipm_cover_title_items(bibdata, lang)
+          bipm_cover_top(bibdata, runs, basics) +
+            bipm_cover_bottom(bibdata, lang, basics)
+        end
+
+        def bipm_type_line(bibdata)
           org = bipm_org_abbrev(bibdata)
           doctype = bipm_doctype_display(bibdata)
-          stage = bipm_stage_display(bibdata)
-          type_line = "#{org} #{doctype}".strip
+          "#{org} #{doctype}".strip
+        end
 
-          parts = []
-          parts << bipm_cover_title_html(title_runs, "cover-title")
-          parts << bipm_ancillary_title_stack(bibdata)
-          parts << bipm_band_html("document-stage-band", "document-stage",
-                                  stage)
-          parts << bipm_band_html("document-type-band", "document-type",
-                                  type_line)
-          parts << bipm_doc_number_html(bibdata, year)
-          parts << bipm_cover_title_html(title_runs,
-                                         "cover-title cover-title-sub")
-          logo = "Bureau International de Poids et Mesures #{year}".strip
-          parts << bipm_text_html("coverpage-logo", logo)
+        def bipm_cover_top(bibdata, runs, basics)
+          [bipm_cover_title_html(runs, "cover-title"),
+           bipm_ancillary_title_stack(bibdata),
+           bipm_band_html("document-stage-band", "document-stage",
+                          basics[:stage]),
+           bipm_band_html("document-type-band", "document-type",
+                          basics[:type_line]),
+           bipm_doc_number_html(bibdata, basics[:year]),
+           bipm_cover_logos_html,
+           bipm_cover_title_html(runs, "cover-title cover-title-sub")].join
+        end
+
+        def bipm_cover_bottom(bibdata, lang, basics)
           committee = bipm_committee_line(bibdata, lang)
-          parts << bipm_text_html("coverpage-tc-name", committee) if committee
+          stage = basics[:stage]
+          logo = "Bureau International de Poids et Mesures #{basics[:year]}"
+          [bipm_text_html("coverpage-logo", logo.strip),
+           (bipm_text_html("coverpage-tc-name", committee) if committee),
+           bipm_cover_authors_html(bibdata),
+           bipm_text_html("coverpage-stage", basics[:type_line]),
+           (bipm_text_html("coverpage-maturity", stage) if stage)]
+            .compact.join
+        end
+
+        def bipm_cover_authors_html(bibdata)
           authors = bipm_cover_authors(bibdata)
-          unless authors.empty?
-            parts << bipm_text_html("coverpage-tc-name",
-                                    "#{authors.join(', ')}.")
-          end
-          parts << bipm_text_html("coverpage-stage", type_line)
-          parts << bipm_text_html("coverpage-maturity", stage) if stage
-          parts.join
+          return if authors.empty?
+
+          bipm_text_html("coverpage-tc-name", "#{authors.join(', ')}.")
+        end
+
+        def bipm_element(tag, extra_attrs, content)
+          render_liquid("_element.html.liquid", {
+                          "tag" => tag,
+                          "extra_attrs" => extra_attrs,
+                          "content" => content,
+                        })
+        end
+
+        # The theme's cover slot renders the publisher mark(s). No mark
+        # declared (or no usable publisher logo) yields no wrapper.
+        def bipm_cover_logos_html
+          logos = publisher_logo_spans(slot: "cover", height: 48,
+                                       span_class: "cover-logo")
+          return "" if logos.empty?
+
+          render_liquid("_element.html.liquid", {
+                          "tag" => "div",
+                          "extra_attrs" => %( class="cover-publishers"),
+                          "content" => logos.join("\n"),
+                        })
         end
 
         def bipm_cover_title_html(runs, css_class)
           return "" if runs.empty?
 
-          spans = runs.map do |run|
-            render_liquid("_element.html.liquid", {
-                            "tag" => "span",
-                            "extra_attrs" => "",
-                            "content" => escape_html(run),
-                          })
-          end
-          render_liquid("_element.html.liquid", {
-                          "tag" => "div",
-                          "extra_attrs" => %( class="#{css_class}"),
-                          "content" => spans.join(" "),
-                        })
+          spans = runs.map { |run| bipm_element("span", "", escape_html(run)) }
+          bipm_element("div", %( class="#{css_class}"), spans.join(" "))
         end
 
         def bipm_band_html(css_class, text_class, text)
           return "" unless text
 
-          inner = render_liquid("_element.html.liquid", {
-                                  "tag" => "p",
-                                  "extra_attrs" => %( class="#{text_class}"),
-                                  "content" => escape_html(text),
-                                })
-          render_liquid("_element.html.liquid", {
-                          "tag" => "div",
-                          "extra_attrs" => %( class="#{css_class}"),
-                          "content" => inner,
-                        })
+          inner = bipm_element("p", %( class="#{text_class}"),
+                               escape_html(text))
+          bipm_element("div", %( class="#{css_class}"), inner)
         end
 
         def bipm_text_html(css_class, text)
-          render_liquid("_element.html.liquid", {
-                          "tag" => "div",
-                          "extra_attrs" => %( class="#{css_class}"),
-                          "content" => escape_html(text),
-                        })
+          bipm_element("div", %( class="#{css_class}"), escape_html(text))
         end
 
         # docnumber ":" docyear "(draft revdate)" and the "Date:" line.
@@ -132,12 +147,9 @@ module Metanorma
           draft_label = bipm_label("draft_label")
           draftinfo = revdate ? " (#{draft_label} #{revdate})" : ""
           line = "#{docnumber} : #{year}#{draftinfo}".strip
-          parts = [bipm_text_html("doc-number", line)]
-          if revdate
-            parts << bipm_text_html("doc-revdate",
-                                    "#{bipm_label('date')}: #{revdate}")
-          end
-          parts.join
+          date_line = "#{bipm_label('date')}: #{revdate}" if revdate
+          bipm_text_html("doc-number", line) +
+            (date_line ? bipm_text_html("doc-revdate", date_line) : "")
         end
 
         # Cover title runs in native order: main title in the document
@@ -152,42 +164,37 @@ module Metanorma
           sid = safe_attr(ext, :structuredidentifier)
           return "" unless sid
 
-          labels = bipm_gem_labels
-          lang = bipm_primary_lang(bibdata)
-          other = lang == "fr" ? "en" : "fr"
-          runs = []
-          { part: ["level4_ancillary", "part"],
-            appendix: ["level2_ancillary", "appendix"],
-            annexid: ["level3_ancillary",
-                      "annex"] }.each do |id_key, (label_key, type_suffix)|
-            number = safe_attr(sid, id_key).to_s.strip
-            next if number.empty?
-
-            [[lang, label_key, "title-first"],
-             [other, "#{label_key}_alt", "title-second"]].each do |l, key, css|
-              label = labels[key]
-              next unless label
-
-              content = bipm_typed_title_html(bibdata, l, type_suffix)
-              prefix = "#{escape_html(label)} #{escape_html(number)}:"
-              line = content.empty? ? prefix : "#{prefix} #{content}"
-              runs << [css, line]
-            end
-          end
+          runs = bipm_ancillary_runs(bibdata, sid)
           return "" if runs.empty?
 
           spans = runs.map do |css, line|
-            render_liquid("_element.html.liquid", {
-                            "tag" => "span",
-                            "extra_attrs" => %( class="#{css}"),
-                            "content" => line,
-                          })
+            bipm_element("span", %( class="#{css}"), line)
           end
-          render_liquid("_element.html.liquid", {
-                          "tag" => "div",
-                          "extra_attrs" => "",
-                          "content" => spans.join("<br/>"),
-                        })
+          bipm_element("div", "", spans.join("<br/>"))
+        end
+
+        def bipm_ancillary_runs(bibdata, sid)
+          lang = bipm_primary_lang(bibdata)
+          BIPM_ANCILLARY_TITLES.flat_map do |id_key, (label_key, type_suffix)|
+            number = safe_attr(sid, id_key).to_s.strip
+            next [] if number.empty?
+
+            bipm_ancillary_lines(bibdata, lang, [label_key, type_suffix],
+                                 number)
+          end
+        end
+
+        def bipm_ancillary_lines(bibdata, lang, label_spec, number)
+          label_key, type_suffix = label_spec
+          other = lang == "fr" ? "en" : "fr"
+          specs = [[lang, label_key, "title-first"],
+                   [other, "#{label_key}_alt", "title-second"]]
+          specs.filter_map do |l, key, css|
+            label = bipm_gem_labels[key] or next
+            content = bipm_typed_title_html(bibdata, l, type_suffix)
+            prefix = "#{escape_html(label)} #{escape_html(number)}:"
+            [css, content.empty? ? prefix : "#{prefix} #{content}"]
+          end
         end
 
         # The bibdata title text for a language and one of the ancillary
@@ -211,35 +218,35 @@ module Metanorma
         # its surrounding text runs.
         def bipm_title_content_html(item)
           order = item.element_order if item.respond_to?(:element_order)
-          unless order.is_a?(Array)
-            return escape_html(extract_text_value(item.value).to_s.strip)
-          end
+          return escape_html(bipm_title_text(item)) unless order.is_a?(Array)
 
-          stems = Array(item.stem)
-          idx = 0
-          parts = order.filter_map do |el|
-            next unless el.is_a?(Lutaml::Xml::Element)
+          stems = Array(item.stem).dup
+          order.filter_map { |el| bipm_title_element_html(el, stems) }
+            .join.strip
+        end
 
-            if el.text?
-              el.text_content.to_s
-            elsif el.name == "stem"
-              stem = stems[idx]
-              idx += 1
-              stem ? bipm_title_stem_html(stem) : nil
-            end
-          end
-          parts.join.strip
+        def bipm_title_element_html(elem, stems)
+          return unless elem.is_a?(Lutaml::Xml::Element)
+          return elem.text_content.to_s if elem.text?
+          return unless elem.name == "stem"
+
+          stem = stems.shift
+          stem ? bipm_title_stem_html(stem) : nil
         end
 
         def bipm_title_stem_html(stem)
           parts = Array(stem.math).filter_map do |m|
             m.to_xml if m.respond_to?(:to_xml)
           end
-          source = Array(stem.asciimath).filter_map do |a|
-            a.is_a?(String) ? a : a.text
-          end.join
+          source = bipm_stem_source(stem)
           parts << escape_html(source) unless source.empty?
           parts.join
+        end
+
+        def bipm_stem_source(stem)
+          Array(stem.asciimath).filter_map do |a|
+            a.is_a?(String) ? a : a.text
+          end.join
         end
 
         def bipm_cover_title_items(bibdata, lang)
@@ -248,21 +255,26 @@ module Metanorma
 
           items = titles.items
           other = lang == "fr" ? "en" : "fr"
-          main = lambda { |l|
-            item = items.find do |t|
-              t.language == l && %w[title-main main].include?(t._type.to_s)
-            end || items.find { |t| t.language == l && t._type.to_s.empty? }
-            item && extract_text_value(item.value).to_s.strip
-          }
-          provenance = items.find do |t|
+          [bipm_main_title(items, lang), bipm_main_title(items, other),
+           bipm_provenance_title(items, lang)].compact.reject(&:empty?)
+        end
+
+        def bipm_main_title(items, lang)
+          item = items.find do |t|
+            t.language == lang && %w[title-main main].include?(t._type.to_s)
+          end || items.find { |t| t.language == lang && t._type.to_s.empty? }
+          bipm_title_text(item)
+        end
+
+        def bipm_provenance_title(items, lang)
+          item = items.find do |t|
             t.language == lang && t._type.to_s == "title-provenance"
           end
-          runs = [main.call(lang), main.call(other)].reject do |run|
-            run.nil? || run.empty?
-          end
-          prov = provenance && extract_text_value(provenance.value).to_s.strip
-          runs << prov if prov && !prov.empty?
-          runs
+          bipm_title_text(item)
+        end
+
+        def bipm_title_text(item)
+          item && extract_text_value(item.value).to_s.strip
         end
 
         def bipm_primary_docnumber(bibdata)
@@ -307,61 +319,67 @@ module Metanorma
           return nil unless committee
 
           acronym = safe_attr(committee, :acronym).to_s.strip
+          name = bipm_committee_name(committee, lang)
+          line = [acronym, name].reject(&:empty?).join(": ")
+          line.empty? ? nil : line
+        end
+
+        def bipm_committee_name(committee, lang)
           variant = Array(safe_attr(committee, :variant)).find do |v|
             safe_attr(v, :language) == lang
           end
-          name = variant ? extract_text_value(variant).to_s.strip : ""
-          line = [acronym, name].reject(&:empty?).join(": ")
-          line.empty? ? nil : line
+          variant ? extract_text_value(variant).to_s.strip : ""
         end
 
         # The author roster of the native coverpage-tc-name block:
         # "Name (Affiliation), Name (Affiliation), ..." — authors and
         # editors carrying a person name.
         def bipm_cover_authors(bibdata)
-          Array(safe_attr(bibdata, :contributor)).filter_map do |contributor|
-            roles = Array(safe_attr(contributor, :role))
-            next unless roles.any? do |role|
-              %w(author editor).include?(safe_attr(role, :type).to_s)
-            end
+          Array(safe_attr(bibdata, :contributor))
+            .filter_map { |c| bipm_cover_author(c) }
+        end
 
-            person = safe_attr(contributor, :person)
-            next unless person
-
-            name = extract_text_value(
-              safe_attr(safe_attr(person, :name), :completename),
-            ).to_s.strip
-            next if name.empty?
-
-            affiliation = bipm_person_affiliation(person)
-            affiliation.empty? ? name : "#{name} (#{affiliation})"
+        def bipm_author_role?(contributor)
+          Array(safe_attr(contributor, :role)).any? do |role|
+            %w(author editor).include?(safe_attr(role, :type).to_s)
           end
+        end
+
+        def bipm_cover_author(contributor)
+          return unless bipm_author_role?(contributor)
+
+          person = safe_attr(contributor, :person) or return
+          name = extract_text_value(
+            safe_attr(safe_attr(person, :name), :completename),
+          ).to_s.strip
+          return if name.empty?
+
+          affiliation = bipm_person_affiliation(person)
+          affiliation.empty? ? name : "#{name} (#{affiliation})"
         end
 
         # isodoc's extract_person_affiliations: the organization name
         # followed by its formatted address, comma-joined.
         def bipm_person_affiliation(person)
-          Array(safe_attr(person, :affiliation)).filter_map do |aff|
-            org = safe_attr(aff, :organization)
-            parts = []
-            name = if org
-                     extract_text_value(safe_attr(org,
-                                                  :name)).to_s.strip
-                   else
-                     ""
-                   end
-            parts << name unless name.empty?
-            address = Array(safe_attr(org, :address)).first
-            location = extract_text_value(
-              safe_attr(address, :formatted_address),
-            ).to_s.strip
-            if location.empty?
-              location = safe_attr(address,
-                                   :formatted_address_attr).to_s.strip
-            end
-            parts << location unless location.empty?
-            parts.empty? ? nil : parts.join(", ")
-          end.first.to_s
+          Array(safe_attr(person, :affiliation))
+            .filter_map { |aff| bipm_affiliation_text(aff) }.first.to_s
+        end
+
+        def bipm_affiliation_text(aff)
+          org = safe_attr(aff, :organization)
+          name = org ? extract_text_value(safe_attr(org, :name)).to_s.strip : ""
+          parts = [name, bipm_org_location(org)].reject(&:empty?)
+          parts.empty? ? nil : parts.join(", ")
+        end
+
+        def bipm_org_location(org)
+          address = Array(safe_attr(org, :address)).first
+          location = extract_text_value(
+            safe_attr(address, :formatted_address),
+          ).to_s.strip
+          return location unless location.empty?
+
+          safe_attr(address, :formatted_address_attr).to_s.strip
         end
 
         def bipm_stage_display(bibdata)

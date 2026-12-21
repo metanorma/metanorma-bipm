@@ -4,10 +4,11 @@ require "spec_helper"
 
 require "kaleidl"
 
-RSpec.describe "the BIPM LADL label-style profile" do
+# The BIPM LADL label-style profile
+RSpec.describe Metanorma::Bipm do
   it "loads and carries its style name" do
     path = File.expand_path("../../lib/metanorma/bipm/label_style.lml", __dir__)
-    profile = Kaleidl.load_profile(path)
+    profile = Kaleidl.load_profile(path).to_h
     style = profile["instances"].find { |i| i["type"] == "LabelStyle" }
     expect(style["properties"]["name"]).to eq("Bipm Label Style")
   end
