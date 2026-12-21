@@ -240,8 +240,13 @@ RSpec.describe Metanorma::Collection do
            :aggregate_failures do
           expect(link).not_to be_nil
           expect(link).not_to match(%r{\A(?:[a-z][a-z0-9+.-]*:|/)}i)
-          target = File.expand_path(link.sub(/#.*/, ""), File.dirname(html))
+          path, fragment = link.split("#", 2)
+          target = File.expand_path(path, File.dirname(html))
           expect(File.exist?(target)).to be true
+          # The fragment must name an element of the target member, not
+          # just the file: a dangling #anchor lands at the top of the page.
+          expect(html_doc(target).at_css("[id='#{fragment}']"))
+            .not_to be_nil, "#{link}: no id=#{fragment} in #{path}"
         end
 
         it "carries the BIPM styling", :aggregate_failures do
