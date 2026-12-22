@@ -225,10 +225,13 @@ RSpec.describe Metanorma::Collection do
           expect(html).not_to be_nil
         end
 
+        # Matched on the full output path under this render's root: the
+        # other fixture collection has members with the same file names,
+        # and its conversions land in the same shared probe list.
         it "gets its HTML from the document engine" do
-          root
+          html_path = out("#{member[:base]}.html") # renders the collection
           expect(BipmDocumentEngineProbe.calls)
-            .to include(a_string_including(member[:base]))
+            .to include(a_string_ending_with(" #{html_path}"))
         end
 
         it "renders its bibliography entry", :aggregate_failures do
