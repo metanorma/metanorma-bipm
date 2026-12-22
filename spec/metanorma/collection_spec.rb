@@ -3,6 +3,7 @@ require "metanorma"
 require "metanorma/core/document_html_converter"
 require "zlib"
 require "nokogiri"
+require "yaml"
 
 # Records every member the document HTML engine converts, so a spec can tell
 # that member HTML came from it and not from the legacy IsoDoc converter.
@@ -199,6 +200,13 @@ RSpec.describe Metanorma::Collection do
       Dir[out("**", name)].first
     end
 
+    def bipm_theme
+      YAML.safe_load_file(
+        File.expand_path("../../lib/metanorma/bipm/themes/bipm/theme.yaml",
+                         __dir__),
+      )
+    end
+
     def html_doc(path)
       Nokogiri::HTML(File.read(path, encoding: "UTF-8"))
     end
@@ -262,11 +270,15 @@ RSpec.describe Metanorma::Collection do
             .not_to be_nil, "#{link}: no id=#{fragment} in #{path}"
         end
 
+        # Checked against the BIPM theme's own font stack and font URL: a
+        # generic font name such as "Times New Roman" is also in metanorma's
+        # stock theme, so it cannot tell the BIPM styling from the default.
         it "carries the BIPM styling", :aggregate_failures do
           doc = html_doc(html)
-          expect(doc.at("style, link[rel='stylesheet']")).not_to be_nil
-          fonts = ["Crimson Pro", "Times New Roman", "STIX"]
-          expect(fonts.any? { |f| doc.to_html.include?(f) }).to be true
+          stylesheets = doc.css("link[rel='stylesheet']").map { |l| l["href"] }
+          expect(stylesheets).to include(bipm_theme["font_url"])
+          expect(doc.css("style").map(&:text).join)
+            .to include("--font-body: #{bipm_theme['font_body']};")
         end
       end
     end
