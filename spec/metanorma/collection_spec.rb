@@ -22,6 +22,20 @@ module BipmDocumentEngineProbe
 end
 Metanorma::Core::DocumentHtmlConverter.prepend(BipmDocumentEngineProbe)
 
+# Records every converter-engine request, so a spec can fail if the
+# collection surface asks for the retired legacy IsoDoc HTML engine.
+module BipmLegacyEngineProbe
+  def self.calls
+    @calls ||= []
+  end
+
+  def resolve_converter(flavor, presxml: true, html_engine: nil, **opts)
+    BipmLegacyEngineProbe.calls << [flavor, presxml, html_engine]
+    super
+  end
+end
+Metanorma::Core::Isodoc.singleton_class.prepend(BipmLegacyEngineProbe)
+
 # Renders each fixture collection once per run, from a temporary copy of the
 # sources: Collection.parse compiles each .adoc member next to its source,
 # and compiled member XML must never land under spec/fixtures, where
@@ -240,6 +254,8 @@ RSpec.describe Metanorma::Collection do
           html_path = out("#{member[:base]}.html") # renders the collection
           expect(BipmDocumentEngineProbe.calls)
             .to include(a_string_ending_with(" #{html_path}"))
+          expect(File.read(html_path)).to include("MetanormaReader")
+          expect(File.read(html_path)).to include("toc-sidebar")
         end
 
         it "renders its bibliography entry", :aggregate_failures do
@@ -297,6 +313,19 @@ RSpec.describe Metanorma::Collection do
           .to include("Prefatory probe text for the bilingual brochure.")
         expect(cover)
           .to include("Final probe text for the bilingual brochure.")
+      end
+
+      it "renders without the legacy IsoDoc HTML engine",
+         :aggregate_failures do
+        BipmCollectionRender.probe_root # renders the collection
+        expect(defined?(IsoDoc::HtmlConvert)).to be_nil
+        expect(BipmLegacyEngineProbe.calls.map { |c| c[2] })
+          .not_to include(:isodoc)
+        expect do
+          Metanorma::Core::Flavors.engine_for(
+            :bipm, kind: :html_engine, override: :isodoc
+          )
+        end.to raise_error(ArgumentError)
       end
     end
   end
