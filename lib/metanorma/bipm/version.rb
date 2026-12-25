@@ -1,5 +1,5 @@
 module Metanorma
   module Bipm
-    VERSION = "2.9.19".freeze
+    VERSION = "2.9.20".freeze
   end
 end
