@@ -11,6 +11,7 @@ module Metanorma
                   error: "%s is not a recognised si-aspect",
                   severity: 1 },
       }.freeze
+      Ractor.make_shareable(BIPM_LOG_MESSAGES)
       # rubocop:enable Naming/VariableNumber
 
       def log_messages
