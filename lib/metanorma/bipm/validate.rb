@@ -52,6 +52,7 @@ module Metanorma
         m_c_deltanu
         m_c
         mol_NA
+        s_deltanu
         units_A
         units_cd
         units_full
