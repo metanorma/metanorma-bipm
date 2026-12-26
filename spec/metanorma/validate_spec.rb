@@ -51,6 +51,11 @@ RSpec.describe Metanorma::Bipm do
                         backend: :bipm, header_footer: true)
     expect(File.read("test.err.html"))
       .not_to include("units_A is not a recognised si-aspect")
+
+    Asciidoctor.convert(input.sub("hahaha", "s_deltanu"),
+                        backend: :bipm, header_footer: true)
+    expect(File.read("test.err.html"))
+      .not_to include("s_deltanu is not a recognised si-aspect")
   end
 
   it "validates document against Metanorma XML schema" do
