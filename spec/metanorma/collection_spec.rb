@@ -1,13 +1,51 @@
 require "spec_helper"
 require "metanorma"
+require "metanorma/core/document_html_converter"
 require "zlib"
 require "nokogiri"
+require "yaml"
 
-# Renders the fixture collection once per run, from a temporary copy of the
-# sources. The top-level `coverpage:` key of collection.yml is read by
-# metanorma-cli and handed to #render, so it is passed the same way here.
+# Records every member the document HTML engine converts, so a spec can tell
+# that member HTML came from it and not from the legacy IsoDoc converter.
+module BipmDocumentEngineProbe
+  # @return [Array<String>] input (and output) file name of each conversion
+  def self.calls
+    @calls ||= []
+  end
+
+  # Same arguments as DocumentHtmlConverter#convert: input_filename, file,
+  # debug, output_filename.
+  def convert(input_filename, *rest)
+    BipmDocumentEngineProbe.calls << [input_filename, rest[2]].compact.join(" ")
+    super
+  end
+end
+Metanorma::Core::DocumentHtmlConverter.prepend(BipmDocumentEngineProbe)
+
+# Records every converter-engine request, so a spec can fail if the
+# collection surface asks for the retired legacy IsoDoc HTML engine.
+module BipmLegacyEngineProbe
+  def self.calls
+    @calls ||= []
+  end
+
+  def resolve_converter(flavor, presxml: true, html_engine: nil, **opts)
+    BipmLegacyEngineProbe.calls << [flavor, presxml, html_engine]
+    super
+  end
+end
+Metanorma::Core::Isodoc.singleton_class.prepend(BipmLegacyEngineProbe)
+
+# Renders each fixture collection once per run, from a temporary copy of the
+# sources: Collection.parse compiles each .adoc member next to its source,
+# and compiled member XML must never land under spec/fixtures, where
+# RoundtripHelper picks up *.xml. The top-level `coverpage:` key of
+# collection.yml is read by metanorma-cli and handed to #render, so it is
+# passed the same way here.
 module BipmCollectionRender
   FIXTURES = File.expand_path("../fixtures/collection", __dir__)
+  PROBE_FIXTURES = File.expand_path("../fixtures/bipm/collection_render",
+                                    __dir__)
 
   def self.png_chunk(type, data)
     [data.size].pack("N") + type + data + [Zlib.crc32(type + data)].pack("N")
@@ -21,13 +59,19 @@ module BipmCollectionRender
 
   # @return [String] the temporary root holding src/ and out/
   def self.root
-    @root ||= render
+    @root ||= render(FIXTURES)
   end
 
-  def self.render
+  # @return [String] the temporary root of the prefatory/final-content
+  #   collection (bipm/collection_render)
+  def self.probe_root
+    @probe_root ||= render(PROBE_FIXTURES)
+  end
+
+  def self.render(fixtures)
     root = Dir.mktmpdir("bipm-collection-")
     at_exit { FileUtils.rm_rf(root) }
-    src = copy_sources(root)
+    src = copy_sources(root, fixtures)
     Dir.chdir(src) do
       Metanorma::Collection.parse(File.join(src, "collection.yml"))
         .render(format: %i[xml presentation html],
@@ -38,9 +82,9 @@ module BipmCollectionRender
     root
   end
 
-  def self.copy_sources(root)
+  def self.copy_sources(root, fixtures)
     src = File.join(root, "src")
-    FileUtils.cp_r(FIXTURES, src)
+    FileUtils.cp_r(fixtures, src)
     FileUtils.mkdir_p(File.join(src, "images"))
     File.binwrite(File.join(src, "images", "dot.png"), tiny_png)
     src
@@ -147,6 +191,142 @@ RSpec.describe Metanorma::Collection do
       expect(xml).to include("mini-brochure-fr")
       expect(xml).to include("defined in the French edition")
       expect(xml).to include("défini dans cette édition")
+    end
+  end
+
+  # Flavor-level regression check (metanorma/metanorma-bipm#772): a
+  # collection with prefatory and final content, a bibliography entry per
+  # member and anchored links between members, rendered by the stock
+  # collection pipeline with the BIPM document HTML engine.
+  context "with prefatory and final content and member bibliographies" do
+    let(:root) { BipmCollectionRender.probe_root }
+
+    members = {
+      "en" => { base: "brochure-en", other: "brochure-fr",
+                bib_docid: "BIPM Probe Report EN",
+                bib_title: "Probe metrology report in English" },
+      "fr" => { base: "brochure-fr", other: "brochure-en",
+                bib_docid: "BIPM Probe Report FR",
+                bib_title: "Rapport de métrologie sonde en français" },
+    }
+
+    def output(name)
+      Dir[out("**", name)].first
+    end
+
+    def bipm_theme
+      YAML.safe_load_file(
+        File.expand_path("../../lib/metanorma/bipm/themes/bipm/theme.yaml",
+                         __dir__),
+      )
+    end
+
+    def html_doc(path)
+      Nokogiri::HTML(File.read(path, encoding: "UTF-8"))
+    end
+
+    # Docids render with non-breaking spaces, so all Unicode space folds.
+    def text_of(path)
+      html_doc(path).text.gsub(/[[:space:]]+/, " ")
+    end
+
+    members.each do |member_lang, member|
+      describe "the #{member_lang} member", **member do
+        let(:member, &:metadata)
+        let(:html) { output("#{member[:base]}.html") }
+
+        # The in-text <<xref,anchor=...>> to the other member.
+        let(:link) do
+          html_doc(html).css("a[href]").map { |a| a["href"] }
+            .find { |href| href.start_with?("#{member[:other]}.html#") }
+        end
+
+        it "has XML, presentation XML and HTML output", :aggregate_failures do
+          expect(output("#{member[:base]}.xml")).not_to be_nil
+          expect(output("#{member[:base]}.presentation.xml")).not_to be_nil
+          expect(html).not_to be_nil
+        end
+
+        # Matched on the full output path under this render's root: the
+        # other fixture collection has members with the same file names,
+        # and its conversions land in the same shared probe list.
+        it "gets its HTML from the document engine" do
+          html_path = out("#{member[:base]}.html") # renders the collection
+          expect(BipmDocumentEngineProbe.calls)
+            .to include(a_string_ending_with(" #{html_path}"))
+          expect(File.read(html_path)).to include("MetanormaReader")
+          expect(File.read(html_path)).to include("toc-sidebar")
+        end
+
+        it "renders its bibliography entry", :aggregate_failures do
+          expect(text_of(html)).to include(member[:bib_docid])
+          expect(text_of(html)).to include(member[:bib_title])
+        end
+
+        it "links to the other member with a relative link that resolves",
+           :aggregate_failures do
+          expect(link).not_to be_nil
+          expect(link).not_to match(%r{\A(?:[a-z][a-z0-9+.-]*:|/)}i)
+          target = File.expand_path(link.split("#", 2).first,
+                                    File.dirname(html))
+          expect(File.exist?(target)).to be true
+        end
+
+        # The fragment must name an element of the target member, not just
+        # the file: a dangling #anchor lands at the top of the page.
+        # `pending`, not `skip`: the example still runs, and fails the build
+        # once metanorma rewrites cross-member anchors, so the mark is
+        # removed then.
+        it "links to an anchor that exists in the other member" do
+          pending "metanorma Collection::Renderer#update_anchors1 bug: " \
+                  "upstream issue not filed yet; issue text in PR body"
+          path, fragment = link.split("#", 2)
+          target = File.expand_path(path, File.dirname(html))
+          expect(html_doc(target).at_css("[id='#{fragment}']"))
+            .not_to be_nil, "#{link}: no id=#{fragment} in #{path}"
+        end
+
+        # Checked against the BIPM theme's own font stack and font URL: a
+        # generic font name such as "Times New Roman" is also in metanorma's
+        # stock theme, so it cannot tell the BIPM styling from the default.
+        it "carries the BIPM styling", :aggregate_failures do
+          doc = html_doc(html)
+          stylesheets = doc.css("link[rel='stylesheet']").map { |l| l["href"] }
+          expect(stylesheets).to include(bipm_theme["font_url"])
+          expect(doc.css("style").map(&:text).join)
+            .to include("--font-body: #{bipm_theme['font_body']};")
+        end
+      end
+    end
+
+    describe "the collection cover page" do
+      let(:cover) { text_of(out("index.html")) }
+
+      it "carries the collection title in both languages",
+         :aggregate_failures do
+        expect(cover).to include("The Probe System of Units")
+        expect(cover).to include("Le Système d’unités sonde")
+      end
+
+      it "carries the prefatory and final content", :aggregate_failures do
+        expect(cover)
+          .to include("Prefatory probe text for the bilingual brochure.")
+        expect(cover)
+          .to include("Final probe text for the bilingual brochure.")
+      end
+
+      it "renders without the legacy IsoDoc HTML engine",
+         :aggregate_failures do
+        BipmCollectionRender.probe_root # renders the collection
+        expect(defined?(IsoDoc::HtmlConvert)).to be_nil
+        expect(BipmLegacyEngineProbe.calls.map { |c| c[2] })
+          .not_to include(:isodoc)
+        expect do
+          Metanorma::Core::Flavors.engine_for(
+            :bipm, kind: :html_engine, override: :isodoc
+          )
+        end.to raise_error(ArgumentError)
+      end
     end
   end
 end
