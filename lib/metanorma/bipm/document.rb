@@ -10,7 +10,6 @@ end
 
 module Metanorma
   module Bipm::Document
-    autoload :Metadata, "metanorma/bipm/document/metadata"
     autoload :Root, "metanorma/bipm/document/root"
   end
 end
