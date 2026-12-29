@@ -34,8 +34,9 @@ module Metanorma
             bipm_element("hr", %( class="cover-separator"), "")
         end
 
-        # The BIPM bibdata carries its titles in the ISO TitleCollection
-        # vocabulary; the base extraction only reads a bare +title+.
+        # The BIPM cover title in native order: main title in the document
+        # language, main title in the other language, then the provenance
+        # title ("GUM 1995 with minor corrections").
         def extract_display_title(bibdata)
           title = bipm_cover_title_items(bibdata,
                                          bipm_primary_lang(bibdata)).first
@@ -199,61 +200,38 @@ module Metanorma
 
         # The bibdata title text for a language and one of the ancillary
         # title types (title-part / title-appendix / title-annex), as
-        # renderable HTML: text runs in source order with inline stems
-        # rendered as both their MathML and their AsciiMath source.
+        # renderable HTML: the Relaton Title content as ordered inline
+        # runs, with inline stems kept as their markup.
         def bipm_typed_title_html(bibdata, lang, type_suffix)
-          titles = safe_attr(bibdata, :titles)
-          return "" unless titles.respond_to?(:items)
-
-          item = titles.items.find do |t|
-            t.language == lang && t._type.to_s == "title-#{type_suffix}"
+          titles = Array(safe_attr(bibdata, :title))
+          item = titles.find do |t|
+            safe_attr(t, :language) == lang &&
+              safe_attr(t, :type).to_s == "title-#{type_suffix}"
           end
           item ? bipm_title_content_html(item) : ""
         end
 
         # The isodoc BIPM titlepage embeds the bibdata title XML
-        # verbatim, so a title stem prints both linearizations: the
-        # MathML text and the literal AsciiMath source ("f ~~ 1121
-        # "unitsml(THz)""). Walk element_order to keep the stem between
-        # its surrounding text runs.
+        # verbatim, so a title stem prints its markup. The Relaton Title
+        # stores the content as a sanitised markup string; walk its
+        # ordered inline content and escape the text runs.
         def bipm_title_content_html(item)
-          order = item.element_order if item.respond_to?(:element_order)
-          return escape_html(bipm_title_text(item)) unless order.is_a?(Array)
+          content = item.inline_content if item.respond_to?(:inline_content)
+          return escape_html(bipm_title_text(item).to_s) unless content
 
-          stems = Array(item.stem).dup
-          order.filter_map { |el| bipm_title_element_html(el, stems) }
+          content.nodes.filter_map { |node| bipm_title_node_html(node) }
             .join.strip
         end
 
-        def bipm_title_element_html(elem, stems)
-          return unless elem.is_a?(Lutaml::Xml::Element)
-          return elem.text_content.to_s if elem.text?
-          return unless elem.name == "stem"
+        def bipm_title_node_html(node)
+          return escape_html(node) if node.is_a?(String)
+          return nil unless node.respond_to?(:content)
 
-          stem = stems.shift
-          stem ? bipm_title_stem_html(stem) : nil
-        end
-
-        def bipm_title_stem_html(stem)
-          parts = Array(stem.math).filter_map do |m|
-            m.to_xml if m.respond_to?(:to_xml)
-          end
-          source = bipm_stem_source(stem)
-          parts << escape_html(source) unless source.empty?
-          parts.join
-        end
-
-        def bipm_stem_source(stem)
-          Array(stem.asciimath).filter_map do |a|
-            a.is_a?(String) ? a : a.text
-          end.join
+          node.content
         end
 
         def bipm_cover_title_items(bibdata, lang)
-          titles = safe_attr(bibdata, :titles)
-          return [] unless titles.respond_to?(:items)
-
-          items = titles.items
+          items = Array(safe_attr(bibdata, :title))
           other = lang == "fr" ? "en" : "fr"
           [bipm_main_title(items, lang), bipm_main_title(items, other),
            bipm_provenance_title(items, lang)].compact.reject(&:empty?)
@@ -261,33 +239,38 @@ module Metanorma
 
         def bipm_main_title(items, lang)
           item = items.find do |t|
-            t.language == lang && %w[title-main main].include?(t._type.to_s)
-          end || items.find { |t| t.language == lang && t._type.to_s.empty? }
+            safe_attr(t, :language) == lang &&
+              %w[title-main main].include?(safe_attr(t, :type).to_s)
+          end || items.find do |t|
+            safe_attr(t, :language) == lang &&
+              safe_attr(t, :type).to_s.empty?
+          end
           bipm_title_text(item)
         end
 
         def bipm_provenance_title(items, lang)
           item = items.find do |t|
-            t.language == lang && t._type.to_s == "title-provenance"
+            safe_attr(t, :language) == lang &&
+              safe_attr(t, :type).to_s == "title-provenance"
           end
           bipm_title_text(item)
         end
 
         def bipm_title_text(item)
-          item && extract_text_value(item.value).to_s.strip
+          item && extract_text_value(item).to_s.strip
         end
 
         def bipm_primary_docnumber(bibdata)
-          ids = Array(safe_attr(bibdata, :doc_identifier))
+          ids = Array(safe_attr(bibdata, :docidentifier))
           primary = ids.find { |di| safe_attr(di, :primary).to_s == "true" } ||
             ids.first
-          Array(safe_attr(primary, :value)).join.strip
+          safe_attr(primary, :content).to_s.strip
         end
 
         # The BIPM draft date is the bare <version> text; it doubles as
         # the revdate of the "Date:" line.
         def bipm_revdate(bibdata)
-          version = safe_attr(bibdata, :version)
+          version = Array(safe_attr(bibdata, :version)).first
           content = safe_attr(version, :content).to_s.strip
           content.empty? ? nil : content
         end
@@ -295,40 +278,61 @@ module Metanorma
         def bipm_docyear(bibdata)
           copyright = Array(safe_attr(bibdata, :copyright)).first
           from = safe_attr(copyright, :from)
-          # The Relaton DateTime wrapper keeps the element text as
-          # content (with an optional @text mirror).
-          year = safe_attr(from, :content).to_s
+          year = from.is_a?(String) ? from : safe_attr(from, :content).to_s
           year = safe_attr(from, :text).to_s if year.empty?
-          year[/\d{4}/]
+          year.to_s[/\d{4}/]
         end
 
         def bipm_org_abbrev(bibdata)
-          committee = bipm_committee(bibdata)
-          acronym = safe_attr(committee, :acronym).to_s.strip
+          acronym = bipm_committee_ident(bipm_committee(bibdata))
           acronym.empty? ? "BIPM" : acronym
         end
 
+        # The committee contributor (role author, description committee)
+        # carries the Committee subdivision with its identifiers and
+        # localized names.
         def bipm_committee(bibdata)
-          ext = safe_attr(bibdata, :ext)
-          group = safe_attr(ext, :editorial_group)
-          Array(safe_attr(group, :committee)).first
+          contributor = Array(safe_attr(bibdata, :contributor)).find do |c|
+            Array(safe_attr(c, :role)).any? do |role|
+              bipm_committee_role?(role)
+            end
+          end
+          org = contributor && safe_attr(contributor, :organization)
+          Array(safe_attr(org, :subdivision)).find do |sub|
+            safe_attr(sub, :type).to_s == "Committee"
+          end
+        end
+
+        def bipm_committee_role?(role)
+          return false unless safe_attr(role, :type).to_s == "author"
+
+          Array(safe_attr(role, :description)).any? do |d|
+            extract_text_value(d).to_s.strip == "committee"
+          end
+        end
+
+        def bipm_committee_ident(committee)
+          ids = Array(safe_attr(committee, :identifier))
+          ident = ids.find { |i| safe_attr(i, :type).to_s != "full" } ||
+            ids.first
+          safe_attr(ident, :content).to_s.strip
         end
 
         def bipm_committee_line(bibdata, lang)
           committee = bipm_committee(bibdata)
           return nil unless committee
 
-          acronym = safe_attr(committee, :acronym).to_s.strip
+          acronym = bipm_committee_ident(committee)
           name = bipm_committee_name(committee, lang)
           line = [acronym, name].reject(&:empty?).join(": ")
           line.empty? ? nil : line
         end
 
         def bipm_committee_name(committee, lang)
-          variant = Array(safe_attr(committee, :variant)).find do |v|
-            safe_attr(v, :language) == lang
-          end
-          variant ? extract_text_value(variant).to_s.strip : ""
+          names = Array(safe_attr(committee, :name))
+          entry = names.find { |n| safe_attr(n, :language) == lang } ||
+            names.first
+          entry ? extract_text_value(entry).to_s.strip : ""
         end
 
         # The author roster of the native coverpage-tc-name block:
@@ -367,24 +371,26 @@ module Metanorma
 
         def bipm_affiliation_text(aff)
           org = safe_attr(aff, :organization)
-          name = org ? extract_text_value(safe_attr(org, :name)).to_s.strip : ""
+          name = org ? bipm_org_name(org) : ""
           parts = [name, bipm_org_location(org)].reject(&:empty?)
           parts.empty? ? nil : parts.join(", ")
         end
 
+        def bipm_org_name(org)
+          names = Array(safe_attr(org, :name))
+          entry = names.find { |n| safe_attr(n, :language) == language } ||
+            names.first
+          entry ? extract_text_value(entry).to_s.strip : ""
+        end
+
         def bipm_org_location(org)
           address = Array(safe_attr(org, :address)).first
-          location = extract_text_value(
-            safe_attr(address, :formatted_address),
-          ).to_s.strip
-          return location unless location.empty?
-
-          safe_attr(address, :formatted_address_attr).to_s.strip
+          extract_text_value(safe_attr(address, :formatted_address)).to_s.strip
         end
 
         def bipm_stage_display(bibdata)
           stage = Array(safe_attr(safe_attr(bibdata, :status), :stage)).first
-          value = Array(safe_attr(stage, :value)).join.strip
+          value = safe_attr(stage, :content).to_s.strip
           return nil if value.empty?
 
           # isodoc prints the stage through the flavor stage_dict
@@ -396,11 +402,12 @@ module Metanorma
 
         def bipm_doctype_display(bibdata)
           ext = safe_attr(bibdata, :ext)
-          doctypes = safe_attr(ext, :doctype_element)
-          return nil if Array(doctypes).empty?
+          doctype = safe_attr(ext, :doctype)
+          value = safe_attr(doctype, :content).to_s.strip
+          value = safe_attr(doctype, :abbreviation).to_s.strip if value.empty?
+          return nil if value.empty?
 
-          value = Array(safe_attr(Array(doctypes).first, :value)).join.strip
-          value.empty? ? nil : bipm_status_print(value)
+          bipm_status_print(value)
         end
 
         # isodoc BIPM status_print: capitalize words but keep en/de

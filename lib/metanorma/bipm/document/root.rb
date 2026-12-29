@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 require "metanorma/standoc"
+require "relaton/bipm"
+
 module Metanorma
   module Bipm::Document
     class Root < Lutaml::Model::Serializable
       include Metanorma::Standoc::Document::RootAttributes
 
-      attribute :bibdata, Metadata::BipmBibliographicItem
+      attribute :bibdata, ::Relaton::Bipm::Bibdata
       attribute :preface,
                 Metanorma::Standoc::Document::Sections::Preface
       attribute :sections,
