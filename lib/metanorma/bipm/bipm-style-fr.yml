@@ -1,0 +1,16 @@
+edition: édition
+edition_1: Première édition
+edition_2: Deuxième édition
+edition_3: Troisième édition
+edition_4: Quatrième édition
+edition_5: Cinquième édition
+edition_6: Sixième édition
+edition_7: Septième édition
+edition_8: Huitième édition
+edition_9: Neuvième édition
+edition_10: Dixième édition
+edition_ordinal: "{{ var1 }}e édition"
+stage_in-force: en vigueur
+stage_draft: brouillon
+stage_draft-proposal: projet de proposition
+stage_draft-development: projet de développement

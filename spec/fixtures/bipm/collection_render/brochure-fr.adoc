@@ -28,3 +28,12 @@ Les unités suivent la référence sonde <<probe-report-fr>>.
 
 * [[[probe-report-fr,BIPM Probe Report FR]]], _Rapport de métrologie sonde en français_
 * [[[en,repo:(current-metanorma-collection/probe-brochure-en)]]], _The Probe System of Units_
+
+++++
+<bibitem id="probe-resolution" type="proceedings">
+  <title>Décision de la Conférence générale</title>
+  <uri type="citation">https://www.bipm.org/fr/committees/cg/cgpm/7-1927/resolution-1</uri>
+  <docidentifier type="BIPM" primary="true">CGPM RES 1 (1927)</docidentifier>
+  <language>en</language>
+</bibitem>
+++++
