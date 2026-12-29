@@ -422,6 +422,41 @@ RSpec.describe Metanorma::Bipm::CitationStyle do
       .to be_xml_equivalent_to output
   end
 
+  context "with French standard references in a French bibliography" do
+    let(:french_renderer) do
+      converter = IsoDoc::Bipm::PresentationXMLConvert.new({})
+      converter.i18n_init("fr", "Latn", nil)
+      described_class.new(lang: "fr", i18nhash: converter.i18n.get)
+    end
+
+    def standard(edition, stage)
+      <<~XML
+        <bibitem type="standard">
+          <title>Le Système</title>
+          <docidentifier type="BIPM" primary="true">BIPM SI</docidentifier>
+          <edition>#{edition}</edition>
+          <language>fr</language>
+          <status><stage>#{stage}</stage></status>
+        </bibitem>
+      XML
+    end
+
+    it "uses French labels for the first edition and in-force stage" do
+      expect(french_renderer.render(standard(1, "in-force")))
+        .to include("Première édition. BIPM SI (en vigueur)")
+    end
+
+    it "uses French labels for the brochure's ninth edition and draft stage" do
+      expect(french_renderer.render(standard(9, "draft")))
+        .to include("Neuvième édition. BIPM SI (brouillon)")
+    end
+
+    it "uses a French ordinal beyond the named editions" do
+      expect(french_renderer.render(standard(11, "draft-proposal")))
+        .to include("11e édition. BIPM SI (projet de proposition)")
+    end
+  end
+
   # A reference whose own language differs from the document's (OIML
   # records carry ISO 639-2 codes like "eng"): the per-language renderer
   # General#renderer_for builds must carry this flavor's style, not the

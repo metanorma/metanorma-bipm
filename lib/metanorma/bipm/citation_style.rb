@@ -1,4 +1,5 @@
 require "relaton/render"
+require "yaml"
 
 module Metanorma
   module Bipm
@@ -12,6 +13,9 @@ module Metanorma
     #
     class CitationStyle < ::Relaton::Render::General
       STYLE_PATH = File.join(__dir__, "bipm-style.yml")
+      FRENCH_LABELS = YAML.safe_load_file(
+        File.join(__dir__, "bipm-style-fr.yml"), freeze: true
+      )
 
       # The BIPM presentation-of-models rules are engine-registered
       # (bipm_*) and selected as pack data in bipm-style.yml. The home
@@ -42,8 +46,25 @@ module Metanorma
       # The BIPM renderer: the engine's with the home-docid test by
       # publisher name
       class Renderer < ::Relaton::Render::Iso690::Renderer
+        # Relaton applies the style's English labels after the language
+        # pack. Localize each renderer using the cited item's language.
+        def initialize(**options)
+          super
+          i18n.labels.merge!(FRENCH_LABELS) if i18n.lang == "fr"
+        end
+
         def home_docid?(model)
           CitationStyle.home_publisher?(model)
+        end
+      end
+
+      class Status < ::Relaton::Render::Iso690::Elements::Status
+        private
+
+        def stage
+          return super unless @i18n.lang == "fr"
+
+          @i18n.labels.fetch("stage_#{super.downcase}", "")
         end
       end
 
@@ -89,7 +110,7 @@ module Metanorma
         super
         options = deep_symbolize(options)
         @renderer_opts[:style] = options[:style] || STYLE_PATH
-        @renderer_opts[:elements] = { identifier: Identifier }
+        @renderer_opts[:elements] = { identifier: Identifier, status: Status }
         @renderer = Renderer.new(**@renderer_opts)
       end
 

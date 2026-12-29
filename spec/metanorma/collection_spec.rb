@@ -262,11 +262,14 @@ RSpec.describe Metanorma::Collection do
 
     it "cites the sibling's edition, status, ISBN and update date",
        :aggregate_failures do
-      fr = sibling_citation("fr", "en")
-      expect(fr).to include("ISBN 978-92-822-2272-0")
-      expect(fr).not_to include("ISBN ISBN")
-      [fr, sibling_citation("en", "fr")].each do |citation|
-        expect(citation).to include("[2024-08-28]", "First edition", "In-force")
+      english_item = sibling_citation("fr", "en")
+      french_item = sibling_citation("en", "fr")
+      expect(english_item).to include("First edition", "(In-force)",
+                                      "ISBN 978-92-822-2272-0")
+      expect(english_item).not_to include("ISBN ISBN")
+      expect(french_item).to include("Première édition", "(en vigueur)")
+      [english_item, french_item].each do |citation|
+        expect(citation).to include("[2024-08-28]")
         expect(citation).not_to match(/month_|\(\(/)
       end
     end
