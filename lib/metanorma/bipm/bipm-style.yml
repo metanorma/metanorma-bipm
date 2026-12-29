@@ -5,6 +5,7 @@
 name: "ISO 690 (metanorma-bipm flavour)"
 types:
   standard: report
+  proceedings: meeting
 scheme:
   system: name-date
   defaultKind: online
@@ -63,6 +64,10 @@ perType:
     noPlace: true
     fallbacks:
       creator: "(n.d.)"
+  # CGPM and CIPM records carry both a meeting identifier and a citation URL.
+  - type: meeting
+    template: "{{creator}} {{dategroup}} {{title}}{{edition}}. ({{production}}) {{series}} {{size}}. {{identifier}}. {{location}}."
+    noPlace: true
   - type: component_part
     template: "{{creator}} {{dategroup}} {{title}}. {{componentpart}}. {{extent}}. {{access}}."
     title: "{{title}}"
@@ -79,8 +84,10 @@ perType:
   - type: report
     home: true
     template: "{{title}}"
+  # An update can be the only date on a collection member. Cite the ISO
+  # date directly instead of nesting it in an empty publication date group.
   - type: report
-    template: "{{creator}}. {{dategroup}} {{title}}. {{medium}}. {{identifier}}. {{location}}. {{access}}."
+    template: "{{creator}}. ({{date}}) {{updated}} {{title}}{{edition}}. {{medium}}. {{identifier}}{{status}}. {{location}}. {{access}}."
   - type: online
     template: "{{creator}} {{dategroup}} {{title}}{{edition}}{{medium}}. {{identifier}}. {{location}}. {{size}}. {{access}}."
   - type: webdoc

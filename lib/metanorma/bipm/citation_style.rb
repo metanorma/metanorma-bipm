@@ -47,6 +47,26 @@ module Metanorma
         end
       end
 
+      # BIPM cites standards as reports. Keep the ISBN alongside the
+      # primary designation when a brochure supplies both.
+      class Identifier < ::Relaton::Render::Iso690::Elements::Identifier
+        # Presentation XML can already include the ISBN label.
+        def render_id(id)
+          return id.content if id.type == "ISBN" &&
+            id.content.match?(/\AISBN[[:space:]]/)
+
+          super
+        end
+
+        private
+
+        def cited(candidates)
+          return super unless @model.type == "standard"
+
+          super | candidates.select { |id| id.type == "ISBN" }
+        end
+      end
+
       private
 
       # 1.x use_terminator?: home standards carry no bibliography
@@ -69,6 +89,7 @@ module Metanorma
         super
         options = deep_symbolize(options)
         @renderer_opts[:style] = options[:style] || STYLE_PATH
+        @renderer_opts[:elements] = { identifier: Identifier }
         @renderer = Renderer.new(**@renderer_opts)
       end
 

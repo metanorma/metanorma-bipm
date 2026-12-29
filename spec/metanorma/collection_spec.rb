@@ -65,7 +65,9 @@ module BipmCollectionRender
   # @return [String] the temporary root of the prefatory/final-content
   #   collection (bipm/collection_render)
   def self.probe_root
-    @probe_root ||= render(PROBE_FIXTURES)
+    # The embedded proceedings record is validated with Leptris. Use the
+    # production adapter here so the fragment and schema use the same DOM.
+    @probe_root ||= Moxml.with_config(:leptris) { render(PROBE_FIXTURES) }
   end
 
   def self.render(fixtures)
@@ -230,6 +232,45 @@ RSpec.describe Metanorma::Collection do
       html_doc(path).text.gsub(/[[:space:]]+/, " ")
     end
 
+    it "distinguishes a member's draft from its revision date on the cover",
+       :aggregate_failures do
+      en = html_doc(output("brochure-en.html"))
+      fr = html_doc(output("brochure-fr.html"))
+      expect(en.at_css(".doc-number").text)
+        .to end_with("(draft v3.01, 2024-08-28)")
+      expect(fr.at_css(".doc-number").text)
+        .to end_with("(brouillon 2024-08-28)")
+      [en, fr].each do |doc|
+        expect(doc.at_css(".doc-revdate")&.text).to eq("Date: 2024-08-28")
+      end
+    end
+
+    it "keeps the meeting identifier and URL in the French bibliography",
+       :aggregate_failures do
+      doc = html_doc(output("brochure-fr.html"))
+      entry = doc.at_css(".biblio-entry[id^='probe-resolution']")
+      url = "https://www.bipm.org/fr/committees/cg/cgpm/7-1927/resolution-1"
+      expect(entry.text.gsub(/[[:space:]]+/, " "))
+        .to include("Conférence générale. CGPM RES 1 (1927). #{url}")
+      expect(entry.css("a").map { |a| a["href"] }).to include(url)
+    end
+
+    def sibling_citation(lang, other)
+      html_doc(output("brochure-#{lang}.html"))
+        .at_css(".biblio-entry[id^='#{other}_']").text.gsub(/[[:space:]]+/, " ")
+    end
+
+    it "cites the sibling's edition, status, ISBN and update date",
+       :aggregate_failures do
+      fr = sibling_citation("fr", "en")
+      expect(fr).to include("ISBN 978-92-822-2272-0")
+      expect(fr).not_to include("ISBN ISBN")
+      [fr, sibling_citation("en", "fr")].each do |citation|
+        expect(citation).to include("[2024-08-28]", "First edition", "In-force")
+        expect(citation).not_to match(/month_|\(\(/)
+      end
+    end
+
     members.each do |member_lang, member|
       describe "the #{member_lang} member", **member do
         let(:member, &:metadata)
@@ -250,7 +291,7 @@ RSpec.describe Metanorma::Collection do
         # Matched on the full output path under this render's root: the
         # other fixture collection has members with the same file names,
         # and its conversions land in the same shared probe list.
-        it "gets its HTML from the document engine" do
+        it "gets its HTML from the document engine", :aggregate_failures do
           html_path = out("#{member[:base]}.html") # renders the collection
           expect(BipmDocumentEngineProbe.calls)
             .to include(a_string_ending_with(" #{html_path}"))

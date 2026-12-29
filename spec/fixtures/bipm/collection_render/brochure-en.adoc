@@ -3,6 +3,8 @@
 :edition: 1
 :copyright-year: 2024
 :revdate: 2024-08-28
+:draft: v3.01
+:isbn: 978-92-822-2272-0
 :language: en
 :title-en: The Probe System of Units
 :title-fr: Le Système d’unités sonde

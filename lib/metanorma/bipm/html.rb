@@ -140,12 +140,10 @@ module Metanorma
           bipm_element("div", %( class="#{css_class}"), escape_html(text))
         end
 
-        # docnumber ":" docyear "(draft revdate)" and the "Date:" line.
         def bipm_doc_number_html(bibdata, year)
           docnumber = bipm_primary_docnumber(bibdata)
           revdate = bipm_revdate(bibdata)
-          draft_label = bipm_label("draft_label")
-          draftinfo = revdate ? " (#{draft_label} #{revdate})" : ""
+          draftinfo = bipm_draft_info(bibdata, revdate)
           line = "#{docnumber} : #{year}#{draftinfo}".strip
           date_line = "#{bipm_label('date')}: #{revdate}" if revdate
           bipm_text_html("doc-number", line) +
@@ -284,12 +282,22 @@ module Metanorma
           Array(safe_attr(primary, :value)).join.strip
         end
 
-        # The BIPM draft date is the bare <version> text; it doubles as
-        # the revdate of the "Date:" line.
+        # :revdate: becomes an updated date, even when :draft: supplies
+        # a separate version such as v3.01.
         def bipm_revdate(bibdata)
-          version = safe_attr(bibdata, :version)
-          content = safe_attr(version, :content).to_s.strip
-          content.empty? ? nil : content
+          updated = Array(safe_attr(bibdata, :date)).find do |date|
+            safe_attr(date, :type) == "updated"
+          end
+          cover_date_text(safe_attr(updated, :on))
+        end
+
+        # Without a draft the converter repeats the date in <version>.
+        def bipm_draft_info(bibdata, revdate)
+          draft = safe_attr(safe_attr(bibdata, :version), :content).to_s.strip
+          return "" if draft.empty?
+
+          details = [draft, revdate].compact.uniq.join(", ")
+          " (#{bipm_label('draft_label')} #{details})"
         end
 
         def bipm_docyear(bibdata)
