@@ -1,0 +1,11 @@
+<html>
+  <head></head>
+  <body>
+    <h1>{{ doctitle }}</h1>
+    {% for title in bibdata.title %}<p class="collection-title">{{ title.content }}</p>{% endfor %}
+    <h2>{{ docnumber }}</h2>
+    <div class="prefatory">{{ prefatory-content }}</div>
+    <nav>{{ navigation }}</nav>
+    <div class="final">{{ final-content }}</div>
+  </body>
+</html>

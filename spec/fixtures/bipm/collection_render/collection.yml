@@ -1,0 +1,71 @@
+---
+# A minimal bilingual BIPM collection shaped like the SI Brochure 3.01
+# collection (bipm-si-brochure sources/si-brochure/3.01/collection.yml).
+directives:
+  - documents-inline
+
+bibdata:
+  title:
+    - language: en
+      content: The Probe System of Units
+    - language: fr
+      content: Le Système d’unités sonde
+
+  type: standard
+
+  docid:
+    type: bipm
+    id: BIPM Probe Brochure 1e
+
+  edition: "1"
+
+  date:
+    - type: updated
+      value: "2024-08-28"
+
+  copyright:
+    owner:
+      name: Bureau International des Poids et Mesures
+      abbreviation: BIPM
+    from: 2024
+
+  ext:
+    doctype: brochure
+
+coverpage: collection_cover.html
+
+format:
+  - xml
+  - presentation
+  - html
+
+manifest:
+  level: brochure
+  title: BIPM Probe Brochure
+
+  docref:
+    - file: brochure-fr.adoc
+      identifier: probe-brochure-fr
+      format:
+        - xml
+        - presentation
+        - html
+
+    - file: brochure-en.adoc
+      identifier: probe-brochure-en
+      format:
+        - xml
+        - presentation
+        - html
+
+prefatory-content:
+|
+
+ == Collection preface
+ Prefatory probe text for the bilingual brochure.
+
+final-content:
+|
+
+ == Collection colophon
+ Final probe text for the bilingual brochure.
