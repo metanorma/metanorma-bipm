@@ -1,0 +1,429 @@
+# frozen_string_literal: true
+
+require "date"
+require "relaton/bipm"
+
+module Metanorma
+  module Bipm
+    module Document
+      class Builder
+        # The BIPM bibliographic record: the Relaton BIPM item built from the
+        # document attributes — titles per language, the document identifier
+        # from the flavor template, the committee contributor, edition,
+        # version, status, copyright, dates and the BIPM extension.
+        class Bibdata
+          B = ::Relaton::Bib
+
+          DATETYPES = %w[
+            published accessed created implemented obsoleted confirmed updated
+            corrected issued circulated unchanged received vote-started
+            vote-ended announced
+          ].freeze
+
+          TITLE_TYPES = %w[cover appendix annex part subpart provenance].freeze
+
+          # The BIPM extension renders without a schema-version attribute in
+          # legacy BIPM bibdata.
+          class BipmExt < ::Relaton::Bipm::Ext
+            def get_schema_version = nil
+          end
+
+          def self.build(node, converter: nil)
+            new(node, converter).build
+          end
+
+          def initialize(node, converter = nil)
+            @node = node
+            @converter = converter
+          end
+
+          def build
+            ext = extension
+            item = ::Relaton::Bipm::ItemData.new(
+              type: "standard",
+              title: titles,
+              docidentifier: identifiers,
+              docnumber: attr("docnumber"),
+              date: dates,
+              contributor: contributors,
+              edition: edition,
+              version: version,
+              language: [language],
+              script: [script],
+              status: status,
+              copyright: copyright,
+              ext: ext,
+            )
+            item.schema_version = nil
+            item
+          end
+
+          private
+
+          def attr(name)
+            @node.attr(name)
+          end
+
+          def configuration
+            Metanorma::Bipm.configuration
+          end
+
+          def language
+            value = attr("language")
+            value.nil? || value.empty? ? "en" : value
+          end
+
+          def script
+            value = attr("script")
+            value.nil? || value.empty? ? Metanorma::Utils.default_script(language) : value
+          end
+
+          def org_short
+            configuration.organization_name_short.to_s
+          end
+
+          def default_publisher_name
+            long = configuration.organization_name_long
+            name = if long.is_a?(Hash)
+                     long[language] || long[language.to_sym] ||
+                       long["en"] || long[:en]
+                   else
+                     long
+                   end
+            value = name.to_s
+            value.empty? ? org_short : value
+          end
+
+          # ---- titles ----
+
+          def titles
+            list = []
+            titles_languages.each do |lang|
+              add_title(list, attr("title-#{lang}"), lang, "title-main")
+              TITLE_TYPES.each do |type|
+                value = attr("title-#{type}-#{lang}")
+                add_title(list, value, lang, "title-#{type}")
+              end
+            end
+            list
+          end
+
+          # The BIPM front end titles the document in English and French.
+          def titles_languages
+            %w(en fr)
+          end
+
+          def add_title(list, text, language, type)
+            return if text.nil? || text.empty?
+
+            list << B::Title.new(
+              type: type,
+              content: Metanorma::Utils.asciidoc_sub(text.to_s),
+              language: language,
+            )
+          end
+
+          # ---- identifiers ----
+
+          def identifiers
+            list = [primary_identifier]
+            list << docidentifier(attr("isbn"), "ISBN")
+            list << docidentifier(attr("isbn10"), "ISBN10")
+            csv_split(attr("docidentifier-additional")).each do |entry|
+              type, value = entry.split(":", 2)
+              list << docidentifier(value, type)
+            end
+            list.compact
+          end
+
+          def primary_identifier
+            B::Docidentifier.new(
+              type: attr("publisher_abbr") || attr("publisher") || org_short,
+              content: primary_identifier_content,
+              primary: true,
+            )
+          end
+
+          def primary_identifier_content
+            explicit = attr("docidentifier")
+            return explicit unless explicit.nil? || explicit.empty?
+
+            template = configuration.docid_template ||
+              "{{ agency }} {{ docnumeric }}"
+            expand_docid_template(template)
+          end
+
+          def expand_docid_template(template)
+            docnumber = attr("docnumber").to_s
+            template.gsub(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/) do
+              case Regexp.last_match(1)
+              when "org_abbrev", "agency", "organization_name_short" then org_short
+              when "docnumeric", "docnumber" then docnumber
+              else ""
+              end
+            end.strip
+          end
+
+          def docidentifier(value, type)
+            return nil if value.nil? || value.empty?
+
+            B::Docidentifier.new(type: type, content: value)
+          end
+
+          # ---- dates ----
+
+          def dates
+            list = DATETYPES.filter_map do |type|
+              value = attr("#{type}-date")
+              B::Date.new(type: type, at: value) if value && !value.empty?
+            end
+            @node.attributes.each_key do |name|
+              next unless name == "date" || /\Adate_\d+\z/.match?(name)
+
+              type, value = attr(name).to_s.split(/ /, 2)
+              list << B::Date.new(type: type, at: value) if type
+            end
+            if (revdate = attr("revdate")) && !revdate.empty?
+              list << B::Date.new(type: "updated", at: revdate)
+            end
+            list
+          end
+
+          # ---- contributors ----
+
+          def contributors
+            list = []
+            list.concat(author_contributors)
+            list.concat(committee_contributors)
+            list << contributor("publisher",
+                                organization: organization(default_publisher_name,
+                                                           org_short))
+            list.concat(sponsor_contributors)
+            list
+          end
+
+          def author_contributors
+            if (corp = attr("corporate-author")) && !corp.empty?
+              csv_split(corp).map do |name|
+                contributor("author", organization: organization(name))
+              end
+            else
+              [contributor("author",
+                           organization: organization(default_publisher_name,
+                                                      org_short))]
+            end
+          end
+
+          def sponsor_contributors
+            list = []
+            csv_split(attr("sponsor")).each do |name|
+              list << contributor("enabler", organization: organization(name))
+            end
+            csv_split(attr("authorizer")).each do |name|
+              list << contributor("authorizer", organization: organization(name))
+            end
+            list
+          end
+
+          def committee_contributors
+            type = committee_type
+            return [] unless type
+
+            agency = attr("#{type}-agency") || default_publisher_name
+            subdivision = committee_subdivision(type)
+            return [] unless subdivision
+
+            organization = B::Organization.new(
+              name: [B::TypedLocalizedString.new(content: agency)],
+              subdivision: [subdivision],
+            )
+            [contributor("author", description: "committee",
+                                  organization: organization)]
+          end
+
+          # The first committee group the document states.
+          def committee_type
+            types = Array(configuration.committee_types)
+            types = %w(committee) if types.empty?
+            types.find do |type|
+              committee_number_or_name?(type)
+            end
+          end
+
+          def committee_number_or_name?(type)
+            [attr("#{type}-number"), attr(type),
+             attr("#{type}-en"), attr("#{type}-fr")].any? do |value|
+              !value.nil?
+            end
+          end
+
+          def committee_subdivision(type)
+            names = []
+            names << typed_name(attr(type))
+            names << typed_name(attr("#{type}-en"), "en")
+            names << typed_name(attr("#{type}-fr"), "fr")
+            names.compact!
+            identifiers = committee_identifiers(type)
+            subdivision = B::Subdivision.new(
+              type: type.sub(/\Aapproval-/, "").tr("-", " ").capitalize,
+              subtype: attr("#{type}-type"),
+              name: names,
+              identifier: identifiers,
+            )
+            return nil if names.empty? && identifiers.empty?
+
+            subdivision
+          end
+
+          def typed_name(value, lang = nil)
+            return nil if value.nil? || value.empty?
+
+            B::TypedLocalizedString.new(content: value, language: lang)
+          end
+
+          def committee_identifiers(type)
+            list = []
+            ident = attr("#{type}-acronym")
+            list << B::OrganizationType::Identifier.new(content: ident) if ident
+            ids = list.map(&:content).compact
+            return list if ids.empty?
+
+            prefix = organization_abbreviation(default_publisher_name) == org_short ? "" : "#{org_short} "
+            list << B::OrganizationType::Identifier.new(
+              content: "#{prefix}#{ids.join('/')}", type: "full",
+            )
+            list
+          end
+
+          def contributor(role, organization: nil, description: nil)
+            role_model = B::Contributor::Role.new(type: role)
+            if description
+              role_model.description = [
+                B::LocalizedMarkedUpString.new(content: description),
+              ]
+            end
+            B::Contributor.new(role: [role_model], organization: organization)
+          end
+
+          def organization(name, abbreviation = nil)
+            abbreviation ||= organization_abbreviation(name)
+            B::Organization.new(
+              name: [B::TypedLocalizedString.new(content: name.to_s)],
+              abbreviation: (B::LocalizedString.new(content: abbreviation) if abbreviation),
+            )
+          end
+
+          # The organization's abbreviation from the Relaton organization
+          # register, falling back to the flavor's own abbreviation for its
+          # publisher.
+          def organization_abbreviation(name)
+            value = name.to_s
+            return org_short if value == default_publisher_name || value == org_short
+
+            record = Relaton.organization(value) rescue nil
+            abbreviation = record&.abbreviation&.to_s
+            abbreviation.nil? || abbreviation.empty? ? nil : abbreviation
+          end
+
+          # ---- copyright, edition, version, status ----
+
+          def copyright
+            holder = attr("copyright-holder")
+            holder = default_publisher_name if holder.nil? || holder.empty?
+            year = attr("copyright-year") || Date.today.year
+            [B::Copyright.new(
+              from: year.to_s,
+              owner: [B::ContributionInfo.new(
+                organization: organization(holder,
+                                           organization_abbreviation(holder)),
+              )],
+            )]
+          end
+
+          def edition
+            value = attr("edition")
+            value.nil? || value.empty? ? nil : B::Edition.new(content: value)
+          end
+
+          def version
+            draft = attr("version")
+            draft = attr("draft") if draft.nil? || draft.empty?
+            draft = attr("revdate") if draft.nil? || draft.empty?
+            return nil if draft.nil? || draft.empty?
+
+            B::Version.new(content: draft)
+          end
+
+          def status
+            stage_value = attr("status")
+            stage_value = attr("docstage") if stage_value.nil? || stage_value.empty?
+            stage_value = configuration.default_stage if stage_value.nil? || stage_value.empty?
+            stage_value = "published" if stage_value.nil? || stage_value.empty?
+            stage = B::Status::Stage.new(
+              content: stage_value,
+              abbreviation: attr("docstage-abbrev"),
+            )
+            substage_value = attr("substage")
+            substage = if substage_value && !substage_value.empty?
+                         B::Status::Stage.new(content: substage_value)
+                       end
+            B::Status.new(stage: stage, substage: substage,
+                          iteration: attr("iteration"))
+          end
+
+          # ---- extension ----
+
+          def extension
+            ext = BipmExt.new(
+              doctype: ::Relaton::Bipm::Doctype.new(content: doctype),
+              flavor: "bipm",
+              structuredidentifier: structured_identifier,
+              si_aspect: si_aspect,
+              meeting_note: attr("meeting-note"),
+            )
+            ext.schema_version = nil
+            ext
+          end
+
+          def doctype
+            value = attr("doctype")
+            value = nil if value.nil? || value.empty? || value == "article"
+            return value if value && valid_doctype?(value)
+
+            configuration.default_doctype || "brochure"
+          end
+
+          def valid_doctype?(value)
+            types = configuration.doctypes
+            return false if types.nil?
+            return types.key?(value) if types.is_a?(Hash)
+
+            Array(types).include?(value)
+          end
+
+          def si_aspect
+            value = attr("si-aspect")
+            value.nil? || value.empty? ? nil : value
+          end
+
+          def structured_identifier
+            fields = {
+              docnumber: attr("docnumber"),
+              part: attr("partnumber"),
+              appendix: attr("appendix-id"),
+            }.reject { |_, value| value.nil? || value.empty? }
+            return nil if fields.empty?
+
+            ::Relaton::Bipm::StructuredIdentifier.new(**fields)
+          end
+
+          def csv_split(value)
+            return [] if value.nil? || value.empty?
+
+            value.split(/,\s*/).map(&:strip).reject(&:empty?)
+          end
+        end
+      end
+    end
+  end
+end
