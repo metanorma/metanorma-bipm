@@ -238,4 +238,17 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
 
     expect(xml).to include("<br/> “The second is the duration of")
   end
+
+  it "trims whitespace between text and a footnote" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      Term footnote:[A note.] and named footnote:note[Another note.] then footnote:note[].
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).not_to include(" <fn")
+    expect(xml).to match(/Term<fn/)
+    expect(xml).to match(/named<fn/)
+  end
 end

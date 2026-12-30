@@ -854,8 +854,9 @@ module Metanorma
               elsif child.is_a?(CORE::TextContent)
                 if state[:mode] != :index &&
                    (span = split_footnote(children, index))
-                  unless span[:prefix].empty?
-                    inline_markup_text(target, span[:prefix], state, at)
+                  prefix = span[:prefix].sub(/\s+\z/, "")
+                  unless prefix.empty?
+                    inline_markup_text(target, prefix, state, at)
                   end
                   emit_footnote_nodes(target, span[:nodes], span[:name], at)
                   unless span[:suffix].empty?
@@ -864,7 +865,11 @@ module Metanorma
                   end
                   skip_until = span[:last]
                 else
-                  inline_markup_text(target, child.text.to_s, state, at)
+                  text = child.text.to_s
+                  if footnote_node?(children[index + 1])
+                    text = text.sub(/\s+\z/, "")
+                  end
+                  inline_markup_text(target, text, state, at)
                 end
               elsif state[:mode] == :index
                 index_child(state, child, at)
