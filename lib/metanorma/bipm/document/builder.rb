@@ -16,8 +16,11 @@ module Metanorma
         autoload :Bibdata, "#{__dir__}/builder/bibdata"
 
         def build_body(root, body)
+          @named_footnote_nodes = {}
+          @named_footnote_sources = {}
           root.sections ||= S::Sections.new
           root.sections.clause ||= []
+          preload_bibliographies(root, body)
 
           body.each_with_index do |node, index|
             next if comment?(node)
@@ -25,7 +28,7 @@ module Metanorma
             at = "document/#{index}"
             case node
             when CORE::Bibliography
-              add_bibliography(root, node, at)
+              next
             when CORE::SectionElement
               add_section(root, node, at)
             when CORE::HeaderElement
@@ -62,6 +65,12 @@ module Metanorma
             lowergreek: false, lowerroman: true }
         end
 
+        # The percent-suffixed cross-reference tokens the BIPM flavor
+        # reads as xref flags.
+        def xref_flag_names
+          %w(pagenumber nosee nopage)
+        end
+
         private
 
         def published_stages
@@ -79,8 +88,27 @@ module Metanorma
             append(root, "annex", annex_section(node, path))
           when "bibliography"
             add_bibliography_section(root, node, path)
+            return
           else
             append(root.sections, "clause", clause_section(node, path))
+          end
+          flush_hoisted_sections(root)
+        end
+
+        # Include resolution nests a level-1 section under the enclosing
+        # level-1 section; in AsciiDoc an `[appendix]` heading after an
+        # appendix body closes the parent, so the included appendix is a
+        # sibling annex. The hoisted sections are appended after the
+        # section whose children named them.
+        def hoisted_section?(child, parent)
+          child.is_a?(CORE::SectionElement) &&
+            parent.is_a?(CORE::SectionElement) &&
+            section_style(child) == "appendix"
+        end
+
+        def flush_hoisted_sections(root)
+          while (hoisted = @hoisted_sections&.shift)
+            add_section(root, hoisted[0], hoisted[1])
           end
         end
 
@@ -113,12 +141,13 @@ module Metanorma
           section
         end
 
-        def clause_section(node, path)
+        def clause_section(node, path, toc: false)
           section = S::ClauseSection.new
           section.clause = []
           section_identity(section, node, obligation: "normative")
+          toc = true if section.type.to_s == "toc"
           section.title = section_title(node)
-          add_section_children(section, node, path, :clause)
+          add_section_children(section, node, path, toc ? :toc : :clause)
           section
         end
 
@@ -169,21 +198,20 @@ module Metanorma
             next if comment?(child)
 
             at = "#{path}/children/#{index}"
-            if child.is_a?(CORE::SectionElement) ||
+            if hoisted_section?(child, node)
+              (@hoisted_sections ||= []) << [child, at]
+            elsif child.is_a?(CORE::SectionElement) ||
                (child.is_a?(CORE::HeaderElement) && !child.document_title?)
               append(parent, "clause", subsection(child, at, kind))
             elsif child.is_a?(CORE::Bibliography)
               add_bibliography(@root, child, at)
-            elsif toc_section?(parent) && child.is_a?(CORE::ListBlock)
+            elsif kind == :toc && child.is_a?(CORE::ListBlock) &&
+                  child.marker_type == "unordered"
               wrap_toc_list(parent, child, at)
             else
               block(parent, child, at)
             end
           end
-        end
-
-        def toc_section?(section)
-          section.is_a?(S::ClauseSection) && section.type.to_s == "toc"
         end
 
         # A `[type=toc]` section's list is a table of contents: the legacy
@@ -199,7 +227,7 @@ module Metanorma
         def subsection(node, path, kind)
           case kind
           when :preface then preface_section(node, path)
-          when :annex then annex_section(node, path)
+          when :toc then clause_section(node, path, toc: true)
           else clause_section(node, path)
           end
         end
@@ -215,6 +243,17 @@ module Metanorma
         # records through the document's reference database (the source's
         # local relaton cache), the authored citation key carried as the
         # entry's anchor.
+        # Resolve the document's bibliography before the body: a
+        # cross-reference to a bibliography anchor becomes an eref with the
+        # entry's citeas, wherever the reference appears in the document.
+        def preload_bibliographies(root, body)
+          body.each_with_index do |node, index|
+            next unless node.is_a?(CORE::Bibliography)
+
+            add_bibliography(root, node, "document/#{index}")
+          end
+        end
+
         def add_bibliography(root, node, path)
           root.bibliography ||= S::BibliographySection.new
           root.bibliography.references ||= []
@@ -224,19 +263,127 @@ module Metanorma
             obligation: "informative",
           )
           section.title = section_title(node)
-          section.references = Array(node.entries).each_with_index.map do |entry, index|
+          entries = Array(node.entries).reject do |entry|
+            hidden_bibliography_entry?(entry)
+          end
+          section.references = entries.each_with_index.map do |entry, index|
             track_refid(entry.anchor_name)
             resolve_bibliography_entry(entry, "#{path}/#{index}")
           end
           append(root.bibliography, "references", section)
         end
 
+        def hidden_bibliography_entry?(entry)
+          entry.anchor_name.to_s.start_with?("(hidden)") ||
+            entry.document_id.to_s.start_with?("hidden(")
+        end
+
         def resolve_bibliography_entry(entry, path)
           unsupported(entry, path, "bibliographic URL") if entry.url
           item = bibliography_resolver.resolve(entry)
+          apply_reference_options(item, entry)
+          apply_bibliography_defaults(item)
           smartformat_bibliography_item(item)
           bibitems[entry.anchor_name.to_s] = item
           item
+        end
+
+        def apply_bibliography_defaults(item)
+          if Array(item.language).empty?
+            item.language = [document_language]
+          end
+          if Array(item.script).empty?
+            item.script = [document_script]
+          end
+        end
+
+        def document_script
+          script = @node&.attr("script").to_s
+          script.empty? ? @converter&.script.to_s : script
+        end
+
+        # The citation code options the unfetched reference renderer
+        # applies: suppress_identifier for dropid(), and the repository
+        # document identifier for repo:.
+        def apply_reference_options(item, entry)
+          code = @converter&.analyse_ref_code(entry.document_id.to_s) || {}
+          if code[:dropid]
+            item.suppress_identifier = true
+          end
+          if code[:type].to_s == "repo" && code[:key]
+            docid = ::Relaton::Bib::Docidentifier.new(
+              type: "repository", content: code[:key].to_s,
+            )
+            item.docidentifier = Array(item.docidentifier) + [docid]
+          end
+        end
+
+        # The citeas of a reference: the selected docidentifier content,
+        # with the BIPM-long docidentifier when the entry carries one.
+        def reference_citation(target)
+          item = bibitems[target.to_s]
+          return nil unless item
+
+          docid = select_bibitem_docidentifier(
+            item, reference_eref_style(target),
+          )
+          return nil unless docid
+
+          format_bibitem_docidentifier(docid)
+        end
+
+        def reference_eref_style(target)
+          item = bibitems[target.to_s]
+          return nil unless item
+
+          "BIPM-long" if Array(item.docidentifier).any? do |docid|
+            docid.type.to_s == "BIPM-long"
+          end
+        end
+
+        def select_bibitem_docidentifier(item, type = nil)
+          docids = Array(item.docidentifier)
+          docids = docids.select { |d| d.type.to_s == type } if type
+          language = document_language
+          docids.find { |d| d.type.to_s == "metanorma" } ||
+            docids.find { |d| d.primary && d.language.to_s == language } ||
+            docids.find { |d| d.primary && d.language.to_s.empty? } ||
+            docids.find { |d| d.primary } ||
+            docids.find { |d| d.type.to_s != "DOI" && d.language.to_s == language } ||
+            docids.find { |d| d.type.to_s != "DOI" && d.language.to_s.empty? } ||
+            docids.find { |d| d.type.to_s != "DOI" }
+        end
+
+        DOCID_PREFIX_OMISSIONS = %w(
+          ISO IEC IEV ITU W3C BIPM BIPM-long NIST BSI CEN EASC csd
+          metanorma repository metanorma-ordinal author-date title
+          biblio-tag-display
+        ).freeze
+
+        def format_bibitem_docidentifier(docid)
+          type = docid.type.to_s
+          content = docid.content.to_s
+          if type == "metanorma"
+            return /\A\d+\z/.match?(content) && !/\A\[.*\]\z/.match?(content) ?
+              "[#{content}]" : content
+          end
+          text = content
+          if !type.empty? && !DOCID_PREFIX_OMISSIONS.include?(type) &&
+             !/\A#{Regexp.escape(type)}\b/.match?(content)
+            text = "#{type} #{content}"
+          end
+          docid_nbsp(text)
+        end
+
+        def docid_nbsp(text)
+          text.split(/(<[^>]+>)/).map.with_index do |part, index|
+            index.even? ? part.gsub(" ", "\u00a0") : part
+          end.join
+        end
+
+        def document_language
+          language = @node&.attr("language").to_s
+          language.empty? ? @converter&.lang.to_s : language
         end
 
         def bibliography_resolver
@@ -319,39 +466,179 @@ module Metanorma
             width: node.width,
           )
           result.anchor = node.id if authored
-          name = title_text(node.title) if node.title
-          if name.nil? || name.empty?
+          name = table_name_element(node, path)
+          if name.nil?
             result.unnumbered = true
           else
-            result.name = C::Inline::NameWithIdElement.new(
-              id: "_#{Metanorma::Utils.random_uuid}", text: name,
-            )
+            result.name = name
           end
           unsupported(node, path, "table grid") if node.grid
-          unless Array(node.cols).empty?
-            result.colgroup = C::Tables::ColGroupElement.new(col: node.cols.map do |width|
-              C::Tables::ColElement.new(width: width)
-            end)
-          end
-          body = C::Tables::TableBodySection.new
+          table_colgroup(result, node)
+          rows = Array(node.rows)
+          header_count = table_header_rows(node, rows)
+          head_rows = rows[0, header_count]
+          body_rows = rows[header_count..].to_a
+          previous_columns = @table_columns
+          @table_columns = Array(node.cols).map(&:to_s)
           with_footnote_scope(Object.new) do
-            Array(node.rows).each_with_index do |row, i|
-              tr = C::Tables::TextTableRow.new(id: row.id)
-              Array(row.cells).each_with_index do |cell, j|
-                append_table_cell(tr, row, cell, "#{path}/#{i}/#{j}")
-              end
-              append(body, "tr", tr)
+            if head_rows.any?
+              result.thead = table_section(head_rows, node, path, 0,
+                                           header: true)
+            end
+            if body_rows.any?
+              result.tbody = table_section(body_rows, node, path, header_count,
+                                           header: false)
             end
           end
-          result.tbody = body
           result
+        ensure
+          @table_columns = previous_columns
+        end
+
+        def table_name_element(node, path)
+          title = substitute_attributes(node.title.to_s)
+          return nil if title.strip.empty?
+
+          name = C::Inline::NameWithIdElement.new(
+            id: "_#{Metanorma::Utils.random_uuid}",
+          )
+          inline_markup_text(name, title, new_markup_state, "#{path}/name")
+          name
+        end
+
+        def image_block(parent, node, path)
+          if node.link || node.float || node.role
+            unsupported(node, path, "linked, floating or styled image")
+          end
+          source = image_source(node)
+          media_type = image_type(source)
+          image = C::IdElements::Image.new(
+            id: id(node, "#{path}/image"),
+            source: image_uri(source, media_type),
+            type: media_type,
+            filename: source, alt: node.alt,
+            width: node.width || "auto",
+            height: node.height || "auto",
+          )
+          figure = C::AncillaryBlocks::FigureBlock.new(
+            id: id(node, "#{path}/figure"), image: image,
+          )
+          caption = title_text(node.caption || node.title)
+          if caption.empty? || unnumbered_image?(node)
+            figure.unnumbered = true
+          else
+            figure.name = C::Inline::NameWithIdElement.new(
+              id: "_#{Metanorma::Utils.random_uuid}", text: caption,
+            )
+          end
+          append(parent, "figure", figure)
+        end
+
+        def unnumbered_image?(node)
+          node.attr("unnumbered").to_s == "true" ||
+            node.attr("style").to_s.include?("%unnumbered")
+        end
+
+        # The legacy table colgroup is emitted only for an explicit numeric
+        # column specification (`cols="2,1"`).
+        def table_colgroup(result, node)
+          cols = Array(node.cols).map(&:to_s)
+          return unless cols.size > 1 && cols.all? { |col| /\A\d+\z/.match?(col) }
+
+          result.colgroup = C::Tables::ColGroupElement.new(col: cols.map do |width|
+            C::Tables::ColElement.new(width: width)
+          end)
+        end
+
+        # The header rows: a table with the header option, or the AsciiDoc
+        # implicit header row separated from the body by a blank line.
+        def table_header_rows(node, rows)
+          return 0 if rows.empty?
+
+          options = node.attr("options").to_s.split(",").map(&:strip)
+          return 1 if options.include?("header") ||
+            node.attr("style").to_s == "header"
+          return 0 if rows.size < 2
+
+          first_line = row_first_line(rows[0])
+          second_line = row_first_line(rows[1])
+          return 0 if first_line.nil? || second_line.nil?
+
+          second_line - first_line > 1 ? 1 : 0
+        end
+
+        def row_first_line(row)
+          Array(row.cells).filter_map { |cell| cell.source_line }.min
+        end
+
+        def table_section(rows, node, path, offset, header:)
+          section = header ? C::Tables::TableHeadSection.new :
+            C::Tables::TableBodySection.new
+          rows.each_with_index do |row, i|
+            row_index = offset + i
+            tr = C::Tables::TextTableRow.new(
+              id: id(row, "#{path}/row/#{row_index}"),
+            )
+            column = 0
+            Array(row.cells).each_with_index do |cell, j|
+              append_table_cell(tr, row, cell,
+                                "#{path}/#{row_index}/#{j}",
+                                header: header, column: column)
+              column += cell.colspan.to_i.positive? ? cell.colspan.to_i : 1
+            end
+            append(section, "tr", tr)
+          end
+          section
+        end
+
+        # The AsciiDoc column specification of a table column (`2`, `^`,
+        # `1a`, `^1a`): the alignment and cell style it gives the column's
+        # cells that carry no specifier of their own.
+        def column_spec(column)
+          column.nil? || @table_columns.nil? ? "" :
+            @table_columns[column].to_s
+        end
+
+        def column_alignment(column)
+          token = column_spec(column).sub(/\A\.[<^>]/, "")
+          case token[/[<>^]/]
+          when "<" then "left"
+          when "^" then "center"
+          when ">" then "right"
+          end
+        end
+
+        COLUMN_CELL_STYLES = { "a" => "asciidoc", "h" => "h" }.freeze
+
+        def column_style(column)
+          COLUMN_CELL_STYLES[column_spec(column)[/([a-z])\z/, 1]]
+        end
+
+        def table_cell_style(cell, column)
+          style = cell.style.to_s
+          style.empty? ? column_style(column).to_s : style
         end
 
         # The typographic substitutions the legacy text cleanup applies to
         # every text node; the source's `&nbsp;` entity is a plain space in
-        # the semantic XML.
+        # the semantic XML, and the escaped plus of ion charges (`\+`) is a
+        # plain plus.
         def smart_text(text)
-          super(text.to_s.gsub("&nbsp;", " "))
+          super(text.to_s.gsub("&nbsp;", " ").gsub("\\+", "+"))
+        end
+
+        # The AsciiMath source escapes a literal plus with a backslash
+        # (`stem:["Hg"^\+]`); the escaped character reaches the notation
+        # parser as the plain character.
+        def stem_element(node, block, path)
+          if node.is_a?(CORE::StemElement) &&
+             node.content.to_s.include?("\\+")
+            node = CORE::StemElement.new(
+              content: node.content.to_s.gsub("\\+", "+"),
+              stem_type: node.stem_type,
+            )
+          end
+          super
         end
 
         # The BIPM source writes its TOC tabs as `pass:[<tab/>]` raw inline
@@ -360,9 +647,143 @@ module Metanorma
         def inline(parent, node, path)
           if node.is_a?(CORE::RawInlineElement)
             raw_inline(parent, node, path)
+          elsif node.is_a?(CORE::FootnoteElement) &&
+                reuse_named_footnote(parent, node, path)
+            nil
+          elsif typed_index_xref?(node)
+            emit_index_xref(parent, node.content.to_s, path,
+                            also: index_xref_also(node))
+          elsif typed_index_term?(node)
+            emit_typed_index(parent, node, path)
           else
             super
           end
+        end
+
+        # A footnote the source front end parsed as an element: a named
+        # definition is recorded so a later reference (`footnote:name[]`)
+        # repeats its content, as the legacy parser resolves the named
+        # footnote reference to the definition's text.
+        def reuse_named_footnote(parent, node, path)
+          name = node.target.to_s
+          content = node.content.to_s
+          unless name.empty?
+            unless content.strip.empty?
+              (@named_footnote_sources ||= {})[name] = content
+              return false
+            end
+
+            if (nodes = @named_footnote_nodes&.[](name))
+              emit_footnote_nodes(parent, nodes, name, path)
+              return true
+            end
+            if (source = @named_footnote_sources&.[](name))
+              emit_footnote(parent, source, path, name: name)
+              return true
+            end
+          end
+          false
+        end
+
+        INDEX_TERM_FORMATS = %w[index-visible index-concealed
+                                 index-range].freeze
+
+        def typed_index_term?(node)
+          node.is_a?(CORE::InlineElement) &&
+            INDEX_TERM_FORMATS.include?(node.resolve_format_type)
+        end
+
+        # A typed index term the source front end carries: its term text is
+        # split into the comma-separated levels (the quotes around a level
+        # removed) and its inline markup (stems) kept in the level; a
+        # visible term stays in the text.
+        def emit_typed_index(parent, node, path)
+          levels, used = typed_index_levels(node, path)
+          return unless used[0]
+
+          emit_visible_index_term(
+            parent, levels, used,
+            node.resolve_format_type == "index-visible" ? :double : :triple
+          )
+          index = C::EmptyElements::IndexElement.new
+          index.to = node.target.to_s unless node.target.to_s.empty?
+          index.primary = levels[0]
+          index.secondary = levels[1] if used[1]
+          index.tertiary = levels[2] if used[2]
+          append(parent, "index", index)
+        end
+
+        def typed_index_levels(node, path)
+          state = {
+            level: 0, depth: 0, quote: nil, buffer: +"",
+            levels: [C::EmptyElements::IndexTermText.new], started: [false],
+          }
+          children = Array(node.children)
+          if children.empty?
+            typed_index_text(node.content.to_s, state, path)
+          else
+            children.each_with_index do |child, index|
+              at = "#{path}/#{index}"
+              if child.is_a?(CORE::TextContent)
+                typed_index_text(child.text.to_s, state, path)
+              else
+                flush_term_text(state)
+                container = index_term_container(state)
+                inline(container, child, at)
+                state[:started][state[:level]] = true
+              end
+            end
+          end
+          flush_term_text(state, final: true)
+          [state[:levels], state[:started]]
+        end
+
+        # The comma levels and nested stems of a typed index term's text:
+        # the same rules as the source-markup scanner (quotes protect
+        # commas, parenthesised text stays in its level).
+        def typed_index_text(text, state, path)
+          scanner = StringScanner.new(text.to_s)
+          until scanner.eos?
+            if scanner.check(STEM_TOKEN)
+              token = scanner.scan(STEM_TOKEN)
+              flush_term_text(state)
+              content = token[/\Astem:\[(.*)\]\z/m, 1]
+              emit_stem(index_term_container(state), content, path)
+              state[:started][state[:level]] = true
+              next
+            end
+
+            ch = scanner.getch
+            if ch == "("
+              state[:depth] += 1
+              state[:buffer] << ch
+            elsif ch == ")"
+              state[:depth] -= 1 if state[:depth].positive?
+              state[:buffer] << ch
+            elsif ch == "," && state[:depth].zero? && state[:quote].nil? &&
+                  state[:level] < 2
+              flush_term_text(state, final: true)
+              state[:level] += 1
+              state[:levels][state[:level]] ||=
+                C::EmptyElements::IndexTermText.new
+              state[:started][state[:level]] ||= false
+            else
+              track_term_quote(state, ch)
+              state[:buffer] << ch
+            end
+          end
+        end
+
+        # The AsciiDoc source front end resolves the `index:see[...]` macro
+        # to a typed inline element; its target selects the cross-reference
+        # kind (`see` is an index see reference, any other `seealso`).
+        def typed_index_xref?(node)
+          node.is_a?(CORE::InlineElement) &&
+            node.resolve_format_type == "index"
+        end
+
+        def index_xref_also(node)
+          node.target.to_s == "see" ? "false" : "true"
         end
 
         def raw_inline(parent, node, path)
@@ -383,7 +804,7 @@ module Metanorma
         # (`index:see[primary,target]`), bookmarks (`[[anchor]]`), and the
         # inline stem macro in titles. The markup becomes the document
         # model's inline elements; the text around it stays text.
-        MARKUP_TOKEN = /\(\(\(|\(\(|index-range:[A-Za-z0-9_.:-]+\[|index:see\[[^\]]*\]|\[\[[^\[\]]+\]\]|stem:\[(?:[^\[\]]|\[[^\[\]]*\])*\]|\]/m
+        MARKUP_TOKEN = /\(\(\(|\(\(|footnote:[A-Za-z0-9_-]*\[(?:[^\[\]]|\[[^\[\]]*\])*\]|index-range:[A-Za-z0-9_.:-]+\[|index:see\[[^\]]*\]|\[\[[^\[\]]+\]\]|stem:\[(?:[^\[\]]|\[[^\[\]]*\])*\]|\]/m
         STEM_TOKEN = /stem:\[(?:[^\[\]]|\[[^\[\]]*\])*\]/m
         INDEX_CLOSERS = { triple: ["))", 2], double: [")", 1] }.freeze
 
@@ -409,10 +830,34 @@ module Metanorma
             inline_markup_text(target, text.to_s, new_markup_state, path) unless text.nil?
           else
             state = new_markup_state
+            skip_until = nil
             children.each_with_index do |child, index|
+              next if skip_until && index <= skip_until
+
               at = "#{path}/#{index}"
-              if child.is_a?(CORE::TextContent)
-                inline_markup_text(target, child.text.to_s, state, at)
+              if (repair = repair_legacy_index(child, children[index + 1]))
+                state[:range_targets] << { target: child.target, used: false }
+                inline_markup_text(target, repair[0], state, at)
+                unless repair[1].empty?
+                  inline_markup_text(target, repair[1], state,
+                                     "#{path}/#{index + 1}")
+                end
+                skip_until = index + 1
+              elsif child.is_a?(CORE::TextContent)
+                if state[:mode] != :index &&
+                   (span = split_footnote(children, index))
+                  unless span[:prefix].empty?
+                    inline_markup_text(target, span[:prefix], state, at)
+                  end
+                  emit_footnote_nodes(target, span[:nodes], span[:name], at)
+                  unless span[:suffix].empty?
+                    inline_markup_text(target, span[:suffix], state,
+                                       "#{path}/#{span[:last]}/suffix")
+                  end
+                  skip_until = span[:last]
+                else
+                  inline_markup_text(target, child.text.to_s, state, at)
+                end
               elsif state[:mode] == :index
                 index_child(state, child, at)
               else
@@ -425,6 +870,100 @@ module Metanorma
             end
             flush_markup_state(target, state, path)
           end
+        end
+
+        # The source front end truncates an `index-range:target[...]` macro
+        # whose term nests a bracket macro (a stem) at the inner `]`: the
+        # element keeps the markup up to that bracket and the next text
+        # run keeps the closers and the macro's closing `]`. Joining them
+        # restores the legacy markup for the scanner.
+        def repair_legacy_index(node, following)
+          return nil unless node.is_a?(CORE::InlineElement)
+          return nil unless node.resolve_format_type == "index-range"
+          return nil unless following.is_a?(CORE::TextContent)
+
+          content = node.content.to_s
+          return nil unless content.include?("((") &&
+            content.count("[") > content.count("]")
+
+          match = /\A([^\]]*\])(.*)\z/m.match(following.text.to_s)
+          return nil unless match
+
+          [content + "]" + match[1][0...-1], match[2]]
+        end
+
+        # The source front end leaves a `footnote:name[content]` whose
+        # content nests markup (a stem, a cross-reference) as literal text
+        # in the opening text run, with the nested markup and the closing
+        # run as following siblings. The footnote's content is rebuilt from
+        # the sibling nodes between the opener and its matching `]`.
+        FOOTNOTE_OPENER = /footnote:([A-Za-z0-9_-]*)\[/m
+
+        def split_footnote(children, index)
+          child = children[index]
+          return nil unless child.is_a?(CORE::TextContent)
+
+          text = child.text.to_s
+          position = 0
+          while (match = FOOTNOTE_OPENER.match(text, position))
+            after = match.end(0)
+            tail = text[after..] || ""
+            balance = 1 + tail.count("[") - tail.count("]")
+            return collect_split_footnote(children, index, text, match) if balance.positive?
+
+            position = after
+          end
+          nil
+        end
+
+        def collect_split_footnote(children, index, text, match)
+          name = match[1]
+          prefix = text[0...match.begin(0)]
+          balance = 1
+          nodes = []
+          buffer = +""
+          last = index
+          suffix = +""
+          found = false
+          current = text[match.end(0)..] || ""
+          loop do
+            stop = false
+            current.each_char.with_index do |ch, position|
+              if ch == "["
+                balance += 1
+                buffer << ch
+              elsif ch == "]"
+                balance -= 1
+                if balance.zero?
+                  suffix = current[(position + 1)..] || ""
+                  found = true
+                  stop = true
+                  break
+                end
+                buffer << ch
+              else
+                buffer << ch
+              end
+            end
+            nodes << CORE::TextContent.new(text: buffer.dup) unless buffer.empty?
+            buffer = +""
+            break if stop
+
+            last += 1
+            break if last >= children.length
+
+            nxt = children[last]
+            if nxt.is_a?(CORE::TextContent)
+              current = nxt.text.to_s
+            else
+              nodes << nxt
+              current = ""
+            end
+          end
+          return nil unless found
+
+          { prefix: prefix, name: name, nodes: nodes, suffix: suffix,
+            last: last }
         end
 
         def new_markup_state
@@ -561,8 +1100,75 @@ module Metanorma
             emit_index_xref(target, Regexp.last_match(1), path)
           when /\A\[\[(.+)\]\]\z/
             emit_bookmark(target, Regexp.last_match(1), path)
+          when /\Afootnote:([A-Za-z0-9_-]*)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\z/m
+            emit_footnote(target, Regexp.last_match(2), path,
+                          name: Regexp.last_match(1))
           when /\Astem:\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\z/m
             emit_stem(target, Regexp.last_match(1), path)
+          end
+        end
+
+        # A footnote the source front end left as literal text (a note
+        # carrying nested markup in a table cell or list item): its content
+        # is parsed through the source front end into the footnote's
+        # paragraph. A named footnote's content is remembered so a later
+        # reference to the name repeats it.
+        def emit_footnote(target, content, path, name: nil)
+          if content.to_s.strip.empty?
+            emit_named_footnote_reuse(target, name, path)
+            return
+          end
+
+          @named_footnote_sources ||= {}
+          @named_footnote_sources[name] = content.to_s unless name.to_s.empty?
+          fn = C::Inline::FnElement.new(
+            id: "_#{Metanorma::Utils.random_uuid}",
+          )
+          core = ::Metanorma::Document::Builder::Source.parse(
+            content.to_s, format: :asciidoc
+          )
+          blocks = Array(core.children).reject do |child|
+            child.is_a?(CORE::HeaderElement) || comment?(child)
+          end
+          if blocks.any? &&
+             blocks.all? { |child| child.is_a?(CORE::ParagraphBlock) }
+            blocks.each_with_index do |para, index|
+              append(fn, "p",
+                     paragraph(para, "#{path}/fn/#{index}", authored: false))
+            end
+          else
+            para = CORE::ParagraphBlock.new(content: content.to_s)
+            append(fn, "p", paragraph(para, "#{path}/fn", authored: false))
+          end
+          fn.reference = footnote_reference(fn)
+          append(target, "fn", fn)
+        end
+
+        # A footnote built from the sibling nodes its source markup spans
+        # (the opener and closer are literal text runs around the nested
+        # inline markup).
+        def emit_footnote_nodes(target, nodes, name, path)
+          unless name.to_s.empty?
+            (@named_footnote_nodes ||= {})[name.to_s] = nodes
+          end
+          fn = C::Inline::FnElement.new(
+            id: "_#{Metanorma::Utils.random_uuid}",
+          )
+          para = CORE::ParagraphBlock.new
+          append(fn, "p",
+                 paragraph(para, "#{path}/fn/#{fn.id}", authored: false,
+                                                      children: nodes))
+          fn.reference = footnote_reference(fn)
+          append(target, "fn", fn)
+        end
+
+        def emit_named_footnote_reuse(target, name, path)
+          return if name.to_s.empty?
+
+          if (nodes = @named_footnote_nodes&.[](name))
+            emit_footnote_nodes(target, nodes, name, path)
+          elsif (source = @named_footnote_sources&.[](name))
+            emit_footnote(target, source, path, name: name)
           end
         end
 
@@ -596,11 +1202,11 @@ module Metanorma
         # `index:see[primary,target]` (and the secondary/tertiary forms):
         # the index cross-reference the legacy macro emits. The positional
         # arguments are comma-separated; the last is the target term.
-        def emit_index_xref(target, content, path)
+        def emit_index_xref(target, content, path, also: "false")
           fields = split_top_level_commas(content).map { |field| unquote(field) }
           return if fields.empty?
 
-          xref = C::ReferenceElements::IndexXrefElement.new(also: "false")
+          xref = C::ReferenceElements::IndexXrefElement.new(also: also)
           xref.primary = plain_index_term(fields[0])
           xref.target = plain_index_term(fields.last)
           if fields.size > 2
@@ -729,18 +1335,257 @@ module Metanorma
         # form as a raw pass block rather than a stem block. The block is a
         # formula: the AsciiMath source in the block's own stem vocabulary.
         def block(parent, node, path)
-          if node.is_a?(CORE::PassBlock)
+          if node.is_a?(CORE::ListBlock)
+            if (target = nested_list_target(parent, node))
+              list_block(target, node, path)
+            elsif (previous = mergeable_list(parent, node))
+              merge_list_block(previous, node, path)
+            else
+              super
+            end
+          elsif node.is_a?(CORE::PassBlock)
             pass_formula_block(parent, node, path)
           elsif node.is_a?(CORE::ParagraphBlock)
-            p = paragraph(node, path)
-            if index_only_paragraph?(p)
-              place_index_terms(parent, p)
+            if variant_title_paragraph?(node)
+              append(parent, "variant-title",
+                     variant_title_element(node, path))
             else
-              append(parent, "p", p)
+              p = paragraph(node, path)
+              if index_only_paragraph?(p)
+                place_index_terms(parent, p)
+              else
+                append(parent, "p", p)
+              end
             end
           else
             super
           end
+        end
+
+        def paragraph(node, path, authored: true, children: nil)
+          para = super
+          alignment = node.attr("align").to_s
+          para.alignment = alignment unless alignment.empty?
+          para
+        end
+
+        # Legacy id_attr: an authored block anchor is the element's
+        # `anchor`, while its id is a generated UUID.
+        def container_block(parent, node, path)
+          authored = node.id.to_s
+          result = super
+          apply_block_anchor(result, authored)
+        end
+
+        def apply_block_anchor(result, authored)
+          return result if authored.empty?
+          return result unless result.id.to_s == authored
+          return result unless result.is_a?(C::AncillaryBlocks::ExampleBlock) ||
+            result.is_a?(C::AncillaryBlocks::FigureBlock) ||
+            result.is_a?(C::MultiParagraph::QuoteBlock)
+
+          result.anchor = authored
+          result.id = "_#{Metanorma::Utils.random_uuid}"
+          result
+        end
+
+        ORDERED_LIST_TYPES = {
+          "arabic" => "arabic",
+          "loweralpha" => "alphabet",
+          "upperalpha" => "alphabet_upper",
+          "lowerroman" => "roman",
+          "upperroman" => "roman_upper",
+        }.freeze
+
+        def definition_list_block(parent, node, path)
+          list = C::Lists::DefinitionList.new(id: id(node, path))
+          Array(node.items).each_with_index do |item, i|
+            terms = Array(item.terms)
+            terms = [item.term] if terms.empty?
+            terms.each_with_index do |term, j|
+              # The parsed term children belong to the item's first term.
+              children = j.zero? ? Array(item.term_children) : []
+              dt = definition_term_element(term, item,
+                                           "#{path}/#{i}/dt/#{j}",
+                                           children: children)
+              append(list, "dt", dt)
+            end
+            dd = C::Lists::DdElement.new(
+              id: id(item, "#{path}/#{i}/dd"),
+            )
+            definitions = Array(item.definitions)
+            if definitions.empty? && !Array(item.definition_children).empty?
+              definitions = [""]
+            end
+            definitions.each_with_index do |text, j|
+              para = definition_paragraph(item, text, j)
+              append(dd, "p",
+                     paragraph(para, "#{path}/#{i}/#{j}", authored: false))
+            end
+            block(dd, item.nested, "#{path}/#{i}/nested") if item.nested
+            Array(item.attached_children).each_with_index do |child, j|
+              block(dd, child, "#{path}/#{i}/attached/#{j}")
+            end
+            append(list, "dd", dd)
+          end
+          append(parent, "dl", list)
+        end
+
+        # A definition term is AsciiDoc inline content. The parsed term
+        # children the source front end supplies carry the inline markup
+        # (nested emphasis, formatted text); the flattened term string,
+        # parsed again, is the fallback.
+        def definition_term_element(term, item, path, children: [])
+          dt = C::Lists::DtElement.new
+          if @in_definitions
+            dt.id = "_#{Metanorma::Utils.random_uuid}"
+            dt.anchor = unique_anchor("symbol", term)
+          end
+          children = parsed_term_children(term) if children.empty?
+          if children.empty?
+            append(dt, "#text", smart_text(term.to_s))
+          else
+            inline_content(dt, item, path, children: children)
+          end
+          dt
+        end
+
+        def parsed_term_children(term)
+          core = ::Metanorma::Document::Builder::Source.parse(
+            term.to_s, format: :asciidoc
+          )
+          para = Array(core.children).find do |child|
+            child.is_a?(CORE::ParagraphBlock)
+          end
+          para ? Array(para.children) : []
+        end
+
+        def list_block(parent, node, path)
+          list = super
+          if list.is_a?(C::Lists::OrderedList)
+            style = node.attr("style").to_s.downcase
+            type = ORDERED_LIST_TYPES[style]
+            list.type = type if type
+            list.type ||= "arabic"
+            start = node.attr("start").to_s
+            list.start = start unless start.empty?
+          end
+          (@list_depths ||= {}.compare_by_identity)[list] =
+            list_marker_depth(node)
+          list
+        end
+
+        # The legacy list omits an empty class attribute on an ordered list
+        # whose source carries no role.
+        def apply_list_attributes(list, node)
+          super
+          if list.is_a?(C::Lists::OrderedList) &&
+             list.class_attr.to_s.empty?
+            list.class_attr = nil
+          end
+          list
+        end
+
+        # The source front end leaves a nested list separated from its
+        # parent item by a blank line (`*` item, then `**` items) as a
+        # sibling list block; the item markers carry the nesting level, so
+        # the deeper list is attached to the last item of the preceding
+        # list, as the legacy parser nests it.
+        def list_marker_depth(node)
+          marker = Array(node.items).first&.marker.to_s
+          match = /\A([*.\-])\1*/.match(marker)
+          match ? match[0].length : 1
+        end
+
+        def nested_list_target(parent, node)
+          depth = list_marker_depth(node)
+          return nil if depth <= 1
+
+          _name, previous = ordered_elements(parent).last
+          return nil unless previous.is_a?(C::Lists::UnorderedList)
+
+          list = trailing_list(previous)
+          depths = @list_depths ||= {}.compare_by_identity
+          return nil unless depths[list].to_i == depth - 1
+
+          Array(list.listitem).last
+        end
+
+        def trailing_list(list)
+          current = list
+          loop do
+            item = Array(current.listitem).last
+            break unless item
+
+            nested = (Array(item.unordered_lists) +
+                      Array(item.ordered_lists)).last
+            break unless nested
+
+            current = nested
+          end
+          current
+        end
+
+        # Consecutive top-level lists of the same kind are one AsciiDoc list
+        # even when a nested list or a blank line splits them in the source
+        # front end's model; their items join the preceding list.
+        def mergeable_list(parent, node)
+          return nil unless %w[unordered ordered].include?(node.marker_type)
+          return nil unless list_marker_depth(node) == 1
+          return nil unless node.id.to_s.empty? && node.title.to_s.empty?
+          return nil unless node.attr("style").to_s.empty?
+          return nil unless node.attr("start").to_s.empty?
+          return nil unless node.attr("role").to_s.empty?
+
+          _name, previous = ordered_elements(parent).last
+          return nil unless previous
+
+          depths = @list_depths ||= {}.compare_by_identity
+          return nil unless depths[previous] == 1
+
+          ordered = node.marker_type == "ordered"
+          expected = ordered ? C::Lists::OrderedList : C::Lists::UnorderedList
+          previous.is_a?(expected) ? previous : nil
+        end
+
+        def merge_list_block(list, node, path)
+          Array(node.items).each_with_index do |item, i|
+            at = "#{path}/items/#{i}"
+            li = C::Lists::ListItem.new
+            if item.id && !item.id.to_s.empty?
+              li.id = "_#{Metanorma::Utils.random_uuid}"
+              li.anchor = item.id
+            end
+            inlines, blocks = Array(item.children).partition do |child|
+              inline_child?(child)
+            end
+            unless inlines.empty?
+              append(li, "p",
+                     paragraph(item, "#{at}/p", authored: false,
+                                                children: inlines))
+            end
+            blocks.each_with_index do |child, j|
+              block(li, child, "#{at}/blocks/#{j}")
+            end
+            block(li, item.nested_list, "#{at}/nested") if item.nested_list
+            append(list, "li", li)
+          end
+          list
+        end
+
+        def variant_title_paragraph?(node)
+          role = node.attr("role").to_s
+          style = node.attr("style").to_s
+          (role.split(/[\s,]/) + style.split(/[\s,]/))
+            .any? { |token| token.sub(/\A\./, "") == "variant-title" }
+        end
+
+        def variant_title_element(node, path)
+          element = C::Inline::VariantTitleElement.new(id: id(node, path))
+          type = node.attr("type").to_s
+          element.type = type unless type.empty?
+          inline_content(element, node, path)
+          element
         end
 
         # The legacy index cleanup removes a paragraph that holds only index
@@ -811,13 +1656,14 @@ module Metanorma
           append(parent, "formula", formula)
         end
 
-        def append_table_cell(tr, row, cell, path)
-          style = cell.style.to_s
-          header = cell.header || row.header || style == "header"
+        def append_table_cell(tr, row, cell, path, header: false, column: nil)
+          style = table_cell_style(cell, column)
+          header ||= cell.header || style == "h"
           klass = header ? C::Tables::HeaderTableCell : C::Tables::TextTableCell
-          td = klass.new(id: cell.id, colspan: cell.colspan,
+          td = klass.new(id: id(cell, path), colspan: cell.colspan,
                          rowspan: cell.rowspan,
-                         align: cell.alignment || "left",
+                         align: cell.alignment || column_alignment(column) ||
+                           "left",
                          valign: cell.vertical_alignment || "top")
           if ASCII_DOC_CELL_STYLES.include?(style)
             asciidoc_cell(td, cell, path)
@@ -946,18 +1792,38 @@ module Metanorma
             return
           end
 
-          core = ::Metanorma::Document::Builder::Source.parse(
-            source, format: :asciidoc,
-                    base_dir: @node&.attr("docdir"), resolve_includes: false,
-          )
-          Array(core.children).each_with_index do |child, index|
-            at = "#{path}/#{index}"
-            if child.is_a?(CORE::ParagraphBlock)
-              append(td, "p", paragraph(child, at))
-            else
-              block(td, child, at)
+          if block_asciidoc_cell?(cell, source)
+            core = ::Metanorma::Document::Builder::Source.parse(
+              "#{source}\n", format: :asciidoc,
+              base_dir: @node&.attr("docdir"), resolve_includes: false,
+            )
+            Array(core.children).each_with_index do |child, index|
+              at = "#{path}/#{index}"
+              if child.is_a?(CORE::ParagraphBlock)
+                append(td, "p", paragraph(child, at))
+              else
+                block(td, child, at)
+              end
             end
+          else
+            # The AsciiDoc style cell's inline content is one paragraph, as
+            # the legacy front end renders it.
+            append(td, "p",
+                   paragraph(cell, "#{path}/p", authored: false,
+                                   children: Array(cell.children)))
           end
+        end
+
+        # An AsciiDoc table cell holding block content (an image macro,
+        # blocks with an attribute list): the Ceradoc CoreModel keeps only
+        # the cell's source text. A cell of inline content carries its
+        # inline children (formatted text, hard line breaks).
+        def block_asciidoc_cell?(cell, source)
+          children = Array(cell.children)
+          return false unless children.empty? ||
+            (children.size == 1 && children.first.is_a?(CORE::TextContent))
+
+          source.match?(/(\A|\n)\s*(\[|image::|include::|\.{4,}|={4,}|-{3,})/)
         end
       end
     end
