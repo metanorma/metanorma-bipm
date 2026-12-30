@@ -872,7 +872,7 @@ module Metanorma
                 inline(target, child, at)
                 if child.is_a?(CORE::HardLineBreakElement) &&
                    children[index + 1].is_a?(CORE::TextContent)
-                  append(target, "#text", " ")
+                  append_markup_text(target, " ")
                 end
               end
             end

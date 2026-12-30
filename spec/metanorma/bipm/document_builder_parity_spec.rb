@@ -226,4 +226,16 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
       %r{</li>\s*</ol>\s*<ol [^>]*type="alphabet_upper"}m,
     )
   end
+
+  it "keeps an opening quote after a hard line break" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      . The SI unit of time is defined as follows: +
+      "The second is the duration of stem:[9192631770] periods".
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include("<br/> “The second is the duration of")
+  end
 end
