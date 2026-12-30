@@ -37,6 +37,16 @@ module IsoDoc
           citeas = e["citeas"]
           citeas and e.replace(citeas)
         end
+        # The formatted legacy XML indents MathML children, so flattening
+        # its text separates each token; the compact model XML carries no
+        # indentation, so space the MathML tokens here as well.
+        c.xpath(ns(".//stem")).each do |stem|
+          text = stem.xpath(".//text()").filter_map do |t|
+            stripped = t.text.strip
+            stripped unless stripped.empty?
+          end.join(" ")
+          stem.replace(text_node_xml(text))
+        end
         c.text.gsub(/\s+/, " ").strip
       end
 

@@ -1309,4 +1309,31 @@ RSpec.describe IsoDoc::Bipm do
     expect(xrefs.first.text).to include("Chapter 1")
     expect(xrefs.first.text).not_to include("Paragraph")
   end
+
+  it "spaces compact MathML tokens when flattening a clause title" do
+    input = <<~INPUT
+      <iso-standard xmlns="http://riboseinc.com/isoxml">
+        <bibdata>
+          <language>en</language>
+          <script>Latn</script>
+        </bibdata>
+        <sections>
+          <clause id="A">
+            <title>Clause A</title>
+            <clause id="B" unnumbered="true">
+              <title>Value of <stem block="false" type="MathML"><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false"><msub><mi>g</mi><mtext>n</mtext></msub></math><asciimath>g_{"n"}</asciimath></stem> (CGPM DECL)</title>
+              <p>Text.</p>
+            </clause>
+            <p><xref target="B"/></p>
+          </clause>
+        </sections>
+      </iso-standard>
+    INPUT
+    out = IsoDoc::Bipm::PresentationXMLConvert
+      .new(presxml_options)
+      .convert("test", input, true)
+    xref = Moxml.parse(out)
+      .at_xpath("//*[local-name() = 'fmt-xref'][@target = 'B']")
+    expect(xref.text).to include('Value of g n g_{"n"} (CGPM DECL)')
+  end
 end
