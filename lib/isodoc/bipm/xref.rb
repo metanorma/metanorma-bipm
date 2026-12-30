@@ -41,13 +41,22 @@ module IsoDoc
         # its text separates each token; the compact model XML carries no
         # indentation, so space the MathML tokens here as well.
         c.xpath(ns(".//stem")).each do |stem|
-          text = stem.xpath(".//text()").filter_map do |t|
-            stripped = t.text.strip
-            stripped unless stripped.empty?
-          end.join(" ")
+          text = stem_words(stem).join(" ")
           stem.replace(text_node_xml(text))
         end
         c.text.gsub(/\s+/, " ").strip
+      end
+
+      def stem_words(node, words = [])
+        node.children.each do |child|
+          if child.text?
+            stripped = child.text.strip
+            words << stripped unless stripped.empty?
+          elsif child.element?
+            stem_words(child, words)
+          end
+        end
+        words
       end
 
       # Index markers become bookmarks; label them with the enclosing
