@@ -204,4 +204,26 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     expect(xml).not_to include("\\+")
     expect(xml).not_to include('class=""')
   end
+
+  it "keeps a styled deeper list as a sibling list and renders title emphasis" do
+    adoc = HEADER + <<~ADOC
+      == CCDS, 1970 (_In_ CIPM, 1970)
+
+      ____
+
+      [start=4]
+      . Placeholder
+
+      [upperalpha]
+      .. Definitions of the mechanical units:
+      .. Second item.
+      ____
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include("CCDS, 1970 (<em>In</em> CIPM, 1970)")
+    expect(xml).to match(
+      %r{</li>\s*</ol>\s*<ol [^>]*type="alphabet_upper"}m,
+    )
+  end
 end

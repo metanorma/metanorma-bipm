@@ -181,14 +181,22 @@ module Metanorma
         end
 
         def section_title(node)
+          element = C::Inline::TitleWithAnnotationElement.new(
+            id: "_#{Metanorma::Utils.random_uuid}",
+          )
+          title_nodes = node.is_a?(CORE::Bibliography) ? [] : Array(node.title_children)
+          unless title_nodes.empty?
+            inline_content(element, node, "title", children: title_nodes)
+            return nil if empty_title?(element)
+
+            return element
+          end
+
           title = node.title.to_s
           title = attribute_value(node, "title").to_s if title.empty?
           value = substitute_attributes(title)
           return nil if value.strip.empty?
 
-          element = C::Inline::TitleWithAnnotationElement.new(
-            id: "_#{Metanorma::Utils.random_uuid}",
-          )
           inline_markup_text(element, value, new_markup_state, "title")
           element
         end
@@ -1472,6 +1480,8 @@ module Metanorma
           end
           (@list_depths ||= {}.compare_by_identity)[list] =
             list_marker_depth(node)
+          (@list_last_lines ||= {}.compare_by_identity)[list] =
+            Array(node.items).last&.source_line
           list
         end
 
@@ -1505,10 +1515,25 @@ module Metanorma
           return nil unless previous.is_a?(C::Lists::UnorderedList)
 
           list = trailing_list(previous)
+          return nil if separate_styled_list?(list, node)
+
           depths = @list_depths ||= {}.compare_by_identity
           return nil unless depths[list].to_i == depth - 1
 
           Array(list.listitem).last
+        end
+
+        # A deeper-marker list introduced by its own block attribute list
+        # after a blank line starts a new sibling list, as the legacy
+        # parser breaks the nesting there.
+        def separate_styled_list?(previous, child)
+          return false if Array(child.element_attributes).empty?
+
+          line = (@list_last_lines ||= {}.compare_by_identity)[previous]
+          child_line = child.source_line
+          return false unless line && child_line
+
+          child_line.to_i > line.to_i + 1
         end
 
         def trailing_list(list)
