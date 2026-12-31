@@ -1816,6 +1816,12 @@ module Metanorma
         # keeps only the cell's text, so the cell's source is parsed through
         # the document model's own source front end.
         def asciidoc_cell(td, cell, path)
+          children = Array(cell.children)
+          if children.any? { |child| !inline_child?(child) }
+            append_cell_block_children(td, cell, children, path)
+            return
+          end
+
           source = cell.content.to_s
           if source.strip.empty?
             append(td, "p", paragraph(cell, "#{path}/p"))
@@ -1827,21 +1833,39 @@ module Metanorma
               "#{source}\n", format: :asciidoc,
               base_dir: @node&.attr("docdir"), resolve_includes: false,
             )
-            Array(core.children).each_with_index do |child, index|
-              at = "#{path}/#{index}"
-              if child.is_a?(CORE::ParagraphBlock)
-                append(td, "p", paragraph(child, at))
-              else
-                block(td, child, at)
-              end
-            end
+            append_cell_block_children(td, cell, Array(core.children), path)
           else
             # The AsciiDoc style cell's inline content is one paragraph, as
             # the legacy front end renders it.
             append(td, "p",
                    paragraph(cell, "#{path}/p", authored: false,
-                                   children: Array(cell.children)))
+                                   children: children))
           end
+        end
+
+        # Attach a cell's block children, wrapping consecutive inline runs
+        # in their paragraph. A cell whose content the CoreModel already
+        # parsed into blocks (a definition list, for instance) arrives with
+        # typed block nodes rather than inline runs.
+        def append_cell_block_children(td, cell, children, path)
+          run = []
+          children.each_with_index do |child, index|
+            if inline_child?(child)
+              run << child
+            else
+              unless run.empty?
+                append(td, "p",
+                       paragraph(cell, "#{path}/p#{index}", authored: false,
+                                                              children: run))
+                run = []
+              end
+              block(td, child, "#{path}/#{index}")
+            end
+          end
+          return if run.empty?
+
+          append(td, "p",
+                 paragraph(cell, "#{path}/p", authored: false, children: run))
         end
 
         # An AsciiDoc table cell holding block content (an image macro,
