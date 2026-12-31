@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "localises numbers in MathML", :aggregate_failures do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -384,7 +384,7 @@ RSpec.describe IsoDoc::Bipm do
          </preface>
       </iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
       .sub(%r{<localized-strings>.*</localized-strings>}m, ""))
       .to be_xml_equivalent_to output
@@ -641,7 +641,7 @@ RSpec.describe IsoDoc::Bipm do
          </preface>
       </iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input.sub(">en<", ">fr<"), true))
       .sub(%r{<localized-strings>.*</localized-strings>}m, ""))
       .to be_xml_equivalent_to output
@@ -669,7 +669,7 @@ RSpec.describe IsoDoc::Bipm do
       </iso-standard>
     INPUT
 
-    presxml = IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+    presxml = Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
     fmt_stems = Nokogiri::XML(presxml)
       .xpath("//*[local-name() = 'fmt-stem']//*[local-name() = 'semx']")
@@ -744,7 +744,7 @@ RSpec.describe IsoDoc::Bipm do
       </sections>
       </iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)))
       .to be_xml_equivalent_to output
   end

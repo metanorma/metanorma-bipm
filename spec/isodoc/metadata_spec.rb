@@ -8,7 +8,7 @@ require "spec_helper"
   </image>
 XML
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "processes dates in Presentation XML" do
     input = <<~INPUT
       <bipm-standard xmlns="https://open.ribose.com/standards/bipm">
@@ -26,7 +26,7 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     OUTPUT
     stripped_presxml =
-      strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true))
         .gsub(%r{<localized-strings>.*</localized-strings>}m, "")
     expect(stripped_presxml).to be_xml_equivalent_to output
@@ -67,7 +67,7 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     OUTPUT
 
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -95,7 +95,7 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     OUTPUT
 
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -141,7 +141,7 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     OUTPUT
 
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -176,7 +176,7 @@ RSpec.describe IsoDoc::Bipm do
           </bipm-standard>
     OUTPUT
 
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))

@@ -1,4 +1,4 @@
-require "isodoc"
+require "metanorma/presentation"
 require "metanorma-generic"
 require_relative "init"
 require_relative "presentation_doccontrol"
@@ -6,9 +6,14 @@ require_relative "presentation_blocks"
 require_relative "presentation_biblio"
 require_relative "presentation_footnotes"
 
-module IsoDoc
+module Metanorma
   module Bipm
-    class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
+    module Presentation
+    class XMLConvert < Metanorma::Generic::PresentationXMLConvert
+
+      def presentation_xml_converter
+        self.class.new(language: @lang, script: @script)
+      end
       def initialize(options)
         super
         @libdir = File.dirname(__FILE__)
@@ -188,4 +193,5 @@ module IsoDoc
       include Init
     end
   end
+end
 end

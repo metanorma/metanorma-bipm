@@ -1,7 +1,7 @@
 require "metanorma-core"
 require "metanorma/bipm"
 require "metanorma/bipm/version"
-require "isodoc/bipm"
+require "metanorma/bipm/presentation"
 
 require "asciidoctor" unless defined? Asciidoctor::Converter
 

@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "processes duplicate ids between Semantic and Presentation XML titles" do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -28,7 +28,7 @@ RSpec.describe IsoDoc::Bipm do
            </sections>
       <indexsect id="_" displayorder="4"><fmt-title id="_">Index</fmt-title><clause id="_"><title id="_">T</title><ul><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>title,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A1">1</semx></fmt-xref></semx></li><li id="_"><fmt-name id="_"><semx element="autonum" source="_">&#x2022;</semx></fmt-name>title2,  <xref target="_" pagenumber="true" id="_"/><semx element="xref" source="_"><fmt-xref target="_" pagenumber="true"><span class="fmt-element-name">Chapter</span> <semx element="autonum" source="A1">1</semx></fmt-xref></semx></li></ul></clause></indexsect></iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)))
       .to be_xml_equivalent_to output
@@ -334,7 +334,7 @@ RSpec.describe IsoDoc::Bipm do
     OUTPUT
 
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -502,7 +502,7 @@ RSpec.describe IsoDoc::Bipm do
     PRESXML
 
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -593,7 +593,7 @@ RSpec.describe IsoDoc::Bipm do
     INPUT
 
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -630,7 +630,7 @@ RSpec.describe IsoDoc::Bipm do
         </sections>
       </bipm-standard>
     INPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -701,7 +701,7 @@ RSpec.describe IsoDoc::Bipm do
         </indexsect>
       </bipm-standard>
     INPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, "")))

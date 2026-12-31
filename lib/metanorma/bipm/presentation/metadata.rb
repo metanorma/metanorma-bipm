@@ -1,8 +1,9 @@
-require "isodoc"
+require "metanorma/presentation"
 
-module IsoDoc
+module Metanorma
   module Bipm
-    class Metadata < IsoDoc::Generic::Metadata
+    module Presentation
+    class Metadata < Metanorma::Generic::Metadata
       def configuration
         Metanorma::Bipm.configuration
       end
@@ -99,4 +100,5 @@ module IsoDoc
       end
     end
   end
+end
 end

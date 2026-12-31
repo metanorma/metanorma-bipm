@@ -448,7 +448,7 @@ RSpec.describe Metanorma::Bipm::CitationStyle do
   private
 
   def renderer
-    i = IsoDoc::Bipm::PresentationXMLConvert.new({})
+    i = Metanorma::Bipm::Presentation::XMLConvert.new({})
     i.i18n_init("en", "Latn", nil)
     Metanorma::Bipm::CitationStyle.new(i18nhash: i.i18n.get)
   end

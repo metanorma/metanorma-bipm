@@ -1,10 +1,11 @@
-module IsoDoc
+module Metanorma
   module Bipm
+    module Presentation
     # Logos and SI-aspect marks embedded into presentation XML live with
     # the flavor's assets, not in the deleted legacy HTML asset tree.
-    ASSET_DIR = File.expand_path("../../metanorma/bipm/assets", __dir__).freeze
+    ASSET_DIR = File.expand_path("../assets", __dir__).freeze
 
-    class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
+    class XMLConvert < Metanorma::Generic::PresentationXMLConvert
       # Core's svg_load resolves against @libdir/html; the flavor reads its
       # presentation assets from ASSET_DIR.
       def svg_load(directory, filename)
@@ -191,4 +192,5 @@ module IsoDoc
       end
     end
   end
+end
 end

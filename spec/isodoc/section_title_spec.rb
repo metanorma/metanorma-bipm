@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "processes section names", :aggregate_failures do
     input = <<~INPUT
       <bipm-standard xmlns="http://riboseinc.com/isoxml">
@@ -191,7 +191,7 @@ RSpec.describe IsoDoc::Bipm do
     OUTPUT
 
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -294,7 +294,7 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     OUTPUT
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input.sub("</bibdata>",
                                    "</bibdata>#{DOC_SCHEME_2019}"), true)
@@ -377,7 +377,7 @@ RSpec.describe IsoDoc::Bipm do
     OUTPUT
 
     pres_output =
-      strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, ""))
     expect(pres_output).to be_xml_equivalent_to output
@@ -424,7 +424,7 @@ RSpec.describe IsoDoc::Bipm do
       </bipm-standard>
     OUTPUT
     pres_output =
-      strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
            .convert("test", input.sub("</bibdata>",
                                       "</bibdata>#{DOC_SCHEME_2019}"), true)
       .gsub(%r{<localized-strings>.*</localized-strings>}m, ""))
@@ -594,7 +594,7 @@ RSpec.describe IsoDoc::Bipm do
                </annex>
       </bipm-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
           .new(presxml_options)
       .convert("test", input, true)))
       .to be_xml_equivalent_to output
@@ -639,7 +639,7 @@ RSpec.describe IsoDoc::Bipm do
       </iso-standard>
     OUTPUT
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output

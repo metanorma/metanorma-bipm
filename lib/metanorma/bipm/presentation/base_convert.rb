@@ -1,7 +1,8 @@
-require "isodoc"
+require "metanorma/presentation"
 
-module IsoDoc
+module Metanorma
   module Bipm
+    module Presentation
     module BaseConvert
       def configuration
         Metanorma::Bipm.configuration
@@ -16,4 +17,5 @@ module IsoDoc
       end
     end
   end
+end
 end

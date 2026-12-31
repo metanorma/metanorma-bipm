@@ -1,9 +1,10 @@
-module IsoDoc
+module Metanorma
   module Bipm
-    class Counter < IsoDoc::XrefGen::Counter
+    module Presentation
+    class Counter < Metanorma::Presentation::XrefGen::Counter
     end
 
-    class Xref < IsoDoc::Xref
+    class Xref < Metanorma::Presentation::Xref
       def parse(docxml)
         @annexlbl =
           if docxml.at(ns("//bibdata/ext/structuredidentifier/appendix"))
@@ -310,4 +311,5 @@ module IsoDoc
       end
     end
   end
+end
 end

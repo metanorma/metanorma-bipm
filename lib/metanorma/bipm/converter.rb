@@ -98,7 +98,7 @@ module Metanorma
       end
 
       def presentation_xml_converter(node)
-        IsoDoc::Bipm::PresentationXMLConvert
+        Metanorma::Bipm::Presentation::XMLConvert
           .new(html_extract_attributes(node)
           .merge(output_formats: ::Metanorma::Bipm::Processor.new
           .output_formats))
@@ -106,7 +106,7 @@ module Metanorma
 
       def pdf_converter(node)
         node.attr("no-pdf") and return nil
-        IsoDoc::Bipm::PdfConvert.new(pdf_extract_attributes(node))
+        Metanorma::Bipm::PdfConvert.new(pdf_extract_attributes(node))
       end
     end
   end

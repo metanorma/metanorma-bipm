@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "cross-references formulae" do
     input = <<~INPUT
          <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -447,7 +447,7 @@ RSpec.describe IsoDoc::Bipm do
            </annex>
         </iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true)))
       .to be_xml_equivalent_to output
   end
@@ -709,7 +709,7 @@ RSpec.describe IsoDoc::Bipm do
          </p>
       </foreword>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .sub(%r{^.*<foreword}m, "<foreword")
@@ -876,7 +876,7 @@ RSpec.describe IsoDoc::Bipm do
          </p>
       </foreword>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input.sub("<preface>",
                                  "#{DOC_SCHEME_2019}<preface>"), true)
@@ -1247,7 +1247,7 @@ RSpec.describe IsoDoc::Bipm do
            </annex>
         </iso-standard>
     OUTPUT
-    expect(strip_guid(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
       .sub(%r{<localized-strings>.*</localized-strings>}m, "")))
@@ -1273,7 +1273,7 @@ RSpec.describe IsoDoc::Bipm do
         </sections>
       </iso-standard>
     INPUT
-    out = IsoDoc::Bipm::PresentationXMLConvert
+    out = Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     xref = Nokogiri::XML(out)
@@ -1300,7 +1300,7 @@ RSpec.describe IsoDoc::Bipm do
         </sections>
       </iso-standard>
     INPUT
-    out = IsoDoc::Bipm::PresentationXMLConvert
+    out = Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     xrefs = Nokogiri::XML(out)
@@ -1329,7 +1329,7 @@ RSpec.describe IsoDoc::Bipm do
         </sections>
       </iso-standard>
     INPUT
-    out = IsoDoc::Bipm::PresentationXMLConvert
+    out = Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     xref = Moxml.parse(out)

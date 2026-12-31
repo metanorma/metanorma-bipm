@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "does not embed the same publisher and committee logo SVG twice" do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -39,7 +39,7 @@ RSpec.describe IsoDoc::Bipm do
         <sections/>
       </iso-standard>
     INPUT
-    out = IsoDoc::Bipm::PresentationXMLConvert
+    out = Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true)
     expect(out.scan("uuid-025413ec-7b33-4cab-9252-e1a1cbcbc7d4").size)

@@ -40,8 +40,8 @@ module Metanorma
       def output_converter(format, options)
         case format
         when :html then output_html_converter(options)
-        when :presentation then IsoDoc::Bipm::PresentationXMLConvert.new(options)
-        when :pdf then IsoDoc::Bipm::PdfConvert.new(options)
+        when :presentation then Metanorma::Bipm::Presentation::XMLConvert.new(options)
+        when :pdf then Metanorma::Bipm::PdfConvert.new(options)
         end
       end
     end

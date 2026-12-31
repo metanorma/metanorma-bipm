@@ -28,7 +28,7 @@ module UuidMock
     end
 
     # Mock content hashing, preserving these GUIDs instead
-    IsoDoc::PresentationXMLConvert.prepend(ContenthashStub)
+    Metanorma::Presentation::XMLConvert.prepend(ContenthashStub)
     UuidMock.contenthash_stub = true
   end
 

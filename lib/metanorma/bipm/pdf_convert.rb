@@ -1,13 +1,17 @@
 require "isodoc"
 require "metanorma-generic"
-require_relative "base_convert"
+require_relative "presentation/base_convert"
 
-module IsoDoc
+module Metanorma
   module Bipm
-    class PdfConvert < IsoDoc::Generic::PdfConvert
+    class PdfConvert < Metanorma::Generic::PdfConvert
+      def presentation_xml_converter
+        Presentation::XMLConvert.new(language: @lang, script: @script)
+      end
+
       def initialize(options)
         super
-        @libdir = File.dirname(__FILE__)
+        @libdir = File.expand_path("../../isodoc/bipm", __dir__)
       end
 
       def pdf_stylesheet(_docxml)
@@ -30,8 +34,8 @@ module IsoDoc
         super
       end
 
-      include Init
-      include BaseConvert
+      include Presentation::Init
+      include Presentation::BaseConvert
     end
   end
 end

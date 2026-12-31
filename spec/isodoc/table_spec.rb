@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "processes table" do
     mock_uuid_increment
     input = <<~INPUT
@@ -250,7 +250,7 @@ RSpec.describe IsoDoc::Bipm do
     INPUT
 
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output

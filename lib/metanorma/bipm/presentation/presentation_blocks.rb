@@ -1,6 +1,7 @@
-module IsoDoc
+module Metanorma
   module Bipm
-    class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
+    module Presentation
+    class XMLConvert < Metanorma::Generic::PresentationXMLConvert
       def middle_title(_docxml)
         nil
       end
@@ -71,4 +72,5 @@ module IsoDoc
       end
     end
   end
+end
 end

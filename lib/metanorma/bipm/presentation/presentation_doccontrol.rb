@@ -1,6 +1,7 @@
-module IsoDoc
+module Metanorma
   module Bipm
-    class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
+    module Presentation
+    class XMLConvert < Metanorma::Generic::PresentationXMLConvert
       def doccontrol(doc)
         doc.at(ns("//bibdata/relation[@type = 'successorOf']")) or return
         ins = doc.root.at(ns("./colophon")) ||
@@ -110,4 +111,5 @@ module IsoDoc
       end
     end
   end
+end
 end

@@ -1,11 +1,11 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "splits bilingual collection PDF", :aggregate_failures do
     FileUtils.rm_rf("test.pdf")
     FileUtils.rm_rf("test_en.pdf")
     FileUtils.rm_rf("test_fr.pdf")
-    IsoDoc::Bipm::PdfConvert.new({}).convert("test", <<~INPUT, false)
+    Metanorma::Bipm::PdfConvert.new({}).convert("test", <<~INPUT, false)
       <metanorma-collection xmlns="http://metanorma.org">
         <bibdata type="collection">
           <title format="text/plain" language="en">The International Temperature Scale of 1990 (ITS-90)</title>
@@ -69,7 +69,7 @@ RSpec.describe IsoDoc::Bipm do
     FileUtils.rm_rf("test.pdf")
     FileUtils.rm_rf("test_en.pdf")
     FileUtils.rm_rf("test_fr.pdf")
-    IsoDoc::Bipm::PdfConvert.new({}).convert("test", <<~INPUT, false)
+    Metanorma::Bipm::PdfConvert.new({}).convert("test", <<~INPUT, false)
       <metanorma-collection xmlns="http://metanorma.org">
         <bibdata type="collection">
           <title format="text/plain" language="en">The International Temperature Scale of 1990 (ITS-90)</title>
@@ -135,7 +135,7 @@ RSpec.describe IsoDoc::Bipm do
     allow(docxml).to receive_messages(root: root, at: true)
     allow(root).to receive(:name).and_return("metanorma-collection")
 
-    opts = IsoDoc::Bipm::PdfConvert.new({}).pdf_options(docxml, nil)
+    opts = Metanorma::Bipm::PdfConvert.new({}).pdf_options(docxml, nil)
 
     expect(opts).to be_a Hash
     expect(opts).to have_key("--split-by-language")

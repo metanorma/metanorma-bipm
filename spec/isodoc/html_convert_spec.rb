@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "processes si-aspect" do
     input = <<~INPUT
       <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -141,7 +141,7 @@ RSpec.describe IsoDoc::Bipm do
           </ext>
        </bibdata>
     OUTPUT
-    xml = Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    xml = Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
     .convert("test", input, true))
     xml = xml.at("//xmlns:bibdata")
@@ -237,7 +237,7 @@ RSpec.describe IsoDoc::Bipm do
          </preface>
       </iso-standard>
     INPUT
-    xml = Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    xml = Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
     .convert("test", input, true))
     expect(strip_guid(xml.to_xml))
@@ -355,7 +355,7 @@ RSpec.describe IsoDoc::Bipm do
          </preface>
       </iso-standard>
     INPUT
-    xml = Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    xml = Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
     .convert("test", input, true))
     expect(strip_guid(xml.to_xml))
@@ -532,7 +532,7 @@ RSpec.describe IsoDoc::Bipm do
       </iso-standard>
     PRESXML
 
-    xml = Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    xml = Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
     .convert("test", input, true))
     xml.at("//xmlns:localized-strings").remove
@@ -681,7 +681,7 @@ RSpec.describe IsoDoc::Bipm do
       </iso-standard>
     PRESXML
 
-    xml = Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    xml = Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input.sub("<language>en</language>",
                                  "<language>fr</language>"), true))

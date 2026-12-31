@@ -1,10 +1,11 @@
-require "isodoc"
+require "metanorma/presentation"
 require_relative "metadata"
 require_relative "xref"
-require_relative "i18n"
+require_relative "../i18n"
 
-module IsoDoc
+module Metanorma
   module Bipm
+    module Presentation
     module Init
       def metadata_init(lang, script, locale, labels)
         @meta = Metadata.new(lang, script, locale, labels)
@@ -23,7 +24,7 @@ module IsoDoc
       end
 
       def bibrenderer(options = {})
-        require_relative "../../metanorma/bipm/citation_style"
+        require_relative "../citation_style"
 
         Metanorma::Bipm::CitationStyle.new(options
           .merge(language: @lang, script: @script, i18nhash: @i18n.get))
@@ -34,4 +35,5 @@ module IsoDoc
       end
     end
   end
+end
 end

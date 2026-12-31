@@ -1,6 +1,7 @@
-module IsoDoc
+module Metanorma
   module Bipm
-    class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
+    module Presentation
+    class XMLConvert < Metanorma::Generic::PresentationXMLConvert
       def fn_label_brackets(fnote)
         "<sup><span class='fmt-label-delim'>(</span>" \
           "#{fn_label(fnote)}" \
@@ -91,4 +92,5 @@ module IsoDoc
       end
     end
   end
+end
 end

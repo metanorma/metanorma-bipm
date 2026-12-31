@@ -1,6 +1,6 @@
 require "spec_helper"
 
-RSpec.describe IsoDoc::Bipm do
+RSpec.describe Metanorma::Bipm do
   it "processes Relaton bibliographies" do
     input = <<~INPUT
             <iso-standard xmlns="http://riboseinc.com/isoxml">
@@ -687,7 +687,7 @@ RSpec.describe IsoDoc::Bipm do
     PRESXML
 
     pres_output =
-      IsoDoc::Bipm::PresentationXMLConvert
+      Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
         .convert("test", input, true)
     expect(strip_guid(pres_output
@@ -759,7 +759,7 @@ RSpec.describe IsoDoc::Bipm do
           </clause>
         </sections>
     OUTPUT
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true))
        .at("//xmlns:sections").to_xml))
@@ -796,7 +796,7 @@ RSpec.describe IsoDoc::Bipm do
       </sections>
     OUTPUT
     input = input.sub("<language>en</language>", "<language>fr</language>")
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
       .new(presxml_options)
       .convert("test", input, true))
        .at("//xmlns:sections").to_xml))
@@ -875,7 +875,7 @@ RSpec.describe IsoDoc::Bipm do
       </bibliography>
     PRESXML
     expect(strip_guid(Nokogiri::XML(
-      IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true),
     ).at("//xmlns:bibliography").to_xml))
       .to be_xml_equivalent_to presxml
@@ -1001,7 +1001,7 @@ RSpec.describe IsoDoc::Bipm do
       </bibliography>
     PRESXML
     expect(strip_guid(Nokogiri::XML(
-      IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true),
     ).at("//xmlns:bibliography").to_xml))
       .to be_xml_equivalent_to presxml
@@ -1139,7 +1139,7 @@ RSpec.describe IsoDoc::Bipm do
       </bibliography>
     PRESXML
     expect(strip_guid(Nokogiri::XML(
-      IsoDoc::Bipm::PresentationXMLConvert.new(presxml_options)
+      Metanorma::Bipm::Presentation::XMLConvert.new(presxml_options)
       .convert("test", input, true),
     ).at("//xmlns:bibliography").to_xml))
       .to be_xml_equivalent_to presxml
@@ -1211,7 +1211,7 @@ RSpec.describe IsoDoc::Bipm do
       </foreword>
     PRESXML
 
-    expect(strip_guid(Nokogiri::XML(IsoDoc::Bipm::PresentationXMLConvert
+    expect(strip_guid(Nokogiri::XML(Metanorma::Bipm::Presentation::XMLConvert
         .new(presxml_options)
     .convert("test", input, true))
     .at(".//xmlns:foreword").to_xml))

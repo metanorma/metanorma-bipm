@@ -1,6 +1,6 @@
-module IsoDoc
+module Metanorma
   module Bipm
-    class I18n < IsoDoc::Generic::I18n
+    class I18n < Metanorma::Generic::I18n
       def configuration
         Metanorma::Bipm.configuration
       end
