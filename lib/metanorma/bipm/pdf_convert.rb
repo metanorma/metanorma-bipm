@@ -11,7 +11,7 @@ module Metanorma
 
       def initialize(options)
         super
-        @libdir = File.expand_path("../../isodoc/bipm", __dir__)
+        @libdir = File.expand_path("xsl", __dir__)
       end
 
       def pdf_stylesheet(_docxml)
