@@ -118,7 +118,7 @@ module Metanorma
 
             list << B::Title.new(
               type: type,
-              content: Metanorma::Utils.asciidoc_sub(text.to_s),
+              content: Metanorma::Document::Builder::Source::AsciiDoc::Replacements.apply(text.to_s),
               language: language,
             )
           end
