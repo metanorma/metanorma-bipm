@@ -2,7 +2,7 @@ require "spec_helper"
 
 <<~XML
   <image src="" mimetype="image/svg+xml">
-  #{File.read('./lib/isodoc/bipm/html/logo/bipm-logo_full.svg').sub(
+  #{File.read('./lib/metanorma/bipm/assets/logo/bipm-logo_full.svg').sub(
     '<?xml version="1.0" encoding="UTF-8"?>', ''
   ).sub('<svg ', '<svg preserveaspectratio="xMidYMin slice" ')}
   </image>

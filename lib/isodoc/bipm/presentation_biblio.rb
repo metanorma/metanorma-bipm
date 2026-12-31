@@ -1,6 +1,18 @@
 module IsoDoc
   module Bipm
+    # Logos and SI-aspect marks embedded into presentation XML live with
+    # the flavor's assets, not in the deleted legacy HTML asset tree.
+    ASSET_DIR = File.expand_path("../../metanorma/bipm/assets", __dir__).freeze
+
     class PresentationXMLConvert < IsoDoc::Generic::PresentationXMLConvert
+      # Core's svg_load resolves against @libdir/html; the flavor reads its
+      # presentation assets from ASSET_DIR.
+      def svg_load(directory, filename)
+        path = File.join(ASSET_DIR, *directory, filename)
+        File.exist?(path) or return
+        File.read(path).sub('<?xml version="1.0" encoding="UTF-8"?>', "")
+      end
+
       def bibdata_i18n(bibdata)
         super
         bibdata_id(bibdata)

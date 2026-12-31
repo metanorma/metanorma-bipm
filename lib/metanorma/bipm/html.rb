@@ -12,7 +12,7 @@ module Metanorma
         register_render "Metanorma::Bipm::Document::Root",
                         :render_standard_document
 
-        I18N_DIR = File.expand_path("../../isodoc/bipm", __dir__)
+        I18N_DIR = File.expand_path("i18n", __dir__)
 
         # isodoc's BIPM i18n labels layered over the isodoc defaults.
         BIPM_LABELS = {

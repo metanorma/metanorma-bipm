@@ -150,14 +150,14 @@ end
 BIPM_LOGO = <<~XML.freeze
   <logo type="full">
      <image src="" mimetype="image/svg+xml">
-     #{File.read('./lib/isodoc/bipm/html/logo/bipm-logo_full.svg').sub(
+     #{File.read('./lib/metanorma/bipm/assets/logo/bipm-logo_full.svg').sub(
        '<?xml version="1.0" encoding="UTF-8"?>', ''
      ).sub('<svg ', '<svg preserveaspectratio="xMidYMin slice" ')}
      </image>
   </logo>
   <logo type="small">
      <image src="" mimetype="image/svg+xml">
-     #{File.read('./lib/isodoc/bipm/html/logo/bipm-logo_bipm.svg').sub(
+     #{File.read('./lib/metanorma/bipm/assets/logo/bipm-logo_bipm.svg').sub(
        '<?xml version="1.0" encoding="UTF-8"?>', ''
      ).sub('<svg ', '<svg preserveaspectratio="xMidYMin slice" ')}
      </image>
