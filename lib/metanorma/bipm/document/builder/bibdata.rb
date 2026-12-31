@@ -28,6 +28,18 @@ module Metanorma
             def get_schema_version = nil
           end
 
+          # The BIPM personal contributor role with a free-text description
+          # renders the text directly in the role element (legacy BIPM).
+          class PersonalRole < B::Contributor::Role
+            attribute :content, :string
+
+            xml do
+              root "role"
+              map_attribute "type", to: :type
+              map_content to: :content
+            end
+          end
+
           def self.build(node, converter: nil)
             new(node, converter).build
           end
@@ -53,6 +65,7 @@ module Metanorma
               status: status,
               copyright: copyright,
               ext: ext,
+              relation: relations,
             )
             item.schema_version = nil
             item
@@ -203,15 +216,134 @@ module Metanorma
           end
 
           def author_contributors
+            list = []
             if (corp = attr("corporate-author")) && !corp.empty?
-              csv_split(corp).map do |name|
-                contributor("author", organization: organization(name))
+              csv_split(corp).each do |name|
+                list << contributor("author", organization: organization(name))
               end
             else
-              [contributor("author",
-                           organization: organization(default_publisher_name,
-                                                      org_short))]
+              list << contributor("author",
+                                  organization: organization(default_publisher_name,
+                                                             org_short))
             end
+            list.concat(personal_contributors)
+            list
+          end
+
+          def personal_contributors
+            list = []
+            suffix = ""
+            i = 1
+            loop do
+              fullname = attr("fullname#{suffix}")
+              surname = attr("surname#{suffix}")
+              break if fullname.to_s.empty? && surname.to_s.empty?
+
+              list << personal_contributor(suffix)
+              i += 1
+              suffix = "_#{i}"
+            end
+            list
+          end
+
+          def personal_contributor(suffix)
+            B::Contributor.new(
+              role: [personal_role(suffix)],
+              person: B::Person.new(
+                name: personal_name(suffix),
+                affiliation: personal_affiliations(suffix),
+                phone: personal_phones(suffix),
+                email: personal_emails(suffix),
+              ),
+            )
+          end
+
+          def personal_name(suffix)
+            fullname = attr("fullname#{suffix}")
+            if fullname.nil? || fullname.empty?
+              B::FullName.new(
+                forename: [B::FullNameType::Forename.new(
+                  content: attr("givenname#{suffix}").to_s,
+                )],
+                surname: B::LocalizedString.new(
+                  content: attr("surname#{suffix}").to_s,
+                ),
+              )
+            else
+              B::FullName.new(
+                completename: B::LocalizedString.new(content: fullname),
+              )
+            end
+          end
+
+          def personal_role(suffix)
+            value = attr("role#{suffix}").to_s
+            role = value.downcase
+            return B::Contributor::Role.new(type: "author") if
+              role.empty? || role == "author"
+            return B::Contributor::Role.new(type: "editor") if role == "editor"
+
+            PersonalRole.new(type: "editor", content: value)
+          end
+
+          def personal_affiliations(suffix)
+            name = attr("affiliation#{suffix}")
+            return [] if name.nil? || name.empty?
+
+            [B::Affiliation.new(
+              organization: B::Organization.new(
+                name: [B::TypedLocalizedString.new(content: name)],
+              ),
+            )]
+          end
+
+          def personal_phones(suffix)
+            list = []
+            phone = attr("phone#{suffix}")
+            unless phone.nil? || phone.empty?
+              list << B::Phone.new(content: phone)
+            end
+            fax = attr("fax#{suffix}")
+            unless fax.nil? || fax.empty?
+              list << B::Phone.new(type: "fax", content: fax)
+            end
+            list
+          end
+
+          def personal_emails(suffix)
+            email = attr("email#{suffix}")
+            email.nil? || email.empty? ? [] : [email]
+          end
+
+          # The legacy BIPM relation_supersedes_self stub: present supersedes
+          # attributes (even empty) produce a supersedes relation carrying the
+          # supplied date, edition and draft, each omitted when empty.
+          def relations
+            list = []
+            suffix = ""
+            i = 1
+            loop do
+              date = attr("supersedes-date#{suffix}")
+              draft = attr("supersedes-draft#{suffix}")
+              edition = attr("supersedes-edition#{suffix}")
+              break if date.nil? && draft.nil? && edition.nil?
+
+              bibitem = B::ItemData.new
+              unless date.to_s.empty?
+                bibitem.date = [B::Date.new(
+                  type: edition.to_s.empty? ? "circulated" : "published",
+                  at: date.to_s,
+                )]
+              end
+              bibitem.edition = edition.to_s unless edition.to_s.empty?
+              unless draft.to_s.empty?
+                bibitem.version = [B::Version.new(content: draft.to_s)]
+              end
+              list << B::Relation.new(type: "supersedes", bibitem: bibitem)
+              i += 1
+              suffix = "_#{i}"
+            end
+            list
           end
 
           def sponsor_contributors
