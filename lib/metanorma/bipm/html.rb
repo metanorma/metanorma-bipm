@@ -103,13 +103,34 @@ module Metanorma
         def bipm_cover_authorizers_html(bibdata)
           names = bipm_contributors(bibdata, "authorizer").filter_map do |c|
             org = safe_attr(c, :organization)
-            name = extract_text_value(safe_attr(org, :name)).to_s.strip
-            name unless name.empty?
+            bipm_authorizer_name(Array(safe_attr(org, :name)), language)
           end
           return if names.empty?
 
           label = bipm_gem_labels["authorized"]
           bipm_text_html("coverpage-tc-name", "#{label}: #{names.join(', ')}")
+        end
+
+        def bipm_authorizer_name(names, lang)
+          fallback = nil
+          names.flat_map { |name| bipm_name_variants(name) }.each do |name|
+            text = extract_text_value(name).to_s.strip
+            next if text.empty?
+            return text if name.language == lang
+
+            fallback ||= text
+          end
+          fallback
+        end
+
+        # LocalizedName maps only direct text. Lutaml retains nested
+        # variants in the complement, with the same language and text fields.
+        def bipm_name_variants(name)
+          entries = name.complement&.unknown_child_entries
+          variants = Array(entries).filter_map do |entry|
+            name.class.from_xml(entry.raw) if entry.name == "variant"
+          end
+          [name, *variants]
         end
 
         def bipm_element(tag, extra_attrs, content)
