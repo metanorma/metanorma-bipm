@@ -37,8 +37,9 @@ module Metanorma
         # The BIPM bibdata carries its titles in the ISO TitleCollection
         # vocabulary; the base extraction only reads a bare +title+.
         def extract_display_title(bibdata)
-          title = bipm_cover_title_items(bibdata,
-                                         bipm_primary_lang(bibdata)).first
+          title = bipm_title_text(
+            bipm_cover_title_items(bibdata, bipm_primary_lang(bibdata)).first,
+          )
           return title if title && !title.empty?
 
           super
@@ -58,6 +59,7 @@ module Metanorma
                      stage: bipm_stage_display(bibdata),
                      type_line: bipm_type_line(bibdata) }
           runs = bipm_cover_title_items(bibdata, lang)
+            .map { |item| bipm_cover_run_html(item) }
           bipm_cover_top(bibdata, runs, basics) +
             bipm_cover_bottom(bibdata, lang, basics)
         end
@@ -158,7 +160,7 @@ module Metanorma
         def bipm_cover_title_html(runs, css_class)
           return "" if runs.empty?
 
-          spans = runs.map { |run| bipm_element("span", "", escape_html(run)) }
+          spans = runs.map { |run| bipm_element("span", "", run) }
           bipm_element("div", %( class="#{css_class}"), spans.join(" "))
         end
 
@@ -288,25 +290,31 @@ module Metanorma
           items = titles.items
           other = lang == "fr" ? "en" : "fr"
           [bipm_main_title(items, lang), bipm_main_title(items, other),
-           bipm_provenance_title(items, lang)].compact.reject(&:empty?)
+           bipm_provenance_title(items, lang)].compact
+            .reject { |item| bipm_title_text(item).empty? }
         end
 
         def bipm_main_title(items, lang)
-          item = items.find do |t|
+          items.find do |t|
             t.language == lang && %w[title-main main].include?(t._type.to_s)
           end || items.find { |t| t.language == lang && t._type.to_s.empty? }
-          bipm_title_text(item)
         end
 
         def bipm_provenance_title(items, lang)
-          item = items.find do |t|
+          items.find do |t|
             t.language == lang && t._type.to_s == "title-provenance"
           end
-          bipm_title_text(item)
         end
 
         def bipm_title_text(item)
-          item && extract_text_value(item.value).to_s.strip
+          item && extract_plain_text(item)
+        end
+
+        # A formula is shown as such; plain text would lose it.
+        def bipm_cover_run_html(item)
+          return render_mixed_inline(item) if Array(item.stem).any?
+
+          escape_html(bipm_title_text(item))
         end
 
         def bipm_primary_docnumber(bibdata)

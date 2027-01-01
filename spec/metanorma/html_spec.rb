@@ -3,11 +3,12 @@ require "metanorma-bipm"
 require "metanorma/bipm/html"
 
 RSpec.describe "BIPM HTML renderer" do
-  def render_document(contributors = "", language: "en")
+  def render_document(contributors = "", language: "en",
+                      title: "The International System of Units")
     xml = <<~XML
       <metanorma xmlns="https://www.metanorma.org/ns/bipm" type="presentation">
         <bibdata>
-          <title type="title-main" language="en">The International System of Units</title>
+          <title type="title-main" language="en">#{title}</title>
           <docidentifier type="BIPM" primary="true">BIPM SI Brochure</docidentifier>
           <docnumber>SI Brochure</docnumber>
           <language>#{language}</language>
@@ -32,6 +33,19 @@ RSpec.describe "BIPM HTML renderer" do
       root, theme: Metanorma::Html::Theme.load(:bipm),
     )
     Leptris::HTML.parse(html)
+  end
+
+  it "keeps a formula in the cover title and in the page title",
+     :aggregate_failures do
+    math = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>'
+    doc = render_document(
+      title: "The number <stem type=\"MathML\">#{math}" \
+             "<asciimath>k</asciimath></stem> &amp; more",
+    )
+    cover = doc.at_css(".cover-title span")
+    expect(cover.css("math mi").map(&:text)).to eq ["k"]
+    expect(cover.text.gsub(/\s+/, " ").strip).to eq "The number k & more"
+    expect(doc.at_css("title").text.strip).to eq "The number k & more"
   end
 
   it "renders the BIPM mark in the header and cover without duplicate ids",
