@@ -38,6 +38,19 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     end
   end
 
+  it "places the UnitsML collection ahead of presentation metadata" do
+    xml = compile_model(HEADER + <<~ADOC)
+
+      == Scope
+
+      The scale uses stem:[1 "unitsml(m)"].
+    ADOC
+
+    expect(xml).to match(
+      %r{<semantic-metadata>.*?</semantic-metadata><UnitsML.*?</UnitsML><presentation-metadata>}m,
+    )
+  end
+
   it "builds the typed index:see macro as an index cross-reference" do
     xml = compile_model(HEADER + <<~ADOC)
 

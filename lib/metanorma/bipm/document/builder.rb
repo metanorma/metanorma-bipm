@@ -15,6 +15,23 @@ module Metanorma
 
         autoload :Bibdata, "#{__dir__}/builder/bibdata"
 
+        # The legacy BIPM pipeline orders the <UnitsML> extension ahead of
+        # <presentation-metadata> in <metanorma-extension>.
+        def metanorma_extension(root)
+          base = super
+          extension = Metanorma::Bipm::Document::MetanormaExtension.new
+          extension.semantic_metadata = base.semantic_metadata
+          extension.unitsml = base.unitsml if base.unitsml
+          extension.presentation_metadata = base.presentation_metadata
+          extension.attachment = base.attachment unless
+            Array(base.attachment).empty?
+          extension.table = base.table unless Array(base.table).empty?
+          extension.source_highlighter_css = base.source_highlighter_css if
+            base.source_highlighter_css
+          extension.metanorma = base.metanorma if base.metanorma
+          extension
+        end
+
         def build_body(root, body)
           @named_footnote_nodes = {}
           @named_footnote_sources = {}
