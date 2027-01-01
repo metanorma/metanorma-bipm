@@ -271,7 +271,12 @@ module Metanorma
               list << B::Date.new(type: type, at: value) if type
             end
             if @node.attr?("revdate")
-              list << B::Date.new(type: "updated", at: attr("revdate").to_s)
+              # Preserve the authored revised date verbatim: the Relaton date
+              # cast would read `11-1974` as the year 1974 alone.
+              at = ::Relaton::Bib::StringDate::Value.new(
+                attr("revdate").to_s,
+              )
+              list << B::Date.new(type: "updated", at: at)
             end
             list
           end
@@ -360,15 +365,21 @@ module Metanorma
             PersonalRole.new(type: "editor", content: value)
           end
 
+          # An authored empty affiliation attribute still yields the empty
+          # affiliation element (organization with no name), as legacy did;
+          # only an attribute that is absent leaves the person unaffiliated.
           def personal_affiliations(suffix)
             name = attr("affiliation#{suffix}")
-            return [] if name.nil? || name.empty?
+            return [] if name.nil?
 
-            [B::Affiliation.new(
-              organization: B::Organization.new(
-                name: [B::TypedLocalizedString.new(content: name)],
-              ),
-            )]
+            organization = if name.empty?
+                             B::Organization.new
+                           else
+                             B::Organization.new(
+                               name: [B::TypedLocalizedString.new(content: name)],
+                             )
+                           end
+            [B::Affiliation.new(organization: organization)]
           end
 
           def personal_phones(suffix)

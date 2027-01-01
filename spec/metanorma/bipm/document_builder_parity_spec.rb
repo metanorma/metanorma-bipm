@@ -518,4 +518,149 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
       %r{<terms [^>]*obligation="normative"[^>]*><title[^>]*>Terms and definitions</title><p [^>]*>No terms and definitions are listed in this document\.</p><dl }m,
     )
   end
+
+  it "renumbers bibliography entries and updates their content citations" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      Text <<ref1>> and <<ref2>>.
+
+      [bibliography]
+      == References
+
+      * [[[ref1,1]]], First entry
+      * [[[ref2,1]]], Second entry
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to match(
+      /<eref[^>]*bibitemid="ref1"[^>]*citeas="\[1\]"|<eref[^>]*citeas="\[1\]"[^>]*bibitemid="ref1"/,
+    )
+    expect(xml).to match(
+      /<eref[^>]*bibitemid="ref2"[^>]*citeas="\[2\]"|<eref[^>]*citeas="\[2\]"[^>]*bibitemid="ref2"/,
+    )
+    expect(xml).to match(
+      %r{<bibitem[^>]*anchor="ref2"[^>]*>.*?<docidentifier type="metanorma">\[2\]</docidentifier>}m,
+    )
+  end
+
+  it "keeps an authored empty affiliation as an empty organization" do
+    adoc = <<~ADOC
+      = Affiliation parity test
+      :docnumber: 1
+      :revdate: 11-1974
+      :fullname: Jörg W. Müller
+      :affiliation:
+      :language: en
+      :title-main-en: Affiliation parity test
+      :doctype: working-party-note
+      :mn-document-class: bipm
+      :mn-output-extensions: xml
+      :local-cache-only:
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include("<completename>Jörg W. Müller</completename>")
+    expect(xml).to match(
+      %r{<affiliation>\s*<organization(\s*/>|>\s*</organization>)\s*</affiliation>},
+    )
+    expect(xml).to include("<date type=\"updated\"><on>11-1974</on></date>")
+  end
+
+  it "parses a definition list inside an asciidoc table cell" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [cols="1a"]
+      |===
+      | Combined Uncertainty :: 0.00058
+      |===
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include("<dl")
+    expect(xml).to include("Combined Uncertainty")
+    expect(xml).to include("0.00058")
+    expect(xml).not_to include("Combined Uncertainty :: 0.00058")
+  end
+
+  it "keeps inline markup in a table-cell definition list" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [cols="1a"]
+      |===
+      | Purity of BTMFBA :: stem:[d_4]
+      |===
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to match(%r{<dt[^>]*>Purity of BTMFBA</dt>})
+    expect(xml).to match(%r{<dd[^>]*><p[^>]*><stem })
+    expect(xml).not_to include("stem:[d_4]")
+  end
+
+  it "recovers rowspan cell specifiers carrying vertical alignment" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [cols="<,^,^"]
+      |===
+      | A | B .2+.^| C .2+.<| D
+      | E | F
+      |===
+
+      [cols="^,^"]
+      |===
+      | plain .2+.^h| Header | bottom
+      | bottom2
+      |===
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).not_to include(".2+")
+    expect(xml).to match(
+      /<td[^>]*rowspan="2"[^>]*valign="middle"|<td[^>]*valign="middle"[^>]*rowspan="2"/,
+    )
+    expect(xml).to match(
+      /<td[^>]*rowspan="2"[^>]*valign="top"|<td[^>]*valign="top"[^>]*rowspan="2"/,
+    )
+    expect(xml).to match(
+      /<th[^>]*rowspan="2"[^>]*valign="middle"[^>]*>Header<\/th>|<th[^>]*valign="middle"[^>]*rowspan="2"[^>]*>Header<\/th>/,
+    )
+  end
+
+  it "keeps a formula block's subsequence" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [[eq1a]]
+      [stem,subsequence=A]
+      ++++
+      ii(R) = 1
+      ++++
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to match(/<formula[^>]*anchor="eq1a"[^>]*subsequence="A"/)
+  end
+
+  it "aligns table cells by their position in the row after a colspan" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [cols="<,<,^,^,^"]
+      |===
+      2+| Radiation quality | 10 | 30 | 50
+      |===
+    ADOC
+    xml = compile_model(adoc)
+    cells = xml.scan(%r{<td [^>]*>.*?</td>}m)
+
+    expect(cells[0]).to include('colspan="2"')
+    expect(cells[0]).to match(/align="left"/)
+    expect(cells[1]).to match(/align="left"/)
+    expect(cells[2]).to match(/align="center"/)
+    expect(cells[3]).to match(/align="center"/)
+  end
 end

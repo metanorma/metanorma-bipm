@@ -544,6 +544,7 @@ module Metanorma
           unsupported(node, path, "table grid") if node.grid
           table_colgroup(result, node)
           rows = Array(node.rows)
+          recover_table_cell_specifiers(rows)
           header_count = table_header_rows(node, rows)
           head_rows = rows[0, header_count]
           body_rows = rows[header_count..].to_a
@@ -592,6 +593,75 @@ module Metanorma
           count
         end
 
+        # A rowspan cell specifier whose vertical alignment follows the
+        # rowspan directly (`.2+.^`, `.3+.<`, `.3+.^h`) is not read as a
+        # cell specifier by the AsciiDoc front end: its text stays at the
+        # end of the preceding cell and the cell it describes loses its
+        # rowspan, vertical alignment and style. Recover both from the
+        # leaked specifier text.
+        CELL_SPECIFIER_TAIL = /[ \t]*\.(\d+)\+\.([<^>])([a-z]*)[ \t]*\z/.freeze
+        CELL_VERTICAL_ALIGNMENTS = {
+          "<" => "top", "^" => "middle", ">" => "bottom",
+        }.freeze
+
+        def recover_table_cell_specifiers(rows)
+          cells = rows.flat_map { |row| Array(row.cells) }
+          cells.each_with_index do |cell, index|
+            specifier = strip_trailing_cell_specifier(cell)
+            next unless specifier
+
+            following = cells[index + 1]
+            next unless following
+
+            apply_cell_specifier(following, specifier)
+          end
+        end
+
+        def strip_trailing_cell_specifier(cell)
+          leaf = trailing_text_leaf(cell.children)
+          text_match = leaf && CELL_SPECIFIER_TAIL.match(leaf[0].text.to_s)
+          content_match = CELL_SPECIFIER_TAIL.match(cell.content.to_s)
+          match = text_match || content_match
+          return nil unless match
+
+          if text_match
+            leaf[0].text = text_match.pre_match
+          end
+          if content_match
+            cell.content = content_match.pre_match
+          end
+          match
+        end
+
+        # The innermost trailing text run: a cell's inline children end in
+        # its text, while an AsciiDoc cell keeps its paragraph children.
+        def trailing_text_leaf(children)
+          Array(children).reverse_each do |child|
+            if child.is_a?(CORE::TextContent)
+              return [child, Array(children)] unless child.text.to_s.empty?
+            elsif child.is_a?(CORE::ParagraphBlock) ||
+                child.is_a?(CORE::InlineElement)
+              leaf = trailing_text_leaf(child.children)
+              return leaf if leaf
+            end
+          end
+          nil
+        end
+
+        def apply_cell_specifier(cell, match)
+          rowspan = match[1].to_i
+          cell.rowspan = rowspan if cell.rowspan.to_i < rowspan
+          vertical = CELL_VERTICAL_ALIGNMENTS[match[2]]
+          if vertical && cell.vertical_alignment.to_s.empty?
+            cell.vertical_alignment = vertical
+          end
+          style = match[3].to_s
+          return if style.empty?
+
+          cell.style = style if cell.style.to_s.empty?
+          cell.header = true if style == "h"
+        end
+
         def table_section(rows, node, path, offset, header:)
           section = header ? C::Tables::TableHeadSection.new :
             C::Tables::TableBodySection.new
@@ -600,12 +670,12 @@ module Metanorma
             tr = C::Tables::TextTableRow.new(
               id: id(row, "#{path}/row/#{row_index}"),
             )
-            column = 0
+            # The legacy column specification is read by the cell's position
+            # in the row, not by the column a preceding colspan advances to.
             Array(row.cells).each_with_index do |cell, j|
               append_table_cell(tr, row, cell,
                                 "#{path}/#{row_index}/#{j}",
-                                header: header, column: column)
-              column += cell.colspan.to_i.positive? ? cell.colspan.to_i : 1
+                                header: header, column: j)
             end
             append(section, "tr", tr)
           end
@@ -1756,6 +1826,8 @@ module Metanorma
             unnumbered: true,
             stem: stem_element(stem, "true", path),
           )
+          subsequence = node.attr("subsequence").to_s
+          formula.subsequence = subsequence unless subsequence.empty?
           append(parent, "formula", formula)
         end
 
@@ -1903,6 +1975,11 @@ module Metanorma
             return
           end
 
+          if (definition = cell_definition_list(children))
+            block(td, definition, "#{path}/dl")
+            return
+          end
+
           if block_asciidoc_cell?(cell, source)
             core = ::Metanorma::Document::Builder::Source.parse(
               "#{source}\n", format: :asciidoc,
@@ -1945,6 +2022,53 @@ module Metanorma
                  paragraph(cell, "#{path}/p", authored: false, children: run))
         end
 
+        # A single-line definition list in an AsciiDoc cell (`Term ::
+        # Definition`): the cell's inline children carry the term's and
+        # definition's own inline markup, so split them at the separator
+        # rather than reparsing the flattened cell text.
+        DEFINITION_SEPARATOR = /(?<!:)::(?![:\w])/.freeze
+
+        def cell_definition_list(children)
+          return nil if children.empty?
+          return nil unless children.all? { |child| inline_child?(child) }
+
+          index = nil
+          match = nil
+          children.each_with_index do |child, i|
+            next unless child.is_a?(CORE::TextContent)
+
+            m = DEFINITION_SEPARATOR.match(child.text.to_s)
+            next unless m
+
+            index = i
+            match = m
+            break
+          end
+          return nil unless index
+
+          text = children[index].text.to_s
+          before = text[0...match.begin(0)].sub(/[ \t]+\z/, "")
+          after = text[match.end(0)..].to_s.sub(/\A[ \t]+/, "")
+          term_children = children[0...index].dup
+          term_children << CORE::TextContent.new(text: before) unless before.empty?
+          definition_children = []
+          definition_children << CORE::TextContent.new(text: after) unless after.empty?
+          definition_children.concat(children[(index + 1)..].to_a)
+          return nil if definition_children.empty?
+
+          term_text = ::Ceradoc::CoreModel::InlineContent
+            .text_of(term_children).to_s.strip
+          return nil if term_text.empty?
+
+          item = CORE::DefinitionItem.new(
+            term: term_text,
+            terms: [term_text],
+            term_children: term_children,
+            definition_children: definition_children,
+          )
+          CORE::DefinitionList.new(items: [item])
+        end
+
         # An AsciiDoc table cell holding block content (an image macro,
         # blocks with an attribute list, a delimiter, a list): the Ceradoc
         # CoreModel keeps only the cell's text, so the cell's source is
@@ -1955,7 +2079,8 @@ module Metanorma
             \[ [^\]]* \] [ \t]* (?=\n|\z) |
             image:: | include:: |
             ([-=.*_+~\/])\1{3,} [ \t]* (?=\n|\z) |
-            \.[ \t]+\S | \.\.+[ \t]+\S | \*+[ \t]+\S | -[ \t]+\S
+            \.[ \t]+\S | \.\.+[ \t]+\S | \*+[ \t]+\S | -[ \t]+\S |
+            [^\n:][^\n]*?::(?:[ \t]+[^\n]*)?[ \t]*(?=\n|\z)
           )
         /x.freeze
 
