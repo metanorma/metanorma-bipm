@@ -39,6 +39,62 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     end
   end
 
+  it "omits index terms from a repeated named footnote" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      The radian footnote:rad[An ((angle)) unit.] and again footnote:rad[].
+    ADOC
+    xml = compile_model(adoc)
+    footnotes = xml.scan(%r{<fn[^>]*>.*?</fn>}m)
+
+    expect(footnotes.size).to eq(2)
+    expect(footnotes.first).to include("<index>")
+    expect(footnotes.last).not_to include("<index>")
+    expect(footnotes.last).not_to include("angle")
+  end
+
+  it "decodes entities in an index term's comma-separated levels" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      The permeability (((constante, magnétique&#44; perméabilité du vide))).
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include(
+      "<secondary>magnétique, perméabilité du vide</secondary>",
+    )
+    expect(xml).not_to include("&amp;#44;")
+  end
+
+  it "adds the appendix identifier, parent document identifier and prefix titles" do
+    adoc = <<~ADOC
+      = Annex test
+      :docnumber: JCTML-EC-07
+      :revdate:
+      :language: en
+      :title-main-en: Main title
+      :title-appendix-en: Annex title
+      :appendix-id: II
+      :partnumber: 1
+      :doctype: meeting-report
+      :mn-document-class: bipm
+      :mn-output-extensions: xml
+      :local-cache-only:
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include(">BIPM JCTML-EC-07-1 AII<")
+    expect(xml).to include(%(type="BIPM-parent-document">BIPM JCTML-EC-07<))
+    expect(xml).to include(%(type="title-appendix-prefix">Appendix\u00a0II<))
+    expect(xml).to include(%(type="title-part-prefix">Part\u00a01<))
+    expect(xml).to include(%(type="title-part-prefix">Partie\u00a01<))
+    expect(xml).to match(
+      /<date type="updated"\s*\/>|<date type="updated"><\/date>/,
+    )
+  end
+
   it "builds an appendix included after another appendix body as a sibling annex" do
     adoc = HEADER + <<~ADOC
       [appendix]

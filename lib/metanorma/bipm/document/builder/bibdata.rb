@@ -22,6 +22,16 @@ module Metanorma
 
           TITLE_TYPES = %w[cover appendix annex part subpart provenance].freeze
 
+          # The numeric part, subpart, appendix and annex titles the BIPM
+          # front end prefixes with a label from its i18n table ("Part 1",
+          # "Appendix II"), keyed by their i18n label key.
+          TITLE_PREFIX_LABELS = {
+            part: "level4_ancillary",
+            subpart: "level5_ancillary",
+            appendix: "level3_ancillary",
+            annex: "level2_ancillary",
+          }.freeze
+
           # The BIPM extension renders without a schema-version attribute in
           # legacy BIPM bibdata.
           class BipmExt < ::Relaton::Bipm::Ext
@@ -117,13 +127,51 @@ module Metanorma
                 value = attr("title-#{type}-#{lang}")
                 add_title(list, value, lang, "title-#{type}")
               end
+              add_title_prefixes(list, lang)
             end
             list
           end
 
-          # The BIPM front end titles the document in English and French.
+          # The legacy BIPM front end titles the document in English and
+          # French.
           def titles_languages
             %w(en fr)
+          end
+
+          # The numeric part, subpart, appendix and annex prefix titles the
+          # legacy BIPM title builder adds after the typed titles, in the
+          # BIPM i18n label of the document language ("Part\u00a01",
+          # "Appendix\u00a0II").
+          def add_title_prefixes(list, lang)
+            title_numbers.each do |type, value|
+              next if value.nil? || value.empty?
+
+              prefix = title_prefix_label(lang, type) or next
+              add_title(list, "#{prefix}\u00a0#{value}", lang,
+                        "title-#{type}-prefix")
+            end
+          end
+
+          def title_numbers
+            part, subpart = attr("partnumber").to_s.split("-")
+            { part: part, subpart: subpart, appendix: attr("appendix-id"),
+              annex: attr("annex-id") }
+          end
+
+          def title_prefix_label(lang, type)
+            key = TITLE_PREFIX_LABELS.fetch(type)
+            if %i[appendix annex].include?(type) && document_scheme == "2019"
+              key = "#{key}_2019"
+            end
+            @i18n ||= {}
+            @i18n[lang.to_sym] ||= ::Metanorma::Bipm::I18n.new(
+              lang, Metanorma::Utils.default_script(lang),
+            )
+            @i18n[lang.to_sym].get.dig(key)
+          end
+
+          def document_scheme
+            attr("document-scheme").to_s
           end
 
           def add_title(list, text, language, type)
@@ -140,6 +188,12 @@ module Metanorma
 
           def identifiers
             list = [primary_identifier]
+            if identifier_parts.any?
+              list << B::Docidentifier.new(
+                type: "BIPM-parent-document",
+                content: primary_identifier_content,
+              )
+            end
             list << docidentifier(attr("isbn"), "ISBN")
             list << docidentifier(attr("isbn10"), "ISBN10")
             csv_split(attr("docidentifier-additional")).each do |entry|
@@ -152,9 +206,29 @@ module Metanorma
           def primary_identifier
             B::Docidentifier.new(
               type: attr("publisher_abbr") || attr("publisher") || org_short,
-              content: primary_identifier_content,
+              content: enhanced_primary_identifier,
               primary: true,
             )
+          end
+
+          # The legacy BIPM identifier cleanup: the structured identifier
+          # parts append to the primary docidentifier, while the unmodified
+          # identifier stays as the BIPM-parent-document identifier.
+          def identifier_parts
+            part, subpart = attr("partnumber").to_s.split("-")
+            { part: part, subpart: subpart, appendix: attr("appendix-id"),
+              annex: attr("annex-id") }
+              .reject { |_, value| value.nil? || value.empty? }
+          end
+
+          def enhanced_primary_identifier
+            parts = identifier_parts
+            ret = primary_identifier_content.to_s.dup
+            ret << "-#{parts[:part]}" if parts[:part]
+            ret << "-#{parts[:subpart]}" if parts[:subpart]
+            ret << " A#{parts[:appendix]}" if parts[:appendix]
+            ret << ".#{parts[:annex]}" if parts[:annex]
+            ret
           end
 
           def primary_identifier_content
@@ -196,8 +270,8 @@ module Metanorma
               type, value = attr(name).to_s.split(/ /, 2)
               list << B::Date.new(type: type, at: value) if type
             end
-            if (revdate = attr("revdate")) && !revdate.empty?
-              list << B::Date.new(type: "updated", at: revdate)
+            if @node.attr?("revdate")
+              list << B::Date.new(type: "updated", at: attr("revdate").to_s)
             end
             list
           end

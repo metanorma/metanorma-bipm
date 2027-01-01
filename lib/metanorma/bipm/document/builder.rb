@@ -689,17 +689,30 @@ module Metanorma
           name = node.target.to_s
           content = node.content.to_s
           unless name.empty?
+            @seen_footnote_targets ||= {}
+            if @seen_footnote_targets[name] &&
+                (!content.strip.empty? || !Array(node.children).empty?)
+              with_suppressed_index_terms do
+                emit_footnote_nodes(parent, Array(node.children), name, path)
+              end
+              return true
+            end
+            @seen_footnote_targets[name] = true
             unless content.strip.empty?
               (@named_footnote_sources ||= {})[name] = content
               return false
             end
 
             if (nodes = @named_footnote_nodes&.[](name))
-              emit_footnote_nodes(parent, nodes, name, path)
+              with_suppressed_index_terms do
+                emit_footnote_nodes(parent, nodes, name, path)
+              end
               return true
             end
             if (source = @named_footnote_sources&.[](name))
-              emit_footnote(parent, source, path, name: name)
+              with_suppressed_index_terms do
+                emit_footnote(parent, source, path, name: name)
+              end
               return true
             end
           end
@@ -719,6 +732,8 @@ module Metanorma
         # removed) and its inline markup (stems) kept in the level; a
         # visible term stays in the text.
         def emit_typed_index(parent, node, path)
+          return if suppress_index_terms?
+
           levels, used = typed_index_levels(node, path)
           return unless used[0]
 
@@ -732,6 +747,18 @@ module Metanorma
           index.secondary = levels[1] if used[1]
           index.tertiary = levels[2] if used[2]
           append(parent, "index", index)
+        end
+
+        def suppress_index_terms?
+          @suppress_index_terms == true
+        end
+
+        def with_suppressed_index_terms
+          saved = @suppress_index_terms
+          @suppress_index_terms = true
+          yield
+        ensure
+          @suppress_index_terms = saved
         end
 
         def typed_index_levels(node, path)
@@ -1107,7 +1134,8 @@ module Metanorma
         end
 
         def append_term_text(container, text)
-          append(container, "#text", smart_text(text))
+          append(container, "#text",
+                 smart_text(::Metanorma::Utils.unescape_html(text)))
         end
 
         def index_term_container(state)
@@ -1210,9 +1238,13 @@ module Metanorma
           return if name.to_s.empty?
 
           if (nodes = @named_footnote_nodes&.[](name))
-            emit_footnote_nodes(target, nodes, name, path)
+            with_suppressed_index_terms do
+              emit_footnote_nodes(target, nodes, name, path)
+            end
           elsif (source = @named_footnote_sources&.[](name))
-            emit_footnote(target, source, path, name: name)
+            with_suppressed_index_terms do
+              emit_footnote(target, source, path, name: name)
+            end
           end
         end
 
@@ -1314,6 +1346,8 @@ module Metanorma
           state[:closer] = nil
           state[:buffer] = +""
           return unless used[0]
+
+          return if suppress_index_terms?
 
           emit_visible_index_term(target, levels, used, closer)
           index = C::EmptyElements::IndexElement.new
