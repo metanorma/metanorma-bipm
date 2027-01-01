@@ -1,15 +1,16 @@
-require "spec_helper"
+require "leptris"
+require "metanorma-bipm"
 require "metanorma/bipm/html"
 
 RSpec.describe "BIPM HTML renderer" do
-  it "renders the BIPM mark in the header and cover without duplicate ids" do
+  def render_document(contributors = "", language: "en")
     xml = <<~XML
       <metanorma xmlns="https://www.metanorma.org/ns/bipm" type="presentation">
         <bibdata>
           <title type="title-main" language="en">The International System of Units</title>
           <docidentifier type="BIPM" primary="true">BIPM SI Brochure</docidentifier>
           <docnumber>SI Brochure</docnumber>
-          <language>en</language>
+          <language>#{language}</language>
           <script>Latn</script>
           <contributor>
             <role type="publisher"/>
@@ -18,6 +19,7 @@ RSpec.describe "BIPM HTML renderer" do
               <abbreviation>BIPM</abbreviation>
             </organization>
           </contributor>
+          #{contributors}
           <ext><doctype>brochure</doctype></ext>
         </bibdata>
         <sections>
@@ -29,10 +31,67 @@ RSpec.describe "BIPM HTML renderer" do
     html = Metanorma::Bipm::Html::Renderer.new.generate_full_document(
       root, theme: Metanorma::Html::Theme.load(:bipm),
     )
-    doc = Nokogiri::HTML(html)
+    Leptris::HTML.parse(html)
+  end
+
+  it "renders the BIPM mark in the header and cover without duplicate ids",
+     :aggregate_failures do
+    doc = render_document
     expect(doc.at_css(".header-brand svg")).not_to be_nil
     expect(doc.at_css(".cover-publishers .cover-logo svg")).not_to be_nil
     ids = doc.css("[id^='uuid-']").map { |n| n["id"] }
     expect(ids).to eq(ids.uniq)
+    expect(doc.at_css(".title-section").text).not_to include("Authorized:")
+  end
+
+  it "lists authorizing organizations together on the cover" do
+    doc = render_document(<<~XML)
+      <contributor>
+        <role type="authorizer"/>
+        <organization><name>JCTLM Executive</name></organization>
+      </contributor>
+      <contributor>
+        <role type="authorizer"/>
+        <organization><name>Research &amp; Development</name></organization>
+      </contributor>
+    XML
+    expect(doc.css(".title-section .coverpage-tc-name").map(&:text))
+      .to eq(["Authorized: JCTLM Executive, Research & Development"])
+  end
+
+  def authorizer_line(names, language: "en")
+    doc = render_document(<<~XML, language: language)
+      <contributor>
+        <role type="authorizer"/>
+        <organization>#{names}</organization>
+      </contributor>
+    XML
+    doc.at_css(".title-section .coverpage-tc-name")&.text
+  end
+
+  it "selects the authorizer name in the document language" do
+    names = <<~XML
+      <name language="fr">Directoire</name>
+      <name language="en">Executive</name>
+    XML
+    expect(authorizer_line(names)).to eq("Authorized: Executive")
+  end
+
+  it "falls back to the first name when the document language is absent" do
+    names = <<~XML
+      <name language="fr">Directoire</name>
+      <name language="de">Vorstand</name>
+    XML
+    expect(authorizer_line(names)).to eq("Authorized: Directoire")
+  end
+
+  it "selects a localized variant inside an authorizer name" do
+    names = <<~XML
+      <name>
+        <variant language="en">Executive</variant>
+        <variant language="fr">Directoire</variant>
+      </name>
+    XML
+    expect(authorizer_line(names, language: "fr")).to eq("Autorisé: Directoire")
   end
 end

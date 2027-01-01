@@ -87,6 +87,7 @@ module Metanorma
           [bipm_text_html("coverpage-logo", logo.strip),
            (bipm_text_html("coverpage-tc-name", committee) if committee),
            bipm_cover_authors_html(bibdata),
+           bipm_cover_authorizers_html(bibdata),
            bipm_text_html("coverpage-stage", basics[:type_line]),
            (bipm_text_html("coverpage-maturity", stage) if stage)]
             .compact.join
@@ -97,6 +98,39 @@ module Metanorma
           return if authors.empty?
 
           bipm_text_html("coverpage-tc-name", "#{authors.join(', ')}.")
+        end
+
+        def bipm_cover_authorizers_html(bibdata)
+          names = bipm_contributors(bibdata, "authorizer").filter_map do |c|
+            org = safe_attr(c, :organization)
+            bipm_authorizer_name(Array(safe_attr(org, :name)), language)
+          end
+          return if names.empty?
+
+          label = bipm_gem_labels["authorized"]
+          bipm_text_html("coverpage-tc-name", "#{label}: #{names.join(', ')}")
+        end
+
+        def bipm_authorizer_name(names, lang)
+          fallback = nil
+          names.flat_map { |name| bipm_name_variants(name) }.each do |name|
+            text = extract_text_value(name).to_s.strip
+            next if text.empty?
+            return text if name.language == lang
+
+            fallback ||= text
+          end
+          fallback
+        end
+
+        # LocalizedName maps only direct text. Lutaml retains nested
+        # variants in the complement, with the same language and text fields.
+        def bipm_name_variants(name)
+          entries = name.complement&.unknown_child_entries
+          variants = Array(entries).filter_map do |entry|
+            name.class.from_xml(entry.raw) if entry.name == "variant"
+          end
+          [name, *variants]
         end
 
         def bipm_element(tag, extra_attrs, content)
@@ -343,19 +377,19 @@ module Metanorma
         # "Name (Affiliation), Name (Affiliation), ..." — authors and
         # editors carrying a person name.
         def bipm_cover_authors(bibdata)
-          Array(safe_attr(bibdata, :contributor))
+          bipm_contributors(bibdata, "author", "editor")
             .filter_map { |c| bipm_cover_author(c) }
         end
 
-        def bipm_author_role?(contributor)
-          Array(safe_attr(contributor, :role)).any? do |role|
-            %w(author editor).include?(safe_attr(role, :type).to_s)
+        def bipm_contributors(bibdata, *types)
+          Array(safe_attr(bibdata, :contributor)).select do |contributor|
+            Array(safe_attr(contributor, :role)).any? do |role|
+              types.include?(safe_attr(role, :type).to_s)
+            end
           end
         end
 
         def bipm_cover_author(contributor)
-          return unless bipm_author_role?(contributor)
-
           person = safe_attr(contributor, :person) or return
           name = extract_text_value(
             safe_attr(safe_attr(person, :name), :completename),
