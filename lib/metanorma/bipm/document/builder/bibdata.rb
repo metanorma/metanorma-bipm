@@ -50,13 +50,14 @@ module Metanorma
             end
           end
 
-          def self.build(node, converter: nil)
-            new(node, converter).build
+          def self.build(node, converter: nil, stem_renderer: nil)
+            new(node, converter, stem_renderer: stem_renderer).build
           end
 
-          def initialize(node, converter = nil)
+          def initialize(node, converter = nil, stem_renderer: nil)
             @node = node
             @converter = converter
+            @stem_renderer = stem_renderer
           end
 
           def build
@@ -177,11 +178,22 @@ module Metanorma
           def add_title(list, text, language, type)
             return if text.nil? || text.empty?
 
+            content = Metanorma::Document::Builder::Source::AsciiDoc::Replacements.apply(text.to_s)
+            content = render_title_stems(content)
             list << B::Title.new(
-              type: type,
-              content: Metanorma::Document::Builder::Source::AsciiDoc::Replacements.apply(text.to_s),
-              language: language,
+              type: type, content: content, language: language,
             )
+          end
+
+          def render_title_stems(text)
+            return text unless @stem_renderer && text.include?("stem:[")
+
+            text.gsub(/stem:\[((?:\\.|[^\]\\])*)\]/) do |match|
+              inner = Regexp.last_match(1).to_s.gsub(/\\([\[\]])/, "\\1")
+              @stem_renderer.call(inner)
+            rescue StandardError
+              match
+            end
           end
 
           # ---- identifiers ----
@@ -370,15 +382,25 @@ module Metanorma
           # only an attribute that is absent leaves the person unaffiliated.
           def personal_affiliations(suffix)
             name = attr("affiliation#{suffix}")
+            abbreviation = attr("affiliation_abbrev#{suffix}")
+            address = attr("address#{suffix}")
             return [] if name.nil?
 
-            organization = if name.empty?
-                             B::Organization.new
-                           else
-                             B::Organization.new(
-                               name: [B::TypedLocalizedString.new(content: name)],
-                             )
-                           end
+            organization = B::Organization.new
+            if name && !name.empty?
+              organization.name = [
+                B::TypedLocalizedString.new(content: name),
+              ]
+            end
+            if abbreviation && !abbreviation.empty?
+              organization.abbreviation =
+                B::LocalizedString.new(content: abbreviation)
+            end
+            if address && !address.empty?
+              organization.address = [
+                B::Address.new(formatted_address: address),
+              ]
+            end
             [B::Affiliation.new(organization: organization)]
           end
 

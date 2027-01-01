@@ -585,7 +585,14 @@ module Metanorma
         # The BIPM document's bibliographic record: the Relaton BIPM item
         # built from the document attributes.
         def bibliography_data(_document)
-          Bibdata.build(@node, converter: @converter)
+          Bibdata.build(@node, converter: @converter,
+                              stem_renderer: method(:title_stem_markup))
+        end
+
+        def title_stem_markup(content)
+          node = CORE::StemElement.new(content: content, stem_type: "asciimath")
+          stem_element(node, "false", "title")
+            .to_xml(indent: 0).sub(/\A<\?xml[^>]*\?>\s*/, "")
         end
 
         # Table cell styles the Ceradoc model carries: `asciidoc` cells hold
@@ -918,7 +925,7 @@ module Metanorma
           case content
           when "<tab/>", "<tab />"
             append(parent, "tab", C::Inline::TabElement.new)
-          when "<br/>", "<br />"
+          when "<br/>", "<br />", "+"
             append(parent, "br", C::Inline::BrElement.new)
           else
             append(parent, "#text", content)

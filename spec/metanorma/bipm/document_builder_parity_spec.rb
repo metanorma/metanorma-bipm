@@ -738,4 +738,46 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     expect(xml).to match(%r{<link target="mailto:someone@example\.org"\s*/>})
     expect(xml).not_to include("mailto:someone@example.org[]")
   end
+
+  it "carries a personal affiliation's abbreviation and address" do
+    adoc = <<~ADOC
+      = Affiliation details test
+      :docnumber: 1
+      :fullname: Maurice G. Cox
+      :affiliation: National Physical Laboratory
+      :affiliation_abbrev: NPL
+      :address: Teddington, Middlesex TW11 0LW, UK
+      :language: en
+      :title-main-en: Affiliation details test
+      :doctype: monographie
+      :mn-document-class: bipm
+      :mn-output-extensions: xml
+      :local-cache-only:
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to include("<name>National Physical Laboratory</name>")
+    expect(xml).to include("<abbreviation>NPL</abbreviation>")
+    expect(xml).to include(
+      "<formattedAddress>Teddington, Middlesex TW11 0LW, UK</formattedAddress>",
+    )
+  end
+
+  it "renders an inline stem in a document title" do
+    adoc = <<~ADOC
+      = The relation between the numbers stem:[ii(M)_r] and stem:[ii(B)_j]
+      :docnumber: 1
+      :language: en
+      :title-main-en: The relation between the numbers stem:[ii(M)_r] and stem:[ii(B)_j]
+      :doctype: working-party-note
+      :mn-document-class: bipm
+      :mn-output-extensions: xml
+      :local-cache-only:
+    ADOC
+    xml = compile_model(adoc)
+    title = xml[%r{<title[^>]*>.*?</title>}m]
+
+    expect(title).to include("<stem ")
+    expect(title).not_to include("stem:[ii(M)_r]")
+  end
 end
