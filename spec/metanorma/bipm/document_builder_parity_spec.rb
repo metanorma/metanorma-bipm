@@ -54,6 +54,25 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     expect(footnotes.last).not_to include("angle")
   end
 
+  it "reuses a named footnote repeated in table cells" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [cols="1,1"]
+      |===
+      | néper footnote:note-h[Le note.] | stem:[Np]
+      | bel footnote:note-h[] | stem:[B]
+      |===
+    ADOC
+    xml = compile_model(adoc)
+    footnotes = xml.scan(%r{<fn[^>]*>.*?</fn>}m)
+
+    expect(footnotes.size).to eq(2)
+    expect(footnotes.map { |fn| fn[/reference="([^"]+)"/, 1] }.uniq.size)
+      .to eq(1)
+    expect(footnotes.last).to include("Le note.")
+  end
+
   it "decodes entities in an index term's comma-separated levels" do
     adoc = HEADER + <<~ADOC
       == Scope

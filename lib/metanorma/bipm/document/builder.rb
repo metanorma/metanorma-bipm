@@ -690,12 +690,20 @@ module Metanorma
           content = node.content.to_s
           unless name.empty?
             @seen_footnote_targets ||= {}
-            if @seen_footnote_targets[name] &&
-                (!content.strip.empty? || !Array(node.children).empty?)
-              with_suppressed_index_terms do
-                emit_footnote_nodes(parent, Array(node.children), name, path)
+            if @seen_footnote_targets[name]
+              children = Array(node.children)
+              unless children.empty?
+                with_suppressed_index_terms do
+                  emit_footnote_nodes(parent, children, name, path)
+                end
+                return true
               end
-              return true
+              unless content.strip.empty?
+                with_suppressed_index_terms do
+                  emit_footnote(parent, content, path, name: name)
+                end
+                return true
+              end
             end
             @seen_footnote_targets[name] = true
             unless content.strip.empty?
