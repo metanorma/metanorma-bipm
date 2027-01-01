@@ -8,6 +8,7 @@ gemspec
 
 gem "kaleidl", "~> 0.1"
 gem "metanorma-plugin-lutaml", "~> 0.7.116"
+gem "nokogiri", group: :test
 
 group :development, :test do
   gem "rubocop-rake"

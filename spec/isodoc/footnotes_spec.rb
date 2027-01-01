@@ -10,7 +10,7 @@ RSpec.describe IsoDoc::Bipm do
       </bibdata>
       <boilerplate>
       <copyright-statement>
-      <clause><title><fn reference="44"><p>D</p></fn><</title>
+      <clause><title><fn reference="44"><p>D</p></fn></title>
       </clause>
       </copyright-statement>
       </boilerplate>
