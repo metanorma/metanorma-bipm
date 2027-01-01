@@ -86,7 +86,7 @@ RSpec.describe IsoDoc::Bipm do
           </copyright>
           <depiction type="si-aspect">
              <image src="" mimetype="image/svg+xml">
-                <svg xmlns="http://www.w3.org/2000/svg" id="uuid-9b612d48-83ef-48e4-af28-57e2d765c350" width="210mm" height="210mm" viewBox="0 0 595.28 595.28" preserveaspectratio="xMidYMin slice">
+                <svg xmlns="http://www.w3.org/2000/svg" id="uuid-9b612d48-83ef-48e4-af28-57e2d765c350" width="210mm" height="210mm" viewBox="0 0 595.28 595.28" preserveAspectRatio="xMidYMin slice">
                    <path d="M220.05,146.34l-49.23-102.23C97.33,80.93,42.09,148.75,22.22,230.43l110.58,25.24c12.12-47.7,44.41-87.33,87.25-109.34Z" style="fill:#bcbec0;"/>
                    <path d="M467.72,297.67c0,38.58-12.86,74.14-34.5,102.67l88.67,70.72c37.11-47.93,59.22-108.07,59.22-173.38,0-20.21-2.13-39.93-6.16-58.95l-110.58,25.24c2.19,10.9,3.35,22.16,3.35,33.71Z" style="fill:#bcbec0;"/>
                    <path d="M297.64,14.2c-42.57,0-82.93,9.4-119.16,26.21l49.23,102.23c21.34-9.64,45-15.05,69.93-15.05s48.59,5.41,69.93,15.05l49.23-102.23c-36.23-16.81-76.59-26.21-119.16-26.21" style="fill:#bcbec0;"/>
