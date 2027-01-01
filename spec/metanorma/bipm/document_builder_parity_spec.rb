@@ -768,7 +768,7 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
       = The relation between the numbers stem:[ii(M)_r] and stem:[ii(B)_j]
       :docnumber: 1
       :language: en
-      :title-main-en: The relation between the numbers stem:[ii(M)_r] and stem:[ii(B)_j]
+      :title-en: The relation between the numbers stem:[ii(M)_r] and stem:[ii(B)_j]
       :doctype: working-party-note
       :mn-document-class: bipm
       :mn-output-extensions: xml
