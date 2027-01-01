@@ -775,7 +775,7 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
       :local-cache-only:
     ADOC
     xml = compile_model(adoc)
-    title = xml[%r{<title[^>]*>.*?</title>}m]
+    title = xml[%r{<title[^>]*type="title-main"[^>]*>.*?</title>}m]
 
     expect(title).to include("<stem ")
     expect(title).not_to include("stem:[ii(M)_r]")
