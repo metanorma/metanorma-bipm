@@ -14,6 +14,9 @@ module Metanorma
         S = ::Metanorma::Standoc::Document::Sections
 
         autoload :Bibdata, "#{__dir__}/builder/bibdata"
+        autoload :Preface, "#{__dir__}/builder/preface"
+
+        include Preface
 
         # The legacy BIPM pipeline orders the <UnitsML> extension ahead of
         # <presentation-metadata> in <metanorma-extension>.
@@ -35,12 +38,21 @@ module Metanorma
         def build_body(root, body)
           @named_footnote_nodes = {}
           @named_footnote_sources = {}
+          initialize_section_state
+          @preface_items = {}
+          @preface_clauses = []
+          @preamble_foreword = nil
           root.sections ||= S::Sections.new
           root.sections.clause ||= []
           preload_bibliographies(root, body)
 
+          leading = preamble_blocks(body)
+          preamble = {}.compare_by_identity
+          leading.each { |node| preamble[node] = true }
+          add_foreword(leading) if preamble_content?(leading)
+
           body.each_with_index do |node, index|
-            next if comment?(node)
+            next if comment?(node) || preamble[node]
 
             at = "document/#{index}"
             case node
@@ -56,6 +68,7 @@ module Metanorma
               add_loose_block(root, node, at)
             end
           end
+          add_preface(root)
           root
         end
 
@@ -98,18 +111,33 @@ module Metanorma
         def add_section(root, node, path)
           case section_style(node)
           when "preface"
-            root.preface ||= S::Preface.new
-            root.preface.content ||= []
-            append(root.preface, "clause", preface_section(node, path))
+            add_preface_section(root, node, path)
           when "appendix"
             append(root, "annex", annex_section(node, path))
           when "bibliography"
             add_bibliography_section(root, node, path)
             return
           else
-            append(root.sections, "clause", clause_section(node, path))
+            add_body_section(root, node, path)
           end
           flush_hoisted_sections(root)
+        end
+
+        # A top-level section outside the preface, appendix and bibliography
+        # styles: the preface-titled sections collected in the preface while
+        # the document is still in its preface, the terms section, and the
+        # clauses otherwise.
+        def add_body_section(root, node, path)
+          type = top_section_type(node)
+          if attribute_value(node, "style") == "abstract"
+            add_preface_item(root, node, path, :abstract)
+          elsif type == "terms and definitions"
+            add_terms_section(root, node, path)
+          elsif (kind = Preface::PREFACE_ELEMENTS[type])
+            add_preface_item(root, node, path, kind)
+          else
+            append(root.sections, "clause", clause_section(node, path))
+          end
         end
 
         # Include resolution nests a level-1 section under the enclosing
@@ -180,8 +208,10 @@ module Metanorma
           section.id = "_#{Metanorma::Utils.random_uuid}"
           anchor = authored_anchor(node)
           section.anchor = anchor if anchor
-          section.obligation = obligation
+          authored = attribute_value(node, "obligation").to_s
+          section.obligation = authored.empty? ? obligation : authored
           type = attribute_value(node, "type")
+          type = clause_type_attribute(section, node) if type.to_s.empty?
           if type && !type.empty? && section.class.attributes.key?(:type)
             section.type = type
           end
@@ -189,6 +219,23 @@ module Metanorma
             section.unnumbered = true
           end
           section
+        end
+
+        # The legacy Standoc section type: a level-1 clause whose title
+        # names a declared clause type carrying a `type` attribute (Scope ->
+        # type="scope"). The Introduction title is streamlined to a plain
+        # clause in BIPM.
+        def clause_type_attribute(section, node)
+          return nil unless section.is_a?(S::ClauseSection)
+          return nil unless node.respond_to?(:level) && node.level.to_i == 1
+
+          title = substitute_attributes(node.title.to_s)
+          declared = ::Metanorma::Document::ClauseTypes.default.type_for(
+            title, language: document_language,
+          )
+          return nil unless declared && declared.element == "clause"
+
+          declared.attributes["type"]
         end
 
         def unnumbered_section?(node)
@@ -492,11 +539,8 @@ module Metanorma
           )
           result.anchor = node.id if authored
           name = table_name_element(node, path)
-          if name.nil?
-            result.unnumbered = true
-          else
-            result.name = name
-          end
+          result.name = name if name
+          result.unnumbered = true if name.nil? && unnumbered_option?(node)
           unsupported(node, path, "table grid") if node.grid
           table_colgroup(result, node)
           rows = Array(node.rows)
@@ -524,44 +568,7 @@ module Metanorma
           title = substitute_attributes(node.title.to_s)
           return nil if title.strip.empty?
 
-          name = C::Inline::NameWithIdElement.new(
-            id: "_#{Metanorma::Utils.random_uuid}",
-          )
-          inline_markup_text(name, title, new_markup_state, "#{path}/name")
-          name
-        end
-
-        def image_block(parent, node, path)
-          if node.link || node.float || node.role
-            unsupported(node, path, "linked, floating or styled image")
-          end
-          source = image_source(node)
-          media_type = image_type(source)
-          image = C::IdElements::Image.new(
-            id: id(node, "#{path}/image"),
-            source: image_uri(source, media_type),
-            type: media_type,
-            filename: source, alt: node.alt,
-            width: node.width || "auto",
-            height: node.height || "auto",
-          )
-          figure = C::AncillaryBlocks::FigureBlock.new(
-            id: id(node, "#{path}/figure"), image: image,
-          )
-          caption = title_text(node.caption || node.title)
-          if caption.empty? || unnumbered_image?(node)
-            figure.unnumbered = true
-          else
-            figure.name = C::Inline::NameWithIdElement.new(
-              id: "_#{Metanorma::Utils.random_uuid}", text: caption,
-            )
-          end
-          append(parent, "figure", figure)
-        end
-
-        def unnumbered_image?(node)
-          node.attr("unnumbered").to_s == "true" ||
-            node.attr("style").to_s.include?("%unnumbered")
+          title_name_element(title, "#{path}/name")
         end
 
         # The legacy table colgroup is emitted only for an explicit numeric
@@ -575,25 +582,14 @@ module Metanorma
           end)
         end
 
-        # The header rows: a table with the header option, or the AsciiDoc
-        # implicit header row separated from the body by a blank line.
-        def table_header_rows(node, rows)
-          return 0 if rows.empty?
-
-          options = node.attr("options").to_s.split(",").map(&:strip)
-          return 1 if options.include?("header") ||
-            node.attr("style").to_s == "header"
-          return 0 if rows.size < 2
-
-          first_line = row_first_line(rows[0])
-          second_line = row_first_line(rows[1])
-          return 0 if first_line.nil? || second_line.nil?
-
-          second_line - first_line > 1 ? 1 : 0
-        end
-
-        def row_first_line(row)
-          Array(row.cells).filter_map { |cell| cell.source_line }.min
+        # The header rows the source front end identified: the explicit
+        # header option/rows, or the AsciiDoc implicit header row (a
+        # single-line first row followed by a blank line).
+        def table_header_rows(_node, rows)
+          count = 0
+          count += 1 while count < rows.size &&
+            rows[count].respond_to?(:header) && rows[count].header
+          count
         end
 
         def table_section(rows, node, path, offset, header:)
@@ -1002,7 +998,25 @@ module Metanorma
         end
 
         def append_markup_text(target, text)
-          append(target, "#text", smart_text(text)) unless text.empty?
+          return if text.empty?
+
+          text = ::Metanorma::Document::Builder::Source::AsciiDoc::Replacements
+            .apply(text) if @asciidoc_replacements
+          append(target, "#text", smart_text(text))
+        end
+
+        # A table cell's text arrives from Ceradoc's flat cell model: the
+        # source adapter's typography leaves table cell runs for the cell
+        # front end to process, so the AsciiDoc replacement characters
+        # (copyright, registered, trademark, dashes, ellipsis, arrows) are
+        # applied to the cell's plain text runs here, after the raw inline
+        # markup is split out.
+        def with_asciidoc_replacements
+          previous = @asciidoc_replacements
+          @asciidoc_replacements = true
+          yield
+        ensure
+          @asciidoc_replacements = previous
         end
 
         def inline_markup_text(target, text, state, path)
@@ -1715,7 +1729,7 @@ module Metanorma
           if ASCII_DOC_CELL_STYLES.include?(style)
             asciidoc_cell(td, cell, path)
           else
-            inline_content(td, cell, path)
+            with_asciidoc_replacements { inline_content(td, cell, path) }
           end
           append(tr, header ? "th" : "td", td)
         end
@@ -1835,7 +1849,9 @@ module Metanorma
         def asciidoc_cell(td, cell, path)
           children = Array(cell.children)
           if children.any? { |child| !inline_child?(child) }
-            append_cell_block_children(td, cell, children, path)
+            with_asciidoc_replacements do
+              append_cell_block_children(td, cell, children, path)
+            end
             return
           end
 
@@ -1854,9 +1870,11 @@ module Metanorma
           else
             # The AsciiDoc style cell's inline content is one paragraph, as
             # the legacy front end renders it.
-            append(td, "p",
-                   paragraph(cell, "#{path}/p", authored: false,
-                                   children: children))
+            with_asciidoc_replacements do
+              append(td, "p",
+                     paragraph(cell, "#{path}/p", authored: false,
+                                                     children: children))
+            end
           end
         end
 
@@ -1886,15 +1904,24 @@ module Metanorma
         end
 
         # An AsciiDoc table cell holding block content (an image macro,
-        # blocks with an attribute list): the Ceradoc CoreModel keeps only
-        # the cell's source text. A cell of inline content carries its
-        # inline children (formatted text, hard line breaks).
+        # blocks with an attribute list, a delimiter, a list): the Ceradoc
+        # CoreModel keeps only the cell's text, so the cell's source is
+        # parsed through the source front end. A cell of inline content
+        # carries its inline children (formatted text, hard line breaks).
+        BLOCK_ASCIIDOC_CELL = /
+          (?: \A | \n ) [ \t]* (?:
+            \[ [^\]]* \] [ \t]* (?=\n|\z) |
+            image:: | include:: |
+            ([-=.*_+~\/])\1{3,} [ \t]* (?=\n|\z) |
+            \.[ \t]+\S | \.\.+[ \t]+\S | \*+[ \t]+\S | -[ \t]+\S
+          )
+        /x.freeze
+
         def block_asciidoc_cell?(cell, source)
           children = Array(cell.children)
-          return false unless children.empty? ||
-            (children.size == 1 && children.first.is_a?(CORE::TextContent))
+          return false if children.any? { |child| !inline_child?(child) }
 
-          source.match?(/(\A|\n)\s*(\[|image::|include::|\.{4,}|={4,}|-{3,})/)
+          BLOCK_ASCIIDOC_CELL.match?(source)
         end
       end
     end

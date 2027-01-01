@@ -251,4 +251,196 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     expect(xml).to match(/Term<fn/)
     expect(xml).to match(/named<fn/)
   end
+
+  it "builds figure anchors, caption markup and the unnumbered block option" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [[fig1]]
+      .^1^H spectrum of _ZEN_
+      image::spectrum.png[]
+
+      [%unnumbered]
+      .Caption of the unnumbered figure
+      image::diagram.png[]
+
+      image::plain.png[]
+    ADOC
+    xml = compile_model(adoc)
+
+    # The authored anchor is the figure's anchor; the figure and its image
+    # carry distinct generated ids.
+    anchored = xml[/<figure [^>]*anchor="fig1"[^>]*>/]
+    expect(anchored).to match(/id="_[0-9a-f-]{36}"/)
+    expect(anchored).not_to include('id="fig1"')
+    figure = xml[%r{<figure [^>]*anchor="fig1".*?</figure>}m]
+    image = figure[/<image [^>]*>/]
+    expect(image).to match(/id="_[0-9a-f-]{36}"/)
+    expect(image).not_to include('id="fig1"')
+
+    # The caption parses its inline markup.
+    expect(figure).to include("<sup>1</sup>H spectrum of <em>ZEN</em>")
+
+    # The captioned `[%unnumbered]` figure is unnumbered; the figure without
+    # a caption or the option is neither unnamed-unnumbered nor named.
+    unnamed = xml.scan(/<figure [^>]*unnumbered="true"[^>]*>.*?<\/figure>/m)
+    expect(unnamed.size).to eq(1)
+    expect(unnamed.first).to include("Caption of the unnumbered figure")
+  end
+
+  it "builds table captions, headers, unnumbered tables and cell lists" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      [[table1]]
+      .Acquisition parameters for ^1^H analyses
+      |===
+      h| Parameter h| Value
+
+      | Factor | 2
+      |===
+
+      [[table2]]
+      [cols="^,^,^"]
+      |===
+      h| Solvent h| Value +
+      stem:[(k=2)] h| Note
+
+      h| Water | 1 | 2
+      |===
+
+      [%unnumbered]
+      |===
+      | Common Name: h| Zearalenone
+      |===
+
+      |===
+      | *Mobile phase:* 2+a|
+      . acetonitrile:H~2~O = 40:60
+      . acetonitrile
+      |===
+
+      |===
+      | (R)-ZEN
+      |===
+    ADOC
+    xml = compile_model(adoc)
+
+    # The table caption parses its inline markup.
+    expect(xml).to match(
+      %r{<name id="_[0-9a-f-]{36}">Acquisition parameters for <sup>1</sup>H analyses</name>},
+    )
+
+    # The implicit header row is read only when the line after the table's
+    # first content line is blank: the first table takes the header, the
+    # continued first row of the second table stays in the body.
+    expect(xml.scan("<thead").size).to eq(1)
+    table2 = xml[%r{<table [^>]*anchor="table2".*?</table>}m]
+    expect(table2).not_to include("<thead")
+
+    # An unnamed table without the block option is not unnumbered; the
+    # `[%unnumbered]` table is.
+    table2_open = xml[/<table [^>]*anchor="table2"[^>]*>/]
+    expect(table2_open).not_to include("unnumbered")
+    expect(xml.scan(/<table [^>]*unnumbered="true"/).size).to eq(1)
+
+    # The AsciiDoc cell holding a list parses it into an ordered list.
+    expect(xml).to match(
+      %r{<ol [^>]*type="arabic"[^>]*>\s*<li[^>]*>\s*<p[^>]*>acetonitrile:H<sub>2</sub>O = 40:60</p>\s*</li>\s*<li[^>]*>}m,
+    )
+
+    # The AsciiDoc replacement characters apply to the cell's text runs.
+    expect(xml).to include("®-ZEN")
+    expect(xml).not_to include("(R)-ZEN")
+  end
+
+  it "types a Scope clause and keeps the authored annex obligation" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      Scope body.
+
+      [appendix,obligation=informative]
+      == Appendix
+
+      Appendix body.
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to match(/<clause [^>]*type="scope"[^>]*>/)
+    annex = xml[/<annex [^>]*>/]
+    expect(annex).to include('obligation="informative"')
+  end
+
+  it "builds the preamble foreword, the preface elements and the terms section" do
+    adoc = HEADER + <<~ADOC
+      .Preface
+
+      Preamble text.
+
+      == Acknowledgements
+
+      Early thanks.
+
+      [abstract]
+      == Abstract
+
+      Abstract text.
+
+      [preface]
+      == Executive summary
+
+      Summary text.
+
+      == Introduction
+
+      Intro text.
+
+      == Acknowledgements
+
+      Late thanks.
+
+      == Scope
+
+      Scope text.
+
+      == Terms and definitions
+
+      Term:: Definition text.
+    ADOC
+    xml = compile_model(adoc)
+
+    preface = xml[%r{<preface>.*?</preface>}m]
+    expect(preface).to match(
+      %r{<abstract [^>]*><title[^>]*>Abstract</title>.*Abstract text\.}m,
+    )
+    expect(preface).to match(
+      %r{<foreword [^>]*obligation="informative"[^>]*><title[^>]*>Foreword</title>.*Preamble text\.}m,
+    )
+    expect(preface).to match(
+      %r{<acknowledgements [^>]*obligation="informative"[^>]*><title[^>]*>Acknowledgements</title>.*Early thanks\.}m,
+    )
+    expect(preface).to match(
+      %r{<executivesummary [^>]*obligation="informative"[^>]*><title[^>]*>Executive summary</title>.*Summary text\.}m,
+    )
+    expect(preface.index("<abstract")).to be < preface.index("<foreword")
+    expect(preface.index("<foreword")).to be <
+      preface.index("<acknowledgements")
+
+    # The later Acknowledgements section is a plain clause.
+    expect(xml.scan("<acknowledgements").size).to eq(1)
+    expect(xml).to match(
+      %r{<clause [^>]*><title[^>]*>Acknowledgements</title>},
+    )
+    expect(xml).to match(%r{<clause [^>]*><title[^>]*>Introduction</title>})
+    expect(xml).to match(
+      %r{<clause [^>]*type="scope"[^>]*><title[^>]*>Scope</title>},
+    )
+
+    # The terms section is the terms element, opening with the no-terms
+    # boilerplate the legacy terms cleanup inserts.
+    expect(xml).to match(
+      %r{<terms [^>]*obligation="normative"[^>]*><title[^>]*>Terms and definitions</title><p [^>]*>No terms and definitions are listed in this document\.</p><dl }m,
+    )
+  end
 end

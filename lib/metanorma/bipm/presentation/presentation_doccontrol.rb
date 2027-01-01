@@ -3,7 +3,8 @@ module Metanorma
     module Presentation
     class XMLConvert < Metanorma::Generic::PresentationXMLConvert
       def doccontrol(doc)
-        doc.at(ns("//bibdata/relation[@type = 'successorOf']")) or return
+        doc.at(ns("//bibdata/relation[@type = 'successorOf']")) or
+          doc.at(ns("//bibdata/relation[@type = 'supersedes']")) or return
         ins = doc.root.at(ns("./colophon")) ||
           doc.root.add_child("<colophon/>").first
         ins << doccontrol_clause(doc)
@@ -55,7 +56,9 @@ module Metanorma
 
       def list_draft(xml, idx)
         d = xml.at(ns("//bibdata/relation[@type = 'successorOf'][#{idx}]" \
-                      "/bibitem")) or return ["", ""]
+                      "/bibitem")) ||
+          xml.at(ns("//bibdata/relation[@type = 'supersedes'][#{idx}]" \
+                    "/bibitem")) or return ["", ""]
         [[list_draft_label(d), list_edition_label(d)].join(" "),
          d.at(ns("./date"))&.text]
       end
