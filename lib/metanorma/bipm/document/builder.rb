@@ -186,10 +186,11 @@ module Metanorma
           section
         end
 
-        def clause_section(node, path, toc: false)
+        def clause_section(node, path, toc: false, obligation: "normative")
           section = S::ClauseSection.new
           section.clause = []
-          section_identity(section, node, obligation: "normative")
+          inherited = obligation.to_s.empty? ? "normative" : obligation
+          section_identity(section, node, obligation: inherited)
           toc = true if section.type.to_s == "toc"
           section.title = section_title(node)
           add_section_children(section, node, path, toc ? :toc : :clause)
@@ -274,7 +275,8 @@ module Metanorma
               (@hoisted_sections ||= []) << [child, at]
             elsif child.is_a?(CORE::SectionElement) ||
                (child.is_a?(CORE::HeaderElement) && !child.document_title?)
-              append(parent, "clause", subsection(child, at, kind))
+              append(parent, "clause",
+                     subsection(child, at, kind, parent.obligation.to_s))
             elsif child.is_a?(CORE::Bibliography)
               add_bibliography(@root, child, at)
             elsif kind == :toc && child.is_a?(CORE::ListBlock) &&
@@ -296,11 +298,12 @@ module Metanorma
           append(parent, "toc", toc)
         end
 
-        def subsection(node, path, kind)
+        def subsection(node, path, kind, obligation = "normative")
           case kind
           when :preface then preface_section(node, path)
-          when :toc then clause_section(node, path, toc: true)
-          else clause_section(node, path)
+          when :toc
+            clause_section(node, path, toc: true, obligation: obligation)
+          else clause_section(node, path, obligation: obligation)
           end
         end
 
@@ -460,8 +463,67 @@ module Metanorma
 
         def bibliography_resolver
           @bibliography_resolver ||=
-            ::Metanorma::Document::Builder::Bibliography.new(@converter,
-                                                             @node)
+            ::Metanorma::Document::Builder::Bibliography.new(
+              @converter, @node,
+              stem_renderer: method(:bibliography_stem_markup),
+            )
+        end
+
+        def bibliography_stem_markup(node)
+          stem_element(node, "false", "bibliography")
+            .to_xml(indent: 0).sub(/\A<\?xml[^>]*\?>\s*/, "")
+        end
+
+        # Bibliography entry footnotes live in the formatted reference
+        # markup string, outside the serialized footnote walk: number those
+        # against the document's footnote signatures after the body.
+        def renumber_footnotes(root)
+          super
+          renumber_bibliography_markup_footnotes(root)
+        end
+
+        def renumber_bibliography_markup_footnotes(root)
+          seen = {}
+          counter = 0
+          walk_serialized(root) do |node|
+            next unless node.is_a?(C::Inline::FnElement)
+
+            reference = node.reference.to_s
+            next unless reference.match?(/\A\d+\z/)
+
+            seen[footnote_signature(node)] ||= reference
+            counter = [counter, reference.to_i].max
+          end
+          ::Metanorma::Document::SiteModel::ModelWalker.each_reference_item(root) do |item|
+            formatted = item.formattedref
+            next unless formatted &&
+              formatted.content.to_s.include?("<fn")
+
+            formatted.content =
+              renumber_markup_fn_references(formatted.content.to_s, seen) do
+                counter += 1
+                counter.to_s
+              end
+          end
+        end
+
+        def renumber_markup_fn_references(markup, seen)
+          markup.gsub(%r{<fn\b[^>]*>.*?</fn>}m) do |fn|
+            signature = bibliography_markup_footnote_signature(fn)
+            seen[signature] ||= yield
+            open_tag = fn[/\A<fn\b[^>]*>/]
+            updated = open_tag.sub(/\breference="[^"]*"/,
+                                   %(reference="#{seen[signature]}"))
+            fn.sub(open_tag, updated)
+          end
+        end
+
+        def bibliography_markup_footnote_signature(fn)
+          inner = fn.sub(/\A<fn\b[^>]*>/m, "").sub(%r{</fn>\z}m, "")
+          text = ::Metanorma::Utils.unescape_html(
+            inner.gsub(/<[^>]+>/, ""),
+          )
+          text.gsub(/\s+/, " ").strip
         end
 
         def smartformat_bibliography_item(item)
@@ -593,73 +655,12 @@ module Metanorma
           count
         end
 
-        # A rowspan cell specifier whose vertical alignment follows the
-        # rowspan directly (`.2+.^`, `.3+.<`, `.3+.^h`) is not read as a
-        # cell specifier by the AsciiDoc front end: its text stays at the
-        # end of the preceding cell and the cell it describes loses its
-        # rowspan, vertical alignment and style. Recover both from the
-        # leaked specifier text.
-        CELL_SPECIFIER_TAIL = /[ \t]*\.(\d+)\+\.([<^>])([a-z]*)[ \t]*\z/.freeze
-        CELL_VERTICAL_ALIGNMENTS = {
-          "<" => "top", "^" => "middle", ">" => "bottom",
-        }.freeze
-
+        # Cell specifier recovery runs in the core table transform before the
+        # table grid is rebuilt from the spans; keep this path for tables the
+        # builder receives unpaired.
         def recover_table_cell_specifiers(rows)
-          cells = rows.flat_map { |row| Array(row.cells) }
-          cells.each_with_index do |cell, index|
-            specifier = strip_trailing_cell_specifier(cell)
-            next unless specifier
-
-            following = cells[index + 1]
-            next unless following
-
-            apply_cell_specifier(following, specifier)
-          end
-        end
-
-        def strip_trailing_cell_specifier(cell)
-          leaf = trailing_text_leaf(cell.children)
-          text_match = leaf && CELL_SPECIFIER_TAIL.match(leaf[0].text.to_s)
-          content_match = CELL_SPECIFIER_TAIL.match(cell.content.to_s)
-          match = text_match || content_match
-          return nil unless match
-
-          if text_match
-            leaf[0].text = text_match.pre_match
-          end
-          if content_match
-            cell.content = content_match.pre_match
-          end
-          match
-        end
-
-        # The innermost trailing text run: a cell's inline children end in
-        # its text, while an AsciiDoc cell keeps its paragraph children.
-        def trailing_text_leaf(children)
-          Array(children).reverse_each do |child|
-            if child.is_a?(CORE::TextContent)
-              return [child, Array(children)] unless child.text.to_s.empty?
-            elsif child.is_a?(CORE::ParagraphBlock) ||
-                child.is_a?(CORE::InlineElement)
-              leaf = trailing_text_leaf(child.children)
-              return leaf if leaf
-            end
-          end
-          nil
-        end
-
-        def apply_cell_specifier(cell, match)
-          rowspan = match[1].to_i
-          cell.rowspan = rowspan if cell.rowspan.to_i < rowspan
-          vertical = CELL_VERTICAL_ALIGNMENTS[match[2]]
-          if vertical && cell.vertical_alignment.to_s.empty?
-            cell.vertical_alignment = vertical
-          end
-          style = match[3].to_s
-          return if style.empty?
-
-          cell.style = style if cell.style.to_s.empty?
-          cell.header = true if style == "h"
+          ::Metanorma::Document::Builder::Source::AsciiDoc::Tables
+            .recover_cell_specifiers(rows)
         end
 
         def table_section(rows, node, path, offset, header:)

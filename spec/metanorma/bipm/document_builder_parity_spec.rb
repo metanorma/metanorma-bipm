@@ -663,4 +663,79 @@ RSpec.describe Metanorma::Bipm::Document::Builder do
     expect(cells[2]).to match(/align="center"/)
     expect(cells[3]).to match(/align="center"/)
   end
+
+  it "inherits an appendix's informative obligation in its subsections" do
+    adoc = HEADER + <<~ADOC
+      [appendix, obligation=informative]
+      == Form
+
+      === Part A
+
+      ==== Sub part
+
+      Text.
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to match(/<annex[^>]*obligation="informative"/)
+    expect(xml).to match(
+      %r{<clause[^>]*obligation="informative"[^>]*><title[^>]*>Part A</title>},
+    )
+    expect(xml).to match(
+      %r{<clause[^>]*obligation="informative"[^>]*><title[^>]*>Sub part</title>},
+    )
+  end
+
+  it "renders a bibliographic stem as stem markup" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      Text <<ref1>>.
+
+      [bibliography]
+      == References
+
+      * [[[ref1,1]]], Entry with stem:[d_4] value
+    ADOC
+    xml = compile_model(adoc)
+    formatted = xml[%r{<formattedref[^>]*>.*?</formattedref>}m]
+
+    expect(formatted).to include("<stem ")
+    expect(formatted).not_to include("stem:[d_4]")
+  end
+
+  it "numbers bibliography entry footnotes against the body footnotes" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      Body footnote:f1[Bureau note] and another footnote:f2[Other note].
+
+      [bibliography]
+      == References
+
+      * [[[ref1,1]]], Entry with footnote:f3[Bureau note] and footnote:f4[New note].
+    ADOC
+    xml = compile_model(adoc)
+    body = xml[/<sections.*?<\/sections>/m] || xml
+    formatted = xml[%r{<formattedref[^>]*>.*?</formattedref>}m]
+    body_refs = body.scan(/<fn [^>]*reference="([^"]+)"/).flatten
+    ref_refs = formatted.scan(/<fn [^>]*reference="([^"]+)"/).flatten
+
+    expect(body_refs).to eq(%w[1 2])
+    expect(ref_refs).to eq(%w[1 3])
+  end
+
+  it "links a mailto macro inside a table cell" do
+    adoc = HEADER + <<~ADOC
+      == Scope
+
+      |===
+      | Email | mailto:someone@example.org[]
+      |===
+    ADOC
+    xml = compile_model(adoc)
+
+    expect(xml).to match(%r{<link target="mailto:someone@example\.org"\s*/>})
+    expect(xml).not_to include("mailto:someone@example.org[]")
+  end
 end
